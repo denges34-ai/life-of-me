@@ -53,8 +53,9 @@ h1{font-size:clamp(40px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:
 .tabs .ic{width:24px;height:24px}
 .bdgc{position:absolute;top:-2px;left:calc(50% + 6px);color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px;background:var(--b);color:var(--bon)}
 .bdgc.lvb{background:var(--live);color:#fff}
-.lvc .meta .cn{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis}
-.lvc .meta b{margin-left:auto;color:var(--live)}
+.lvc .meta .cn{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvc .meta .cn .ic{vertical-align:-4px;margin-right:4px}
+.lvc .meta b{flex:none;margin-left:auto;color:var(--live)}
 .ic{width:18px;height:18px;flex:none}
 .sheet{position:absolute;top:44px;left:0;right:0;bottom:76px;background:var(--app);z-index:5;overflow-y:auto;padding:0 16px 24px;transform:translateX(100%);transition:transform .28s ease;scrollbar-width:none;visibility:hidden}
 .sheet.open{transform:none;visibility:visible}
@@ -175,7 +176,8 @@ h1{font-size:clamp(40px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:
 .kpi .num{font-size:22px;line-height:1.1;white-space:nowrap}
 .up{color:var(--win)}.dn{color:var(--lose)}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
-.seg button{padding:8px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button{padding:8px 4px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .seg button{font-size:13px}
 .seg button.on{background:var(--card);color:var(--ink)}
 .sel{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .sel small{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:12px}
@@ -216,6 +218,31 @@ h1{font-size:clamp(40px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:
 .lb div{display:grid;grid-template-columns:24px 30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .lb div:last-child{border:0}
 .lb .me{font-weight:700;color:var(--b)}
+.press{display:block;width:100%;height:96px}
+.leg2{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-top:4px}
+.leg2 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.pitch{display:block;width:100%;height:auto;margin-top:6px}
+.lu{display:grid;gap:2px}
+.lu div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lu div:last-child{border:0}
+.lu small{display:block;color:var(--mute);font-size:12px}
+.rt{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:15px;min-width:38px;text-align:center;border-radius:6px;padding:2px 6px;color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:4px 6px}
+.tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left}
+.tbl td{padding:7px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.hl td{font-weight:700;color:var(--b)}
+.vote{display:grid;gap:6px}
+.vote button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;font-weight:600;position:relative;overflow:hidden;text-align:left}
+.vote button i{position:absolute;inset:0 auto 0 0;background:var(--bs);z-index:0}
+.vote button span{position:relative;z-index:1}
+.vote button.on{border-color:var(--b)}
+.star{font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:14px;padding:3px 9px;background:var(--card)}
+.star.on{color:var(--gold);border-color:var(--gold)}
+.favs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 4px;padding:0 16px 4px;scrollbar-width:none}
+.fav{flex:none;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px;font-size:13px;text-align:left}
+.fav b{display:block;font-size:14px}
+.fav small{color:var(--mute);white-space:nowrap}
 .legal{font-size:12px;color:var(--mute);text-align:center;margin-top:16px}
 /* business */
 .biz{background:#ffffff0c;border:1px solid var(--fline);border-radius:16px;padding:18px}
@@ -258,6 +285,7 @@ h1{font-size:clamp(40px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:
     <button data-a="nav" data-v="home">Pronos du jour <i>gratuit</i></button>
     <button data-a="nav" data-v="detail">Analyse d'un match <i>gratuit + premium</i></button>
     <button data-a="nav" data-v="live">Matchs en direct <i>gratuit</i></button>
+    <button data-a="nav" data-v="mc">Centre du match <i>gratuit + premium</i></button>
     <button data-a="nav" data-v="slip">Ticket et cote juste <i>gratuit</i></button>
     <button data-a="nav" data-v="track">Suivi des tickets <i>premium</i></button>
     <button data-a="nav" data-v="stats">Bilan et ligue entre amis <i>gratuit</i></button>
@@ -305,7 +333,7 @@ h1{font-size:clamp(40px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:
    <div><h3>Gratuit, pour attirer</h3><ul>
     <li><b>5 pronos par jour</b> sur 4 sports, Super League et National League comprises, avec l'argumentaire complet.</li>
     <li><b>Cote juste</b> : Flair dit si la cote de l'opérateur suisse vaut le coup. Hors de Suisse, comparateur de 5 bookmakers.</li>
-    <li><b>Live</b> avec probabilité de victoire, score sur l'écran verrouillé.</li>
+    <li><b>Centre du match</b> : pression minute par minute, stats, compos notées, classements, vote des fans, équipes favorites.</li>
     <li><b>Bilan public du modèle</b>, ligue entre amis et mode entraînement sans argent réel.</li>
    </ul></div>
    <div><h3>Premium, pour rapporter</h3><ul>
@@ -429,8 +457,26 @@ const L=[
 {id:'l2',sp:'nba',comp:'EuroLeague',h:['Real Madrid','RMB','#5b2a86'],a:['Fenerbahçe','FEN','#0b2d6b'],s:[21,17],k:'per',per:1,sec:150,len:600,nper:4,pl:'QT',wp:[61,39],ev:['Série de 9-2 pour le Real','Meneur madrilène : 8 pts, 2/3 à 3 pts'],al:'Real -3,5 : couvert dans 63 % des simulations, cote 1,90'},
 {id:'l3',sp:'nhl',comp:'National League',h:['Gottéron','FRI','#1a1a1a'],a:['Genève-Servette','GSHC','#8a1538'],s:[1,0],k:'per',per:1,sec:250,len:1200,nper:3,pl:'P',wp:[64,36],ev:['P1 11:02 But Gottéron (supériorité)','P1 04:40 Pénalité Genève-Servette'],al:null},
 {id:'l4',sp:'tennis',comp:'Exhibition · Riyad',h:['Fritz','FRI','#1f3a93'],a:['Zverev','ZVE','#444'],s:['6-4 3','4-6 2'],k:'txt',txt:'Set 2',wp:[68,32],ev:['Break Fritz à 2-2','Set 1 : 6-4 Fritz'],al:'Fritz gagne en 2 sets : 1,72, le modèle dit 64 %'}];
+/* match centre data (sample, player names fictional) */
+const MC={
+l1:{st:[['Possession (%)',58,42],['xG (buts attendus)',1.42,0.88],['Tirs',11,7],['Tirs cadrés',5,3],['Corners',6,2],['Fautes',8,12]],
+ shots:[[.88,.46,.34,1],[.80,.30,.05,0],[.93,.56,.41,0],[.75,.64,.04,0],[.86,.52,.21,0],[.70,.40,.03,0],[.90,.38,.12,0],[.83,.70,.06,0],[.10,.50,.38,1],[.18,.34,.07,0],[.22,.62,.05,0],[.14,.44,.16,0],[.27,.55,.03,0]],
+ lu:[[['T. Okafor','Attaquant',8.4],['L. Hartmann','Milieu',7.8],['K. Mensah','Défenseur',7.3],['S. Varga','Ailier',7.1],['D. Ferreira','Gardien',6.9]],[['C. Brandt','Attaquant',7.9],['J. Moreau','Gardien',7.6],['E. Novak','Milieu',7.2],['R. Diallo','Défenseur',6.8],['M. Silva','Ailier',6.6]]],
+ tbl:{n:'Premier League',c:['J','Pts'],r:[['Arsenal',13,30],['Man City',13,28],['Liverpool',13,27],['Chelsea',13,24],['Aston Villa',13,22],['Newcastle',13,21]]}},
+l2:{st:[['Tirs réussis (%)',52,45],['3 points (%)',41,33],['Rebonds',14,11],['Passes décisives',9,6],['Balles perdues',3,5]],
+ lu:[[['A. Lindqvist','Meneur',8.2],['P. Mbeki','Pivot',7.5],['J. Ortega','Ailier',7.0]],[['K. Demir','Meneur',7.4],['T. Wallace','Ailier fort',7.1],['B. Petrov','Pivot',6.5]]],
+ tbl:{n:'EuroLeague',c:['V','D'],r:[['Real Madrid',11,3],['Fenerbahçe',10,4],['Olympiacos',10,4],['Monaco',9,5],['Panathinaikos',9,5],['Barcelone',8,6]]}},
+l3:{st:[['Tirs au but',14,9],['Mises au jeu gagnées (%)',54,46],['Minutes de pénalité',2,4],['Mises en échec',11,13]],
+ lu:[[['N. Aebischer','Attaquant',8.0],['L. Marchon','Gardien',7.7],['F. Rossier','Défenseur',7.0]],[['M. Berra','Gardien',7.3],['A. Fehr','Centre',6.9],['S. Karrer','Défenseur',6.4]]],
+ tbl:{n:'National League',c:['J','Pts'],r:[['Gottéron',24,48],['ZSC Lions',24,47],['Lausanne',24,44],['Genève-Servette',24,40],['Davos',24,39],['Berne',24,36]]}},
+l4:{st:[['Aces',7,4],['1re balle (%)',68,61],['Points gagnés sur 1re balle (%)',79,71],['Fautes directes',9,15]]}};
+let seed=11;const sr=()=>(seed=seed*16807%2147483647)/2147483647;
+const slots=l=>l.k==='min'?90:48;
+const pos=l=>l.k==='min'?Math.min(l.min,90):Math.min(48,Math.floor(((Math.min(l.per,l.nper+1)-1)*l.len+(l.len-l.sec))/(l.len*l.nper/48)));
+function growPress(l){if(l.sp==='tennis')return;l.press=l.press||[];const bias=l.s[0]>=l.s[1]?.42:.55;while(l.press.length<pos(l)){const prev=l.press.at(-1)||0;l.press.push(Math.round(Math.max(-95,Math.min(95,prev*.45+(sr()-bias)*110))))}}
 const clk=l=>l.k==='min'?(l.min>=90?'Terminé':l.min+"'"):l.k==='per'?(l.per>l.nper?'Terminé':`${l.pl}${l.per} · ${Math.floor(l.sec/60)}:${String(l.sec%60).padStart(2,'0')}`):l.txt;
 
+L.forEach(growPress);
 let tkn=1043;
 const TK=[
 {id:'T-1042',d:"Aujourd'hui",ty:'Combiné x3',bk:'ch',od:4.96,stk:10,s:'live',sels:[['win','Young Boys – Bâle · plus de 1,5 buts','3-1 (sam.)'],['live','Arsenal ou nul','1-1, 57e'],['live','Gottéron gagne','1-0, P1']],co:18.40,cv:16.90},
@@ -442,7 +488,7 @@ const BANK=[200,204,201,209,214,211,218,216,223,219,226,231,228,224,230,236,233,
 const PROFIT=[0,1.2,.6,2.4,3.9,3.1,4.8,6.0,5.1,6.9,8.2,7.4,9.6,11.0,10.1,12.3,13.9,12.8,14.6,16.2,15.0,17.3,18.1,17.0,19.4,20.8,19.9,21.7,23.0,24.1];
 const BANKROLL=248.6;
 
-const S={tab:'home',det:null,prem:false,region:'CH',sport:'all',day:1,slip:[...COMBO],sb:null,seg:'slip',stake:10,dbk:{},plan:'m',lang:'FR',minV:0,minC:1,asks:0,chat:{},toggles:{n1:1,n2:1,n3:0,n4:1,n5:1,b_pfx:1,b_btr:1,b_ctl:1,b_wnl:1,b_spt:0,rg1:1,paper:0}};
+const S={tab:'home',det:null,prem:false,region:'CH',sport:'all',day:1,slip:[...COMBO],sb:null,seg:'slip',stake:10,dbk:{},plan:'m',lang:'FR',minV:0,minC:1,asks:0,chat:{},fav:['Servette','Gottéron'],mc:null,mct:'res',votes:{},toggles:{n1:1,n2:1,n3:0,n4:1,n5:1,b_pfx:1,b_btr:1,b_ctl:1,b_wnl:1,b_spt:0,rg1:1,paper:0}};
 const $=id=>document.getElementById(id);
 
 /* odds depend on the user's country: one legal operator in Switzerland, a comparator elsewhere */
@@ -453,6 +499,43 @@ const fair=p=>1/p.pr;
 const kelly=(od,pr)=>Math.max(0,((od-1)*pr-(1-pr))/(od-1))/4;
 const vpill=p=>{const e=Math.round(edge(p)*100);return e>0?`<span class="pill pw">Value +${e} %</span>`:`<span class="pill pl">Sous la cote juste</span>`};
 
+function voteBlock(id,labels){
+ const v=S.votes[id],base=labels.length===3?[48,24,28]:[58,42];
+ const pcts=v===undefined?null:(()=>{const a=base.slice();a[v]+=2;const t=a.reduce((m,x)=>m+x,0);return a.map(x=>Math.round(x/t*100))})();
+ return `<div class="vote">${labels.map((n,i)=>`<button class="${v===i?'on':''}" data-a="vote" data-v="${id}:${i}">${pcts?`<i style="width:${pcts[i]}%"></i>`:''}<span>${n}</span><span>${pcts?pcts[i]+' %':''}</span></button>`).join('')}</div><small style="display:block;margin-top:6px;color:var(--mute);font-size:12px">${pcts?'Merci ! 3 412 votes de la communauté':'Vote pour voir l\'avis de la communauté'}</small>`}
+function star(n){const on=S.fav.includes(n);return `<button class="star ${on?'on':''}" data-a="fav" data-v="${n}" aria-pressed="${on}">${on?'★ Suivie':'☆ Suivre'}</button>`}
+function favRow(){
+ if(!S.fav.length)return '';
+ return `<div class="sec" style="margin-top:4px"><h4>Mes équipes</h4><span>${S.fav.length} suivie${S.fav.length>1?'s':''}</span></div><div class="favs">${S.fav.map(t=>{
+  const l=L.find(l=>l.h[0]===t||l.a[0]===t),p=P.find(p=>p.h[0]===t||p.a[0]===t),c=(l&&(l.h[0]===t?l.h:l.a))||(p&&(p.h[0]===t?p.h:p.a));
+  const [a,v,txt]=l?['match',l.id,`<span style="color:var(--live)">${l.s[0]}-${l.s[1]} · ${clk(l)}</span>`]:p?['open',p.id,`${p.t} contre ${p.h[0]===t?p.a[0]:p.h[0]}`]:['toast',t+' : prochain match samedi','pas de match ce soir'];
+  return `<button class="fav" data-a="${a}" data-v="${v}">${c?bdg(c):''}<span><b>${t}</b><small>${txt}</small></span></button>`}).join('')}</div>`}
+function pressSvg(l){
+ const n=slots(l),W=320,H=96,m=H/2,bw=W/n;
+ const bars=l.press.map((v,i)=>`<rect x="${(i*bw).toFixed(1)}" y="${v>0?m-v*.44:m}" width="${(bw*.78).toFixed(2)}" height="${Math.max(1,Math.abs(v)*.44)}" fill="${v>0?'var(--b)':'#f2994a'}"/>`).join('');
+ const marks=l.k==='min'?[45]:Array.from({length:l.nper-1},(_,i)=>(i+1)*n/l.nper);
+ return `<svg class="press" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${m}" y2="${m}" stroke="var(--line)"/>${marks.map(x=>`<line x1="${x*bw}" x2="${x*bw}" y1="0" y2="${H}" stroke="var(--line)" stroke-dasharray="3 3"/>`).join('')}${bars}</svg>`}
+function pitch(l,d){
+ const W=320,H=200,dots=d.shots.map(([x,y,xg,g])=>{const home=x>.5,c=home?'var(--b)':'#f2994a',r=(4+xg*16).toFixed(1);return `<circle cx="${x*W}" cy="${y*H}" r="${r}" fill="${g?c:'none'}" fill-opacity="${g?.9:0}" stroke="${c}" stroke-width="2"/>`}).join('');
+ return `<svg class="pitch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Carte des tirs"><rect x="1" y="1" width="${W-2}" height="${H-2}" rx="6" fill="var(--app)" stroke="var(--line)" stroke-width="2"/><line x1="${W/2}" x2="${W/2}" y1="1" y2="${H-1}" stroke="var(--line)" stroke-width="2"/><circle cx="${W/2}" cy="${H/2}" r="26" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="1" y="${H/2-50}" width="48" height="100" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="${W-49}" y="${H/2-50}" width="48" height="100" fill="none" stroke="var(--line)" stroke-width="2"/>${dots}</svg>`}
+function rtc(r){return r>=8?'#12804a':r>=7?'#2457e6':r>=6.5?'#7d879c':'#c9372c'}
+function matchCenter(l){
+ const d=MC[l.id]||{st:[]},tn=l.sp==='tennis',tabs=[['res','Résumé'],['stats','Stats'],...(d.lu?[['lu','Compos']]:[]),...(d.tbl?[['tbl','Classement']]:[])];
+ const t=tabs.find(x=>x[0]===S.mct)?S.mct:'res';
+ let body='';
+ if(t==='res')body=`${l.press?`<div class="sec"><h4>Pression offensive</h4><span>minute par minute</span></div><div class="card">${pressSvg(l)}<div class="leg2"><span><i style="background:var(--b)"></i>${l.h[0]}</span><span><i style="background:#f2994a"></i>${l.a[0]}</span></div><small style="display:block;margin-top:6px;color:var(--mute);font-size:12px">Calculée à partir des tirs, des passes dans la surface et des corners. Plus la barre est haute, plus l'équipe pousse.</small></div>`:''}
+ <div class="sec"><h4>Temps forts</h4></div><div class="card"><ul class="ev" style="margin:0">${l.ev.map(e=>`<li>${e}</li>`).join('')}</ul></div>
+ <div class="sec"><h4>Qui va gagner ?</h4><span>vote des fans</span></div><div class="card">${voteBlock(l.id,l.wp.length===3?[l.h[0],'Match nul',l.a[0]]:[l.h[0],l.a[0]])}</div>`;
+ else if(t==='stats')body=`<div class="sec"><h4>Statistiques du match</h4></div><div class="card mir">${d.st.map(([n,a,b])=>{const m=Math.max(a,b)||1;return `<div><div class="l">${n}</div><div class="b"><span class="num" style="font-size:17px">${dec(a)}</span><span class="bar"><i style="width:${a/m*100}%;background:var(--b)"></i></span><span class="bar"><i style="width:${b/m*100}%;background:#f2994a"></i></span><span class="num" style="font-size:17px">${dec(b)}</span></div></div>`}).join('')}</div>
+ ${d.shots?`<div class="sec"><h4>Carte des tirs</h4><span class="pill pd">${ico('star')}Premium</span></div><div class="card prem ${S.prem?'':'lk'}"><div class="in">${pitch(l,d)}<div class="leg2"><span>Plein = but · taille = xG</span><span>${l.a[0]} ← → ${l.h[0]}</span></div></div>${S.prem?'':`<div class="pay">${ico('lock')}<p>Carte des tirs et xG de chaque occasion</p><button class="btn bg" data-a="trial">Essai gratuit 7 jours</button></div>`}</div>`:''}`;
+ else if(t==='lu'){const best=[...d.lu[0],...d.lu[1]].sort((a,b)=>b[2]-a[2])[0];
+  body=`<div class="info">${ico('star')}<span>Joueur du match pour l'instant : <b>${best[0]}</b>, note ${dec(best[2])}</span></div>${[0,1].map(i=>`<div class="sec"><h4>${i?l.a[0]:l.h[0]}</h4><span>notes en direct</span></div><div class="card lu">${d.lu[i].map(([n,r,x])=>`<div><span>${n}<small>${r}</small></span><span class="rt" style="background:${rtc(x)}">${dec(x)}</span></div>`).join('')}</div>`).join('')}<p class="legal">Noms de joueurs fictifs. Notes sur 10, calculées à partir des actions du match.</p>`}
+ else body=`<div class="sec"><h4>${d.tbl.n}</h4><span>classement</span></div><div class="card" style="padding:6px 8px"><table class="tbl"><thead><tr><th>#</th><th>Équipe</th><th>${d.tbl.c[0]}</th><th>${d.tbl.c[1]}</th></tr></thead><tbody>${d.tbl.r.map((r,i)=>`<tr class="${r[0]===l.h[0]||r[0]===l.a[0]?'hl':''}"><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`;
+ return `<button class="back" data-a="close">${ico('back')}Retour</button>
+ <div class="card lvbig"><span class="meta">${ico(l.sp)}${l.comp}<b style="margin-left:auto;color:var(--live)">${clk(l)}</b></span>
+ <div class="sc"><div>${bdg(l.h)}${l.h[0]}${star(l.h[0])}</div><span class="num">${tn?`<span style="font-size:22px">${l.s[0]}<br>${l.s[1]}</span>`:`${l.s[0]} - ${l.s[1]}`}</span><div>${bdg(l.a)}${l.a[0]}${star(l.a[0])}</div></div>
+ <div class="wp">${l.wp.map((v,i)=>`<span style="flex:${v};background:${i===0?'var(--b)':l.wp.length===3&&i===1?'#7d879c':'#f2994a'}">${v>=12?v+' %':''}</span>`).join('')}</div></div>
+ <div class="seg" style="grid-template-columns:repeat(${tabs.length},minmax(0,1fr))">${tabs.map(([k,n])=>`<button class="${t===k?'on':''}" data-a="mct" data-v="${k}">${n}</button>`).join('')}</div>${body}`}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2600)}
 
 function pickCard(p){
@@ -463,7 +546,7 @@ function pickCard(p){
  <span class="odd"><span class="num">${lk?'?,??':f2(od)}</span><small>${lk?'cote':BN[bk].n}</small></span>
  <span class="foot"><span class="conf" title="Confiance ${p.cf}/5"><i style="width:${p.cf*20}%"></i></span>${lk?'<span class="pill pd">Value cachée</span>':vpill(p)}<span class="pill pm">${p.crowd} % suivent</span></span></button>`}
 
-function liveStrip(){return L.map(l=>`<button class="lvc" data-a="tab" data-v="live"><span class="meta" style="margin-bottom:4px"><span class="cn">${ico(l.sp)}${l.comp}</span><b>${clk(l)}</b></span><span class="r"><span>${l.h[0]}</span><span class="num">${l.s[0]}</span></span><span class="r"><span>${l.a[0]}</span><span class="num">${l.s[1]}</span></span></button>`).join('')}
+function liveStrip(){return L.map(l=>`<button class="lvc" data-a="match" data-v="${l.id}"><span class="meta" style="margin-bottom:4px"><span class="cn">${ico(l.sp)}${l.comp}</span><b>${clk(l)}</b></span><span class="r"><span>${l.h[0]}</span><span class="num">${l.s[0]}</span></span><span class="r"><span>${l.a[0]}</span><span class="num">${l.s[1]}</span></span></button>`).join('')}
 
 function home(){
  const combo=COMBO.map(i=>PM[i]),co=combo.reduce((m,p)=>m*best(p)[1],1),cp=combo.reduce((m,p)=>m*p.pr,1);
@@ -475,6 +558,7 @@ function home(){
  return `<div class="hd"><span class="logo"><b>F</b>Flair</span><button class="ibtn" aria-label="Notifications" data-a="toast" data-v="3 alertes : cote de Gottéron en hausse, nouveau prono NBA, ticket T-1042 en cours">${ico('bell')}<span class="bdgc">3</span></button></div>
  <div class="days">${["Hier","Aujourd'hui","Demain"].map((d,i)=>`<button class="${S.day===i?'on':''}" data-a="day" data-v="${i}">${d}</button>`).join('')}</div>
  ${S.toggles.paper?`<div class="info">${ico('info')}<span>Mode entraînement : tes tickets utilisent une bankroll virtuelle de CHF 1 000.</span></div>`:''}
+ ${favRow()}
  <div class="sec" style="margin-top:4px"><h4><span class="dot"></span>En direct</h4><span>${L.length} matchs</span></div>
  <div class="lv" id="lvstrip">${liveStrip()}</div>
  <div class="sec"><h4>Combiné du jour</h4><span>foot et hockey</span></div>
@@ -505,7 +589,7 @@ function detail(p){
  const premBlock=(title,inner)=>`<div class="sec"><h4>${title}</h4><span class="pill pd">${ico('star')}Premium</span></div><div class="card prem ${S.prem?'':'lk'}"><div class="in">${inner}</div>${S.prem?'':`<div class="pay">${ico('lock')}<p>Analyse avancée réservée aux membres Premium</p><button class="btn bg" data-a="trial">Essai gratuit 7 jours</button></div>`}</div>`;
  return `<button class="back" data-a="close">${ico('back')}Pronos du jour</button>
  <div class="card match"><span class="meta" style="justify-content:center">${ico(p.sp)}${p.comp} · ce soir ${p.t}</span>
- <div class="vs"><div>${bdg(p.h)}${p.h[0]}</div><span class="num" style="font-size:22px;color:var(--mute)">VS</span><div>${bdg(p.a)}${p.a[0]}</div></div>
+ <div class="vs"><div>${bdg(p.h)}${p.h[0]}${star(p.h[0])}</div><span class="num" style="font-size:22px;color:var(--mute)">VS</span><div>${bdg(p.a)}${p.a[0]}${star(p.a[0])}</div></div>
  <div class="verdict">${lk?`<div class="mk lock">${ico('lock')}Prono réservé Premium</div><p style="margin:6px 0 10px;font-size:14px">Ce match fait partie des value bets du jour. Passe Premium pour voir le prono et l'analyse.</p><button class="btn bg" style="width:100%" data-a="trial">Essai gratuit 7 jours</button>`:`
  <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><small style="color:var(--mute);font-size:12px">Notre prono</small><div class="mk">${p.m}</div></div><div style="text-align:right"><span class="num" style="font-size:30px;line-height:1">${f2(od)}</span><br><small style="font-size:12px;color:var(--mute);white-space:nowrap">${BN[bk].n}</small></div></div>
  <div class="cmp"><div class="r"><span>Notre modèle</span><span class="bar"><i style="width:${p.pr*100}%;background:var(--b)"></i></span><b>${pc(p.pr)}</b></div>
@@ -517,6 +601,7 @@ function detail(p){
  <div class="sec"><h4>${ico('chat')}Demander à Flair</h4><span>${S.prem?'illimité':left+' question'+(left>1?'s':'')+' restante'+(left>1?'s':'')}</span></div>
  <div class="card"><div class="chat">${chat.length?chat.map(([q,a])=>`<div class="q">${q}</div><div class="a">${a}</div>`).join(''):'<div class="a">Pose-moi une question sur ce match, je réponds avec les données du modèle.</div>'}</div>
  <div class="sugg">${left>0?qs.filter(q=>!asked.includes(q[0])).map((q,i)=>`<button data-a="ask" data-v="${p.id}:${qs.indexOf(q)}">${q[0]}</button>`).join(''):`<button data-a="trial" style="border-color:var(--gold);color:var(--gold)">Questions illimitées avec Premium</button>`}</div></div>
+ <div class="sec"><h4>Qui va gagner ?</h4><span>vote des fans</span></div><div class="card">${voteBlock(p.id,p.sp==='foot'?[p.h[0],'Match nul',p.a[0]]:[p.h[0],p.a[0]])}</div>
  <div class="sec"><h4>Forme, 5 derniers matchs</h4><span>V nul D</span></div>
  <div class="card"><div class="tw"><span>${p.h[0]}</span>${fm(p.fh)}</div><div class="tw"><span>${p.a[0]}</span>${fm(p.fa)}</div></div>
  <div class="sec"><h4>Confrontations directes</h4><span>${p.h2h.length} derniers</span></div>
@@ -543,7 +628,8 @@ function live(){
  <div class="wp" role="img" aria-label="Probabilités de victoire">${wp.map((v,i)=>`<span style="flex:${v};background:${i===0?'var(--b)':three&&i===1?'#7d879c':'#f2994a'}">${v>=12?v+' %':''}</span>`).join('')}</div>
  <div style="display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mute);margin-top:4px"><span>${l.h[0]} ${wp[0]} %</span>${three?`<span>Nul ${wp[1]} %</span>`:''}<span>${l.a[0]} ${wp.at(-1)} %</span></div>
  <ul class="ev">${l.ev.slice(0,4).map(e=>`<li>${e}</li>`).join('')}</ul>
- ${l.al?(S.prem?`<div class="alert">${ico('bell')}<span>${l.al}</span></div>`:`<div class="alert">${ico('lock')}<span>Une value live est détectée sur ce match. <b>Premium</b> pour la voir.</span></div>`):''}</div>`}).join('')}
+ ${l.al?(S.prem?`<div class="alert">${ico('bell')}<span>${l.al}</span></div>`:`<div class="alert">${ico('lock')}<span>Une value live est détectée sur ce match. <b>Premium</b> pour la voir.</span></div>`):''}
+ <button class="btn bsec" style="width:100%;margin-top:10px" data-a="match" data-v="${l.id}">Centre du match : stats, compos, pression</button></div>`}).join('')}
  <p class="legal">Score en direct sur l'écran verrouillé : réglage dans Profil.</p>`}
 
 function slipCalc(){
@@ -612,7 +698,7 @@ function stats(){
 
 function me(){
  const tg=(k,t,s)=>`<div class="sw2"><span>${t}${s?`<small>${s}</small>`:''}</span><button class="tg ${S.toggles[k]?'on':''}" role="switch" aria-checked="${!!S.toggles[k]}" data-a="tg" data-v="${k}" aria-label="${t}"></button></div>`;
- const plans=[['f','Gratuit','CHF 0',['5 pronos par jour','Scores en direct, cote juste','3 questions à Flair par jour']],['m','Premium','CHF 12.90 / mois',['Tous les pronos et value bets','Simulations, mouvements de cote, mise conseillée','Suivi illimité, scan des tickets, cash-out','Questions illimitées, alertes value live']],['y','Premium annuel','CHF 99.– / an',['Tout Premium, environ 36 % moins cher','Pronos publiés dès la veille']],['p','Pro','CHF 24.90 / mois',['Tout Premium','Mes critères : filtres de value et de confiance','Export des données de bankroll']]];
+ const plans=[['f','Gratuit','CHF 0',['5 pronos par jour','Scores en direct, cote juste','3 questions à Flair par jour']],['m','Premium','CHF 12.90 / mois',['Tous les pronos et value bets','Simulations, mouvements de cote, mise conseillée','Suivi illimité, scan des tickets, cash-out','Questions illimitées, alertes value live']],['y','Premium annuel','CHF 99.– / an',['Tout Premium, environ 36 % moins cher','Pronos publiés dès la veille']],['a','Sans pub','CHF 9.90 / an',['L\'appli gratuite, sans aucune publicité']],['p','Pro','CHF 24.90 / mois',['Tout Premium','Mes critères : filtres de value et de confiance','Export des données de bankroll']]];
  return `<div class="hd"><div><h3>Profil</h3><p>${S.prem?'Membre Premium':'Compte gratuit'} · ${S.region==='CH'?'Suisse':'Europe'}</p></div><span class="pill ${S.prem?'pd':'pm'}">${S.prem?'Premium':'Gratuit'}</span></div>
  <div class="sec" style="margin-top:4px"><h4>Abonnement</h4><span>7 jours offerts</span></div>
  <div class="plans">${plans.map(([k,n,pr,l])=>`<button class="plan ${S.plan===k?'on':''}" data-a="plan" data-v="${k}"><div class="r"><b>${n}</b><span class="num" style="font-size:19px;white-space:nowrap">${pr}</span></div><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></button>`).join('')}</div>
@@ -640,22 +726,26 @@ function render(keep){
  v.innerHTML={home,live,slip,stats,me}[S.tab]();
  v.scrollTop=keep?top:0;
  const sh=$('sheet');
- if(S.det){const t=sh.scrollTop;sh.innerHTML=detail(PM[S.det]);sh.classList.add('open');sh.scrollTop=keep?t:0}else sh.classList.remove('open');
+ if(S.det||S.mc){const t=sh.scrollTop;sh.innerHTML=S.mc?matchCenter(L.find(l=>l.id===S.mc)):detail(PM[S.det]);sh.classList.add('open');sh.scrollTop=keep?t:0}else sh.classList.remove('open');
  $('tabs').innerHTML=[['home','Pronos'],['live','Live'],['slip','Ticket'],['stats','Bilan'],['me','Profil']].map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}>${ico(k)}${n}${k==='slip'&&S.slip.length?`<span class="bdgc">${S.slip.length}</span>`:''}${k==='live'?`<span class="bdgc lvb">${L.filter(l=>clk(l)!=='Terminé').length}</span>`:''}</button>`).join('');
  $('ptg').classList.toggle('on',S.prem);
  document.querySelectorAll('#regsw button,#bizsw button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.region));
  $('regnote').textContent=S.region==='CH'?'opérateur suisse et cote juste':'comparateur de 5 bookmakers';
- const cur=S.det?'detail':S.tab==='slip'?S.seg:S.tab;
+ const cur=S.mc?'mc':S.det?'detail':S.tab==='slip'?S.seg:S.tab;
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));
  setStake();setCrit();calc();
 }
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;let keep=0;
- if(a==='tab'){S.tab=v;S.det=null}
- else if(a==='nav'){S.det=null;if(v==='detail'){S.tab='home';S.det='srv'}else if(v==='slip'||v==='track'){S.tab='slip';S.seg=v}else S.tab=v}
- else if(a==='open'){S.det=v;keep=1;$('sheet').scrollTop=0;render(1);$('sheet').scrollTop=0;return}
- else if(a==='close'){S.det=null;keep=1}
+ if(a==='tab'){S.tab=v;S.det=null;S.mc=null}
+ else if(a==='match'){S.mc=v;S.det=null;S.mct='res';render(1);$('sheet').scrollTop=0;return}
+ else if(a==='mct'){S.mct=v;keep=1}
+ else if(a==='vote'){const [i,c]=v.split(':');S.votes[i]=+c;keep=1}
+ else if(a==='fav'){const k=S.fav.indexOf(v);k<0?S.fav.push(v):S.fav.splice(k,1);toast(k<0?v+' ajoutée à tes équipes : alertes de buts activées':v+' retirée de tes équipes');keep=1}
+ else if(a==='nav'){S.det=null;S.mc=null;if(v==='mc'){S.tab='live';S.mc='l1';S.mct='res'}else if(v==='detail'){S.tab='home';S.det='srv'}else if(v==='slip'||v==='track'){S.tab='slip';S.seg=v}else S.tab=v}
+ else if(a==='open'){S.det=v;S.mc=null;keep=1;$('sheet').scrollTop=0;render(1);$('sheet').scrollTop=0;return}
+ else if(a==='close'){S.det=null;S.mc=null;keep=1}
  else if(a==='sport'){S.sport=v;keep=1}
  else if(a==='day'){S.day=+v;keep=1;if(+v!==1)toast(+v===0?'Hier : 6 pronos sur 9 gagnés, +4,2 unités':'Les pronos de demain sont publiés à 10 h, dès la veille en Premium annuel')}
  else if(a==='dbk'){const [p,k]=v.split(':');S.dbk[p]=k;keep=1}
@@ -691,6 +781,8 @@ setInterval(()=>{
    if(l.sec<=0){l.per++;l.sec=l.len}
    const d=l.s[0]-l.s[1],h=Math.round(Math.max(4,Math.min(96,50+d*(l.sp==='nba'?2.6:17))));l.wp=[h,100-h]}
  });
+ L.forEach(growPress);
+ if(S.mc){render(1);return}
  if(S.det)return;
  if(S.tab==='live')render(1);
  else if(S.tab==='home'){const s=$('lvstrip');if(s){const x=s.scrollLeft;s.innerHTML=liveStrip();s.scrollLeft=x}}
