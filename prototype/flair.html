@@ -550,7 +550,7 @@ details.calc div{display:flex;justify-content:space-between;font-size:14px;paddi
 
   <div class="phone" aria-label="Aperçu de l'application">
    <div class="scr">
-    <div class="sbar"><span>20:12</span><span class="isl"></span><span>5G 82%</span></div>
+    <div class="sbar"><span id="sbt">20:12</span><span class="isl"></span><span>5G 82%</span></div>
     <div class="view" id="view"></div>
     <div class="tabs" id="tabs"></div>
    </div>
@@ -718,6 +718,18 @@ const P=[
  st:[['Buts / match',2.9,2.7],['Buts encaissés / match',2.5,2.4],['Arrêts gardien (%)',92.4,92.1],['Pénalités / match',3.1,3.4]],abs:['Aucun absent majeur'],crowd:69,
  why:"Deux des meilleurs gardiens de la ligue et des duels fermés. 60 % pour moins de 6 buts.",
  dist:[['5 buts ou moins',60],['6 buts et plus',40]],mv:[1.85,1.82,1.80,1.78,1.78,1.75,1.78],sharp:63}];
+/* everything is dated from the viewer's own clock, so the demo always shows "today" */
+const NOW=new Date(),DAY=864e5;
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const fmtDay=d=>{const t=new Intl.DateTimeFormat('fr-CH',{weekday:'long',day:'numeric',month:'long'}).format(d);return d.getDate()===1?t.replace(/ 1 /,' 1er '):t};
+const fmtShort=d=>new Intl.DateTimeFormat('fr-CH',{day:'numeric',month:'short'}).format(d);
+const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const sameDay=(a,b)=>a.toDateString()===b.toDateString();
+const greet=()=>{const h=new Date().getHours();return h<5?'Bonne nuit':h<18?'Bonjour':'Bonsoir'};
+const OFF={fri:-27,srv:20,int:35,liv:50,psg:50,sin:80,run:170,nyr:290,bos:320,edm:410,den:470};
+P.forEach(p=>{const k=new Date(Math.ceil((NOW.getTime()+OFF[p.id]*6e4)/3e5)*3e5);p.k=k;p.t=hhmm(k)});
+P.sort((a,b)=>a.k-b.k);
+const when=p=>{if(sameDay(p.k,NOW))return p.k.getHours()>=17?'ce soir':'aujourd\'hui';return p.k.getHours()<6?'cette nuit':'demain'};
 const PM=Object.fromEntries(P.map(p=>[p.id,p]));
 const COMBO=['psg','srv','fri'];
 
@@ -757,8 +769,8 @@ const TK=[
 {id:'T-1042',d:"Aujourd'hui",ty:'Combiné x3',bk:'ch',od:4.96,stk:10,s:'live',sels:[['win','Young Boys – Bâle · plus de 1,5 buts','3-1 (sam.)'],['live','Arsenal – Chelsea · plus de 2,5 buts','','l1','o25'],['live','Gottéron gagne','','l3','home']],co:1},
 {id:'T-1039',d:'Hier',ty:'Simple',bk:'ch',od:1.70,stk:20,s:'win',sels:[['win','Liverpool – Brighton · les deux marquent','2-1']]},
 {id:'T-1036',d:'Hier',ty:'Combiné x2',bk:'ch',od:3.10,stk:10,s:'lose',sels:[['win','Lakers gagnent','114-108'],['lose','Lugano – Bâle · plus de 2,5 buts','1-0']]},
-{id:'T-1031',d:'27 nov.',ty:'Simple',bk:'ch',od:2.05,stk:15,s:'win',sels:[['win','ZSC Lions gagnent en 60 min','4-1']]},
-{id:'T-1027',d:'26 nov.',ty:'Simple',bk:'ch',od:1.85,stk:10,s:'win',sels:[['win','Plus de 22,5 jeux (tennis)','7-6 6-4']]}];
+{id:'T-1031',d:fmtShort(new Date(NOW-3*DAY)),ty:'Simple',bk:'ch',od:2.05,stk:15,s:'win',sels:[['win','ZSC Lions gagnent en 60 min','4-1']]},
+{id:'T-1027',d:fmtShort(new Date(NOW-4*DAY)),ty:'Simple',bk:'ch',od:1.85,stk:10,s:'win',sels:[['win','Plus de 22,5 jeux (tennis)','7-6 6-4']]}];
 const BANK=[200,204,201,209,214,211,218,216,223,219,226,231,228,224,230,236,233,239,244,240,236,243,247,242,238,245,250,246,238.6,248.6];
 const PROFIT=[0,1.2,.6,2.4,3.9,3.1,4.8,6.0,5.1,6.9,8.2,7.4,9.6,11.0,10.1,12.3,13.9,12.8,14.6,16.2,15.0,17.3,18.1,17.0,19.4,20.8,19.9,21.7,23.0,24.1];
 const BANKROLL=248.6;
@@ -1030,6 +1042,7 @@ function missions(){return `<div class="card mis">${MIS.map(m=>{const v=Math.min
 function home(){
  const star=P.filter(p=>!p.tier).sort((a,b)=>edge(b)-edge(a))[0],[bk,od]=best(star),co=COMBO.reduce((m,i)=>m*best(PM[i])[1],1),nl=L.filter(l=>clk(l)!=='Terminé').length,done=MIS.filter(m=>S.misDone[m.id]).length;
  return `${topbar('Flair')}
+ <p style="margin:-8px 0 12px;font-size:15px;color:var(--mute)">${greet()}${S.user.name?' '+esc(S.user.name):''} · <b style="color:var(--ink)">${cap(fmtDay(NOW))}</b>. Les pronos du jour sont prêts.</p>
  ${hud()}
  <div class="sec" style="margin-top:4px"><h4>Missions du jour</h4><span>${done}/${MIS.length} réussies</span></div>${missions()}
  <div class="sec" style="margin-top:20px"><h4>Prono star du jour</h4></div>
@@ -1048,7 +1061,7 @@ function picks(){
  const bySport=P.filter(p=>S.sport==='all'||p.sp===S.sport),crit=S.prem&&(S.minV>0||S.minC>1);
  const list=crit?bySport.filter(p=>edge(p)*100>=S.minV&&p.cf>=S.minC):bySport,hidden=bySport.length-list.length;
  const comps=[...new Set(list.map(p=>p.comp))];
- return `${topbar('Pronos')}
+ return `${topbar('Pronos')}<p style="margin:-8px 0 12px;font-size:14px;color:var(--mute)">Pronos du ${fmtDay(new Date(+NOW+(S.day-1)*DAY))}</p>
  <div class="chips">${[['all','Tous'],...Object.entries(SP)].map(([k,n])=>`<button class="${S.sport===k?'on':''}" data-a="sport" data-v="${k}">${k==='all'?'':ico(k)}${n} <span style="opacity:.65">${k==='all'?P.length:P.filter(p=>p.sp===k).length}</span></button>`).join('')}</div>
  <div class="days">${["Hier","Aujourd'hui","Demain"].map((d,i)=>`<button class="${S.day===i?'on':''}" data-a="day" data-v="${i}">${d}</button>`).join('')}</div>
  ${S.toggles.paper?`<div class="info">${ico('info')}<span>Mode entraînement : tout se joue en jetons, sans lien vers un opérateur.</span></div>`:''}
@@ -1056,11 +1069,11 @@ function picks(){
  ${comps.length?comps.map(c=>{const ps=list.filter(p=>p.comp===c);return `<div class="lgh">${ico(ps[0].sp)}${c}</div>${ps.map(pickCard).join('')}`}).join(''):`<div class="card empty"><b>Aucun prono ne passe tes critères</b><p>Baisse la value ou la confiance minimum.</p><button class="btn bp" data-a="goto" data-v="me:acc">Modifier mes critères</button></div>`}`}
  <p class="legal">Les paris comportent des risques. 18+. SOS Jeu : 0800 040 080.</p>`}
 function dayView(){
- if(S.day===0)return `<div class="sec" style="margin-top:4px"><h4>Résultats d'hier</h4><span>dimanche 29 novembre</span></div>
+ if(S.day===0)return `<div class="sec" style="margin-top:4px"><h4>Résultats d'hier</h4><span>${fmtDay(new Date(NOW-DAY))}</span></div>
  <div class="card"><div class="kpi" style="margin:0 0 6px"><div><small>Pronos</small><span class="num">9</span></div><div><small>Gagnés</small><span class="num up">6</span></div><div><small>Unités</small><span class="num up">+4.2</span></div></div>
  ${[['win','Young Boys – Bâle · plus de 1,5 buts','3-1','1.62'],['win','Liverpool – Brighton · les deux marquent','2-1','1.70'],['lose','Lugano – Bâle · plus de 2,5 buts','1-0','1.85'],['win','ZSC Lions gagnent en 60 min','4-1','2.05'],['win','Lakers gagnent','114-108','1.74']].map(([st,n,r,o])=>`<div class="lsel"><span>${n}</span><span class="st" style="background:${st==='win'?'var(--win)':'var(--lose)'}">${st==='win'?'✓':'×'}</span><small>Score ${r} · cote ${o}</small></div>`).join('')}
  <button class="btn bsec" style="width:100%;margin-top:10px" data-a="goto" data-v="me:stats">Voir le bilan complet</button></div>`;
- return `<div class="sec" style="margin-top:4px"><h4>Demain</h4><span>mardi 1er décembre</span></div>
+ return `<div class="sec" style="margin-top:4px"><h4>Demain</h4><span>${fmtDay(new Date(+NOW+DAY))}</span></div>
  <div class="card"><div style="display:flex;gap:12px;align-items:center">${ico('bell')}<span><b>Les pronos de demain arrivent à 10 h</b><br><small style="color:var(--mute);font-size:13.5px">En Premium annuel, ils sont publiés dès ce soir.</small></span></div>
  <p class="grpt" style="margin-top:14px">Matchs prévus</p>${[['foot','Super League','Lugano – Bâle','19:30'],['nhl','National League','ZSC Lions – Lausanne HC','19:45'],['foot','Ligue des champions','Inter – PSG','21:00'],['nba','NBA','Lakers – Warriors','04:00']].map(([sp,c,m,t])=>`<div class="lsel"><span>${ico(sp)} ${m}</span><span class="time">${t}</span><small>${c}</small></div>`).join('')}
  <button class="btn bp" style="width:100%;margin-top:12px" data-a="toast" data-v="Rappel activé : notification demain à 10 h">Me prévenir à 10 h</button></div>`}
@@ -1083,7 +1096,7 @@ function detail(p){
  const chat=S.chat[p.id]||[],qs=answers(p),asked=chat.map(c=>c[0]),left=S.prem?Infinity:Math.max(0,3-S.asks);
  const premBlock=(title,inner)=>`<div class="sec"><h4>${title}</h4><span class="pill pd">${ico('star')}Premium</span></div><div class="card prem ${S.prem?'':'lk'}"><div class="in">${inner}</div>${S.prem?'':`<div class="pay">${ico('lock')}<p>Analyse avancée réservée aux membres Premium</p><button class="btn bg" data-a="trial">Essai gratuit 7 jours</button></div>`}</div>`;
  return `<button class="back" data-a="close">${ico('back')}${S.from==='combo'?'Combiné du jour':backLab()}</button>
- <div class="card match duo" style="--hc:${p.h[2]};--ac:${p.a[2]}"><span class="meta" style="justify-content:center">${ico(p.sp)}${p.comp} · ce soir ${p.t}</span>
+ <div class="card match duo" style="--hc:${p.h[2]};--ac:${p.a[2]}"><span class="meta" style="justify-content:center">${ico(p.sp)}${p.comp} · ${when(p)} ${p.t}</span>
  <div class="vs"><div>${bdg(p.h)}${p.h[0]}${star(p.h[0])}</div><span class="num" style="font-size:22px;color:var(--mute)">VS</span><div>${bdg(p.a)}${p.a[0]}${star(p.a[0])}</div></div>
  <div class="verdict">${lk?`<div class="mk lock">${ico('lock')}Prono réservé Premium</div><p style="margin:6px 0 10px;font-size:14px">Ce match fait partie des value bets du jour. Passe Premium pour voir le prono et l'analyse.</p><button class="btn bg" style="width:100%" data-a="trial">Essai gratuit 7 jours</button>`:`
  <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><small style="color:var(--mute);font-size:12px">Notre prono</small><div class="mk">${p.m}</div></div><div style="text-align:right;flex:none;max-width:96px"><span class="num" style="font-size:30px;line-height:1">${f2(od)}</span><br><small style="font-size:12px;color:var(--mute);line-height:1.2;display:block">${BN[bk].n}</small></div></div>
@@ -1312,7 +1325,7 @@ document.addEventListener('click',e=>{
  else if(a==='stake'){if(S.mode==='coins')S.cstake=+v;else S.stake=+v;keep=1}
  else if(a==='seg'){S.seg=v}
  else if(a==='combo'){S.combo=false;S.slip=[...COMBO];S.tab='slip';S.seg='slip';toast('Combiné du jour ajouté au ticket')}
- else if(a==='save'){if(!S.slip.length)return;if(!S.stake){toast('Indique une mise');return}const c=slipCalc();TK.unshift({id:'T-'+(tkn++),d:"Aujourd'hui",ty:c.ps.length>1?'Combiné x'+c.ps.length:'Simple',bk:c.sb,od:+c.od.toFixed(2),stk:S.stake,s:'live',sels:c.ps.map(p=>['live',p.m,'ce soir '+p.t])});S.seg='track';toast(S.toggles.paper?'Ticket virtuel ajouté au suivi':'Ticket ajouté au suivi, tu seras notifié du résultat')}
+ else if(a==='save'){if(!S.slip.length)return;if(!S.stake){toast('Indique une mise');return}const c=slipCalc();TK.unshift({id:'T-'+(tkn++),d:"Aujourd'hui",ty:c.ps.length>1?'Combiné x'+c.ps.length:'Simple',bk:c.sb,od:+c.od.toFixed(2),stk:S.stake,s:'live',sels:c.ps.map(p=>['live',p.m,when(p)+' '+p.t])});S.seg='track';toast(S.toggles.paper?'Ticket virtuel ajouté au suivi':'Ticket ajouté au suivi, tu seras notifié du résultat')}
  else if(a==='go'){toast(S.toggles.paper?'Mode entraînement : pas de lien vers un opérateur':v==='ch'?'Ouverture du site de l\'opérateur suisse agréé':'Ouverture de '+BN[v].n+' via le lien partenaire');return}
  else if(a==='scan'){toast(S.prem?'Photo du ticket analysée : 3 sélections reconnues (démo)':'Le scan des tickets fait partie de Premium');return}
  else if(a==='prem'){S.prem=!S.prem;keep=1;toast(S.prem?'Compte Premium activé (démo)':'Retour au compte gratuit')}
@@ -1384,6 +1397,7 @@ function calc(){
  $('leg').innerHTML=parts.map(([n,v,c])=>`<div><i style="background:${c}"></i><span>${n}</span><b>${chf0(v)}</b></div>`).join('')+`<div><i></i><span>Sur un an</span><b>${chf0(tot*12)}</b></div>`;
 }
 R.forEach(r=>r.addEventListener('input',calc));
+const tick=()=>{$('sbt').textContent=hhmm(new Date())};tick();setInterval(tick,15000);
 render();
 if(location.hash==='#presentation')pitchStart();
 }
