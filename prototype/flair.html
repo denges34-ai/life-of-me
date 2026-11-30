@@ -9,7 +9,7 @@
    COLOUR night blue field #0b1b3a, Flair blue for action, gold only for premium, green/red only for win/loss
    TYPE Barlow Condensed for odds/scores + Inter
    LAYOUT laptop: pitch + screen nav | phone | revenue model; phone: title, app, rest */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070d1a);--ink:light-dark(#0e1730,#e8edf7);--mute:light-dark(#4b5570,#a9b4ca);--field:#0b1b3a;--fink:#edf2fc;--fmute:#a9b7d6;--fline:#26385f;--app:light-dark(#f4f6fb,#0a1020);--card:light-dark(#ffffff,#141c30);--line:light-dark(#e0e5f0,#253049);--b:light-dark(#2457e6,#6b95ff);--bs:light-dark(#e6edff,#18264a);--bon:light-dark(#ffffff,#0a1020);--win:light-dark(#12804a,#34d17f);--ws:light-dark(#e3f5ec,#123323);--lose:light-dark(#c9372c,#ff7a70);--ls:light-dark(#fde9e7,#3a1a18);--live:light-dark(#d23c1f,#ff7452);--lvs:light-dark(#fde8e2,#3a1d16);--gold:light-dark(#8a6500,#f2c14e);--gds:light-dark(#fff3d1,#33290f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070d1a);--ink:light-dark(#0e1730,#e8edf7);--mute:light-dark(#4b5570,#a9b4ca);--field:#0b1b3a;--fink:#edf2fc;--fmute:#a9b7d6;--fline:#26385f;--app:light-dark(#f4f6fb,#0a1020);--card:light-dark(#ffffff,#141c30);--line:light-dark(#e4e8f1,#232d45);--seg:light-dark(#e9edf5,#1a2337);--b:light-dark(#2457e6,#6b95ff);--bs:light-dark(#e6edff,#18264a);--bon:light-dark(#ffffff,#0a1020);--win:light-dark(#12804a,#34d17f);--ws:light-dark(#e3f5ec,#123323);--lose:light-dark(#c9372c,#ff7a70);--ls:light-dark(#fde9e7,#3a1a18);--live:light-dark(#d23c1f,#ff7452);--lvs:light-dark(#fde8e2,#3a1d16);--gold:light-dark(#8a6500,#f2c14e);--gds:light-dark(#fff3d1,#33290f)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -47,9 +47,9 @@ h1{font-size:clamp(40px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:
 .sbar .isl{width:110px;height:30px;background:#050912;border-radius:16px}
 .view{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 16px 24px;scrollbar-width:none;position:relative}
 .view::-webkit-scrollbar,.sheet::-webkit-scrollbar{display:none}
-.tabs{flex:none;height:76px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--card);padding:6px 4px 18px}
-.tabs button{display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);position:relative}
-.tabs button.on{color:var(--b)}
+.tabs{flex:none;height:64px;margin:0 12px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:5px;box-shadow:0 8px 24px -12px #0e173040}
+.tabs button{display:grid;justify-items:center;align-content:center;gap:1px;font-size:11px;font-weight:600;color:var(--mute);position:relative;border-radius:16px;transition:background .2s,color .2s}
+.tabs button.on{color:var(--b);background:var(--bs)}
 .tabs .ic{width:24px;height:24px}
 .bdgc{position:absolute;top:-2px;left:calc(50% + 6px);color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px;background:var(--b);color:var(--bon)}
 .bdgc.lvb{background:var(--live);color:#fff}
@@ -57,16 +57,16 @@ h1{font-size:clamp(40px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:
 .lvc .meta .cn .ic{vertical-align:-4px;margin-right:4px}
 .lvc .meta b{flex:none;margin-left:auto;color:var(--live)}
 .ic{width:18px;height:18px;flex:none}
-.sheet{position:absolute;top:44px;left:0;right:0;bottom:76px;background:var(--app);z-index:5;overflow-y:auto;padding:0 16px 24px;transform:translateX(100%);transition:transform .28s ease;scrollbar-width:none;visibility:hidden}
+.sheet{position:absolute;top:44px;left:0;right:0;bottom:86px;background:var(--app);z-index:5;overflow-y:auto;padding:0 16px 24px;transform:translateX(100%);transition:transform .28s ease;scrollbar-width:none;visibility:hidden}
 .sheet.open{transform:none;visibility:visible}
-.toast{position:absolute;left:16px;right:16px;bottom:90px;background:#0e1730;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;z-index:9;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:#0e1730;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;z-index:9;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
 .toast.show{opacity:1;transform:none}
 /* app parts */
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px}
 .hd h3{font-size:26px;letter-spacing:-.02em;margin:0;font-weight:800;line-height:1.1}
 .hd p{margin:0;color:var(--mute);font-size:13px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.02em}
-.logo b{width:28px;height:28px;border-radius:8px;background:var(--field);display:grid;place-items:center;color:#fff;font-size:16px;box-shadow:inset 0 -3px 0 #2457e6}
+.logo b{width:30px;height:30px;border-radius:9px;background:var(--field);display:grid;place-items:center;color:#fff;font-size:16px;box-shadow:inset 0 -3px 0 #2457e6}
 .ibtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);position:relative}
 .ibtn .bdgc{top:-4px;left:auto;right:-4px}
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap}
@@ -76,7 +76,35 @@ h1{font-size:clamp(40px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:
 .pb{background:var(--bs);color:var(--b)}
 .pd{background:var(--gds);color:var(--gold)}
 .pm{background:var(--line);color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 1px 2px #0e17300a,0 8px 20px -14px #0e173026}
+:root[data-theme=dark] .card{box-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card{box-shadow:none}}
+.btn,.pk,.chips button,.lvc,.fav,.tbtn,.coin,.ibtn,.play{transition:transform .12s ease}
+.btn:active,.pk:active,.chips button:active,.lvc:active,.fav:active,.tbtn:active,.coin:active,.ibtn:active,.play:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.btn:active,.pk:active,.chips button:active,.lvc:active,.fav:active,.tbtn:active,.coin:active,.ibtn:active,.play:active{transform:none}}
+.greet{margin:2px 0 14px}
+.greet small{font-size:13px;color:var(--mute);font-weight:600}
+.greet h3{margin:2px 0 0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.card.pk{display:grid;gap:11px;grid-template-columns:minmax(0,1fr)}
+.pkh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pkh .meta{grid-column:auto}
+.time{font-size:13px;font-weight:700;background:var(--seg);padding:3px 9px;border-radius:8px;white-space:nowrap}
+.pkt{display:grid;gap:7px}
+.tr{display:flex;align-items:center;gap:10px;font-size:15.5px;font-weight:600}
+.tr .bdg{width:26px;height:26px;font-size:9px}
+.tr .lsc{margin-left:auto;font-family:"Barlow Condensed",Inter,sans-serif;font-size:19px;color:var(--live)}
+.pkm{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bs);border-radius:14px;padding:10px 10px 10px 12px}
+.pkm small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.pkm b{color:var(--ink);font-size:15px;line-height:1.3}
+.oddb{background:var(--card);border-radius:11px;padding:6px 10px;text-align:center;min-width:66px;box-shadow:inset 0 0 0 1px var(--line);flex:none}
+.oddb .num{font-size:23px;line-height:1;display:block;color:var(--b)}
+.oddb small{font-size:10.5px;white-space:nowrap}
+.cfs{display:flex;gap:3px;align-items:center;flex:1;font-size:12px;color:var(--mute);font-weight:600}
+.cfs i{width:14px;height:6px;border-radius:3px;background:var(--line)}
+.cfs i.on{background:var(--b)}
+.cfs i:first-of-type{margin-left:6px}
+.duo{background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 14%,var(--card)) 50%,color-mix(in srgb,var(--ac) 14%,var(--card)) 50%)}
+.tdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:7px;flex:none}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none}
 .chips button{flex:none;padding:7px 13px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
 .chips button.on{background:var(--b);color:var(--bon);border-color:var(--b)}
@@ -175,10 +203,10 @@ h1{font-size:clamp(40px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:
 .kpi small{display:block;font-size:12px;color:var(--mute)}
 .kpi .num{font-size:22px;line-height:1.1;white-space:nowrap}
 .up{color:var(--win)}.dn{color:var(--lose)}
-.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--seg);border-radius:12px;padding:3px;margin-bottom:12px}
 .seg button{padding:8px 4px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet .seg button{font-size:13px}
-.seg button.on{background:var(--card);color:var(--ink)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0e17301f}
 .sel{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .sel small{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:12px}
 .sel small .ic{width:14px;height:14px}
@@ -821,7 +849,7 @@ function matchCenter(l){
  else if(t==='salon')body=salon(l);
  else body=`<div class="sec"><h4>${d.tbl.n}</h4><span>classement</span></div><div class="card" style="padding:6px 8px;overflow-x:auto"><table class="tbl"><thead><tr><th>#</th><th>Équipe</th>${d.tbl.c.map(c=>`<th>${c}</th>`).join('')}${d.tbl.f?'<th>Forme</th>':''}</tr></thead><tbody>${d.tbl.r.map((r,i)=>`<tr class="${r[0]===l.h[0]||r[0]===l.a[0]?'hl':''}"><td>${i+1}</td><td>${r[0]}</td>${d.tbl.c.map((_,j)=>`<td>${r[j+1]}</td>`).join('')}${d.tbl.f?`<td><span class="fm">${[...r.at(-1)].map(c=>`<i class="f${c}">${c}</i>`).join('')}</span></td>`:''}</tr>`).join('')}</tbody></table></div>`;
  return `<button class="back" data-a="close">${ico('back')}Retour</button>
- <div class="card"><span class="meta">${ico(l.sp)}${l.comp}<b style="margin-left:auto;color:var(--live);display:flex;align-items:center;gap:6px"><span class="dot"></span>${clk(l)}</b></span>
+ <div class="card duo" style="--hc:${l.h[2]};--ac:${l.a[2]}"><span class="meta">${ico(l.sp)}${l.comp}<b style="margin-left:auto;color:var(--live);display:flex;align-items:center;gap:6px"><span class="dot"></span>${clk(l)}</b></span>
  <div class="sb2"><div class="tm">${bdg(l.h)}${l.h[0]}${star(l.h[0])}${foot?`<span class="gl">${gls(0)}</span>`:''}</div><span class="sc num">${tn?`<span style="font-size:24px">${l.s[0]}<br>${l.s[1]}</span>`:`${l.s[0]} - ${l.s[1]}`}</span><div class="tm">${bdg(l.a)}${l.a[0]}${star(l.a[0])}${foot?`<span class="gl">${gls(1)}</span>`:''}</div></div>
  <div class="wp">${l.wp.map((v,i)=>`<span style="flex:${v};background:${i===0?'var(--b)':l.wp.length===3&&i===1?'#7d879c':'#f2994a'}">${v>=12?v+' %':''}</span>`).join('')}</div></div>
  <div class="seg" style="grid-template-columns:repeat(${tabs.length},minmax(0,1fr));position:sticky;top:44px;z-index:2">${tabs.map(([k,n])=>`<button class="${t===k?'on':''}" data-a="mct" data-v="${k}">${n}</button>`).join('')}</div>${body}`}
@@ -850,12 +878,11 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 function pickCard(p){
  const [bk,od]=best(p),lk=p.tier&&!S.prem,lv=p.live&&L.find(l=>l.id===p.live);
  return `<button class="card pk" data-a="open" data-v="${p.id}">
- <span class="meta">${ico(p.sp)}${p.comp} · ${p.t}${p.tier?' <span class="pill pd">Premium</span>':''}${lv?` <span class="pill plv"><span class="dot"></span>${lv.s[0]}-${lv.s[1]}</span>`:''}</span>
- <span><span class="teams">${p.h[0]} – ${p.a[0]}</span><br>${lk?`<span class="mk lock">${ico('lock')}Prono réservé Premium</span>`:`<span class="mk">${p.m}</span>`}</span>
- <span class="odd"><span class="num">${lk?'?,??':f2(od)}</span><small>${lk?'cote':BN[bk].n}</small></span>
- <span class="foot"><span class="conf" title="Confiance ${p.cf}/5"><i style="width:${p.cf*20}%"></i></span>${lk?'<span class="pill pd">Value cachée</span>':vpill(p)}</span></button>`}
-
-function liveStrip(){return L.map(l=>`<button class="lvc" data-a="match" data-v="${l.id}"><span class="meta" style="margin-bottom:4px"><span class="cn">${ico(l.sp)}${l.comp}</span><b>${clk(l)}</b></span><span class="r"><span>${l.h[0]}</span><span class="num">${l.s[0]}</span></span><span class="r"><span>${l.a[0]}</span><span class="num">${l.s[1]}</span></span></button>`).join('')}
+ <span class="pkh"><span class="meta">${ico(p.sp)}${p.comp}${p.tier?' <span class="pill pd">Premium</span>':''}</span>${lv?`<span class="pill plv"><span class="dot"></span>En direct</span>`:`<span class="time">${p.t}</span>`}</span>
+ <span class="pkt"><span class="tr">${bdg(p.h)}${p.h[0]}${lv?`<span class="lsc">${lv.s[0]}</span>`:''}</span><span class="tr">${bdg(p.a)}${p.a[0]}${lv?`<span class="lsc">${lv.s[1]}</span>`:''}</span></span>
+ <span class="pkm"><span><small>Prono Flair</small>${lk?`<b class="lock" style="color:var(--gold)">${ico('lock')}Réservé Premium</b>`:`<b>${p.m}</b>`}</span><span class="oddb"><span class="num">${lk?'?,??':f2(od)}</span><small>${lk?'cote':BN[bk].n}</small></span></span>
+ <span class="foot" style="margin:0"><span class="cfs">Confiance${[1,2,3,4,5].map(i=>`<i class="${i<=p.cf?'on':''}"></i>`).join('')}</span>${lk?'<span class="pill pd">Value cachée</span>':vpill(p)}</span></button>`}
+function liveStrip(){return L.map(l=>`<button class="lvc" data-a="match" data-v="${l.id}"><span class="meta" style="margin-bottom:4px"><span class="cn">${ico(l.sp)}${l.comp}</span><b>${clk(l)}</b></span><span class="r"><span><i class="tdot" style="background:${l.h[2]}"></i>${l.h[0]}</span><span class="num">${l.s[0]}</span></span><span class="r"><span><i class="tdot" style="background:${l.a[2]}"></i>${l.a[0]}</span><span class="num">${l.s[1]}</span></span></button>`).join('')}
 
 function home(){
  const combo=COMBO.map(i=>PM[i]),co=combo.reduce((m,p)=>m*best(p)[1],1),cp=combo.reduce((m,p)=>m*p.pr,1);
@@ -865,6 +892,7 @@ function home(){
  const hidden=bySport.length-list.length;
  const groups=['foot','tennis','nba','nhl'].filter(s=>list.some(p=>p.sp===s));
  return `<div class="hd"><span class="logo"><b>F</b>Flair</span><span style="display:flex;gap:8px;align-items:center"><button class="coin" id="coinchip" data-a="tab" data-v="slip" aria-label="Portefeuille de jetons">${ico('coin')}${fmtC(S.coins)}</button><button class="ibtn" aria-label="Changer de thème" data-a="theme">${ico(S.theme==='dark'?'sun':'moon')}</button><button class="ibtn" aria-label="Notifications" data-a="toast" data-v="3 alertes : cote de Gottéron en hausse, nouveau prono NBA, ticket T-1042 en cours">${ico('bell')}<span class="bdgc">3</span></button></span></div>
+ <div class="greet"><small>Lundi 30 novembre</small><h3>Bonsoir${S.user.name?' '+esc(S.user.name):''}</h3></div>
  <div class="days">${["Hier","Aujourd'hui","Demain"].map((d,i)=>`<button class="${S.day===i?'on':''}" data-a="day" data-v="${i}">${d}</button>`).join('')}</div>
  ${S.toggles.paper?`<div class="info">${ico('info')}<span>Mode entraînement : tes tickets utilisent une bankroll virtuelle de CHF 1 000.</span></div>`:''}
  <div class="card brief"><button class="play" data-a="brief" aria-label="${S.playing?'Arrêter':'Écouter'} le brief du soir">${ico(S.playing?'pause':'play')}</button><span><b>Ton brief du soir · 40 s</b><small>Combiné du jour, tes équipes en direct, ton ticket. Écoute-le en un tap.</small></span></div>
@@ -899,7 +927,7 @@ function detail(p){
  const chat=S.chat[p.id]||[],qs=answers(p),asked=chat.map(c=>c[0]),left=S.prem?Infinity:Math.max(0,3-S.asks);
  const premBlock=(title,inner)=>`<div class="sec"><h4>${title}</h4><span class="pill pd">${ico('star')}Premium</span></div><div class="card prem ${S.prem?'':'lk'}"><div class="in">${inner}</div>${S.prem?'':`<div class="pay">${ico('lock')}<p>Analyse avancée réservée aux membres Premium</p><button class="btn bg" data-a="trial">Essai gratuit 7 jours</button></div>`}</div>`;
  return `<button class="back" data-a="close">${ico('back')}${S.from==='combo'?'Combiné du jour':'Pronos du jour'}</button>
- <div class="card match"><span class="meta" style="justify-content:center">${ico(p.sp)}${p.comp} · ce soir ${p.t}</span>
+ <div class="card match duo" style="--hc:${p.h[2]};--ac:${p.a[2]}"><span class="meta" style="justify-content:center">${ico(p.sp)}${p.comp} · ce soir ${p.t}</span>
  <div class="vs"><div>${bdg(p.h)}${p.h[0]}${star(p.h[0])}</div><span class="num" style="font-size:22px;color:var(--mute)">VS</span><div>${bdg(p.a)}${p.a[0]}${star(p.a[0])}</div></div>
  <div class="verdict">${lk?`<div class="mk lock">${ico('lock')}Prono réservé Premium</div><p style="margin:6px 0 10px;font-size:14px">Ce match fait partie des value bets du jour. Passe Premium pour voir le prono et l'analyse.</p><button class="btn bg" style="width:100%" data-a="trial">Essai gratuit 7 jours</button>`:`
  <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><small style="color:var(--mute);font-size:12px">Notre prono</small><div class="mk">${p.m}</div></div><div style="text-align:right"><span class="num" style="font-size:30px;line-height:1">${f2(od)}</span><br><small style="font-size:12px;color:var(--mute);white-space:nowrap">${BN[bk].n}</small></div></div>
@@ -936,7 +964,7 @@ function live(){
  ${myLive()}
  <div class="sec"><h4>Matchs en cours</h4></div>
  ${L.map(l=>{const tn=l.sp==='tennis',wp=l.wp,three=wp.length===3;
- return `<div class="card lvbig"><span class="meta">${ico(l.sp)}${l.comp}<b style="margin-left:auto;color:var(--live)">${clk(l)}</b></span>
+ return `<div class="card lvbig duo" style="--hc:${l.h[2]};--ac:${l.a[2]}"><span class="meta">${ico(l.sp)}${l.comp}<b style="margin-left:auto;color:var(--live)">${clk(l)}</b></span>
  <div class="sc"><div>${bdg(l.h)}${l.h[0]}</div><span class="num">${tn?`<span style="font-size:22px">${l.s[0]}<br>${l.s[1]}</span>`:`${l.s[0]} - ${l.s[1]}`}</span><div>${bdg(l.a)}${l.a[0]}</div></div>
  <div class="wp" role="img" aria-label="Probabilités de victoire">${wp.map((v,i)=>`<span style="flex:${v};background:${i===0?'var(--b)':three&&i===1?'#7d879c':'#f2994a'}">${v>=12?v+' %':''}</span>`).join('')}</div>
  <div style="display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mute);margin-top:4px"><span>${l.h[0]} ${wp[0]} %</span>${three?`<span>Nul ${wp[1]} %</span>`:''}<span>${l.a[0]} ${wp.at(-1)} %</span></div>
