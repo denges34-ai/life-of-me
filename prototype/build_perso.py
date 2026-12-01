@@ -146,6 +146,36 @@ h = h.replace("toast(S.toggles.paper?'Ticket virtuel ajouté au suivi':'Ticket a
 h = h.replace("""+`<button class="btn bsec" style="width:100%;margin-bottom:12px;display:flex;gap:8px;justify-content:center;align-items:center" data-a="scan">${ico('scan')}Scanner un ticket papier</button>`""", '')
 h = re.sub(r'<button class="ibtn" aria-label="Notifications"[^>]*>\$\{ico\(\'bell\'\)\}<span class="bdgc">3</span></button>', '', h, count=1)
 
+# ---- ticket tracking with typed scores, live ticket view, cash-out advice -------------------
+frag = pathlib.Path(__file__).with_name('perso_tickets.js').read_text()
+i = h.rindex('\nrender();')
+h = h[:i] + '\n' + frag + h[i:]
+a = h.index('function track(){')
+b = h.index('\nconst cbar', a)
+h = h[:a] + 'function track(){return tkTrack()}' + h[b:]
+sub("(myLive()||`<div class=\"card empty\"><b>Aucun pari en cours</b><p>Joue un ticket pour le suivre ici en direct.</p></div>`)", "tkLive()")
+sub('data-a="lseg" data-v="bets">Mes paris (${nb})', 'data-a="lseg" data-v="bets">Suivi de ticket (${TK.filter(t=>t.s===\'live\').length})')
+sub("else if(a==='tkset'){", "else if(tkClick(a,v)){keep=1}\n else if(a==='tkset'){")
+a = h.index("else if(a==='save'){")
+b = h.index('\n', a)
+h = h[:a] + """else if(a==='save'){if(!S.slip.length)return;if(!S.stake){toast('Indique une mise');return}const c=slipCalc();TK.unshift({id:'T-'+(tkn++),d:fmtDay(new Date(nowT())),ty:c.ps.length>1?'Combiné x'+c.ps.length:'Simple',stk:S.stake,s:'live',sels:c.ps.map(p=>({m:p.mid||p.id,c:codeOf(p),lab:p.m,sub:`${p.h[0]} – ${p.a[0]} · ${when(p)} ${p.t}`,od:c.sb==='ch'?p.ch:p.o[c.sb],st:null}))});saveTK();S.seg='track';toast('Ticket enregistré dans ton suivi')}""" + h[b:]
+sub('</style>', """
+.inp{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin:4px 0 8px}
+select.inp{appearance:auto}
+.tkc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px}.tkc small{display:block;color:var(--mute);font-size:12.5px}.tkc .num{font-size:26px}
+.tsel{border-top:1px solid var(--line);padding:10px 0}.tsh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.tsh small{color:var(--mute);font-size:12.5px}.tsh .pill{flex:none}
+.sbx{margin-top:8px;background:var(--seg);border-radius:12px;padding:8px 10px}
+.sbt{display:grid;grid-template-columns:1fr 54px auto 54px 1fr;gap:6px;align-items:center;font-size:14px;font-weight:600}.sbt span:last-child{text-align:right}.sbt span:nth-child(3){text-align:center}
+.inp.sc{margin:0;text-align:center;padding:6px 4px;font-weight:700}
+.sbm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:13px}.sbm small{flex:1 1 100%;color:var(--mute)}.sbm label{display:flex;gap:6px;align-items:center}
+.inp.mn{width:64px;margin:0;padding:6px 8px}.btn.sm{padding:7px 14px;font-size:14px}
+.coh{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
+</style>""")
+
+sub(" ${SIMOFF?`<div class=\"alert\">", " ${S.lseg==='bets'?'':SIMOFF?`<div class=\"alert\">")
+sub("<p class=\"legal\">Matchs et horaires réels. En direct, les scores sont simulés tant que l'appli n'est pas branchée à un flux de données.</p>",
+    "<p class=\"legal\">${S.lseg==='bets'?'Les chances sont calculées à partir du score que tu entres et du modèle de Flair. Ce ne sont pas des garanties.':'Matchs et horaires réels. Dans cet onglet, les scores du direct sont simulés : pour tes paris, entre le vrai score dans « Suivi de ticket ».'}</p>")
+
 out = pathlib.Path(__file__).with_name('flair-perso.html')
 out.write_text(h)
 print('written', out, len(h))
