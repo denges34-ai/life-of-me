@@ -729,7 +729,18 @@ P.push(...MORE);
 P.sort((a,b)=>a.k-b.k);
 const when=p=>{const d=new Date(p.k);if(sameDay(d,D0))return d.getHours()>=17?'ce soir':'aujourd\'hui';return d.getHours()<7?'cette nuit':'demain'};
 const greet=()=>{const h=new Date(nowT()).getHours();return h<5?'Bonne nuit':h<18?'Bonjour':'Bonsoir'};
-const PM=Object.fromEntries(P.map(p=>[p.id,p]));
+/* boosted version of every pick: same match, riskier market, better paid */
+const KIND={cov:'btts',aro:'over',det:'under',bos:'win-a',edm:'win-h',lak:'under',chi:'win-a',hou:'hcp',gsw:'over',por:'win-a'};
+const ALTQ={'win-h':.55,'win-a':.55,over:.5,under:.5,btts:.7,hcp:.55};
+const altLabel=p=>{const H=p.h[0],A=p.a[0],n=+((p.m.match(/(\d+),5/)||[])[1]||0),step=p.sp==='nba'?8:1,unit=p.sp==='nba'?'points':'buts';
+ switch(p.kind){case 'win-h':case 'win-a':{const T=p.kind==='win-h'?H:A;return p.sp==='foot'?`${T} : victoire et plus de 1,5 buts`:p.sp==='nhl'?`${T} : victoire par 2 buts ou plus`:`${T} : victoire par 8 points ou plus`}
+ case 'over':return `Plus de ${n+step},5 ${unit}`;case 'under':return `Moins de ${Math.max(0,n-step)},5 ${unit}`;
+ case 'btts':return 'Les deux marquent et plus de 2,5 buts';
+ default:{const m=p.m.match(/par (\d) buts/);if(m)return p.m.replace(/par \d buts/,`par ${+m[1]+1} buts`);const h=p.m.match(/-(\d+),5/);return h?p.m.replace(/-\d+,5/,`-${+h[1]+6},5`):p.m+' (boosté)'}}};
+P.forEach(p=>{p.kind=p.kind||KIND[p.id]||'win-h';p.mid=p.id});
+const ALTS=P.map(p=>{const q=ALTQ[p.kind],k=1/q*.985,o=Object.fromEntries(Object.entries(p.o).map(([b,v])=>[b,+(v*k).toFixed(2)]));
+ return {...p,id:p.id+'b',mid:p.id,alt:1,m:altLabel(p),pr:+(p.pr*q).toFixed(3),ch:+(p.ch*k).toFixed(2),o,cf:Math.max(1,p.cf-1),why:p.why+' Version boostée : ce marché paie plus, mais passe moins souvent.',mv:p.mv.map(v=>+(v*k).toFixed(2))}});
+const PM=Object.fromEntries([...P,...ALTS].map(p=>[p.id,p]));
 const COMBO=['sui','int','hou'];
 /* real fixtures of Wednesday 2 December 2026 (kick-offs UTC) and real results of Monday 30 November 2026 */
 const TOMORROW=[['foot','LaLiga','Real Sociedad – Real Madrid','2026-12-02T18:00:00Z'],['nhl','National League','Lausanne HC – SCL Tigers','2026-12-02T18:45:00Z'],['foot','Premier League','Chelsea – Crystal Palace','2026-12-02T19:30:00Z'],['foot','Premier League','Liverpool – Sunderland','2026-12-02T19:30:00Z'],['foot','Premier League','Manchester City – Leeds','2026-12-02T19:30:00Z'],['foot','Premier League','Hull City – Nottingham Forest','2026-12-02T19:30:00Z'],['foot','Premier League','Brentford – Arsenal','2026-12-02T20:15:00Z'],['foot','Premier League','Newcastle – Manchester United','2026-12-02T20:15:00Z'],['foot','Premier League','Aston Villa – Everton','2026-12-02T20:15:00Z'],['foot','Premier League','Bournemouth – Brighton','2026-12-02T20:15:00Z'],['foot','LaLiga','Barcelone – Atlético Madrid','2026-12-02T20:30:00Z']];
@@ -914,13 +925,19 @@ function salon(l){const m=CHAT[l.id]||[];return `<div class="sec"><h4>Salon du m
  <form id="chatf" class="chatf"><input id="chatIn" maxlength="140" placeholder="Écris aux autres fans…" aria-label="Message aux autres fans"><button class="btn bp" style="padding:10px 14px" type="submit">Envoyer</button></form>
  <p class="legal">Salon modéré : insultes et conseils de mise payants interdits.</p>`}
 function compose(){const b=S.bld;b.sp=b.sp||'all';if(!(b.goal>b.stake&&b.stake>0)){b.res=null;return false}
- const t=b.goal/b.stake,pool=P.filter(p=>(!p.tier||S.prem)&&(b.sp==='all'||b.sp===p.sp)),key={safe:p=>p.pr,eq:p=>edge(p),bold:p=>best(p)[1]*(1+edge(p))}[b.r];
- const cand=pool.slice().sort((x,y)=>key(y)-key(x)),legs=[];let o=1;
- while(legs.length<6&&o<t*.93){const top=cand.filter(p=>!legs.includes(p)).slice(0,4);if(!top.length)break;const gap=p=>Math.abs(Math.log(o*best(p)[1]/t)),fit=top.filter(p=>o*best(p)[1]>=t*.93).sort((x,y)=>gap(x)-gap(y));const pick=fit[0]||top[0];legs.push(pick);o*=best(pick)[1]}
- b.res={ids:legs.map(p=>p.id),o,t,stake:b.stake,n:pool.length,pr:legs.reduce((m,p)=>m*p.pr,1),v:legs.reduce((m,p)=>m*p.pr,1)*o-1};return true}
+ const t=b.goal/b.stake,base=P.filter(p=>(!p.tier||S.prem)&&(b.sp==='all'||b.sp===p.sp)),alts=base.map(p=>PM[p.id+'b']);
+ const key={safe:p=>p.pr,eq:p=>edge(p),bold:p=>best(p)[1]*(1+edge(p))}[b.r];
+ const build=cand=>{cand=cand.slice().sort((x,y)=>key(y)-key(x));const legs=[];let o=1;
+  while(o<t*.93){const used=new Set(legs.map(p=>p.mid)),rest=cand.filter(p=>!used.has(p.mid));if(!rest.length)break;
+   const top=rest.slice(0,5),gap=p=>Math.abs(Math.log(o*best(p)[1]/t)),fit=top.filter(p=>o*best(p)[1]>=t*.93).sort((x,y)=>gap(x)-gap(y)),c=fit[0]||top[0];legs.push(c);o*=best(c)[1]}
+  return [legs,o]};
+ let [legs,o]=build(b.r==='bold'?alts:base);
+ if(o<t*.93&&b.r!=='bold')for(let i=0;i<legs.length&&o<t*.93;i++){const a=PM[legs[i].mid+'b'];o=o/best(legs[i])[1]*best(a)[1];legs[i]=a}
+ if(b.r!=='bold'&&legs.length>4){const [l2,o2]=build(alts);if(o2>=t*.93&&l2.length<legs.length){legs=l2;o=o2}}
+ b.res={ids:legs.map(p=>p.id),o,t,stake:b.stake,n:base.length,pr:legs.reduce((m,p)=>m*p.pr,1),v:legs.reduce((m,p)=>m*p.pr,1)*o-1};return true}
 function whyTicket(r,b){const ps=r.ids.map(i=>PM[i]),sports=[...new Set(ps.map(p=>SP[p.sp].toLowerCase()))],comps=[...new Set(ps.map(p=>p.comp))];
  const st={safe:'les pronos les plus sûrs du jour',eq:'les pronos les mieux payés par rapport à leur risque',bold:'les grosses cotes du jour'}[b.r];
- return `Flair a pris ${st}${b.sp==='all'?` (${sports.join(', ')})`:''} : ${ps.length>1?`${ps.length} sélections dans ${comps.join(', ')}, sur des matchs différents donc indépendants.`:`une sélection en ${comps[0]}.`} ${r.v>0?`${ps.length>1?'Chaque sélection est payée':'Elle est payée'} au-dessus de sa cote juste, d'où une value de +${Math.round(r.v*100)}\u00a0% sur le ticket.`:'La cote totale est proche de la cote juste : le ticket est cohérent, sans marge particulière.'}`}
+ const na=ps.filter(p=>p.alt).length;return `Flair a pris ${st}${b.sp==='all'?` (${sports.join(', ')})`:''} : ${ps.length>1?`${ps.length} sélections dans ${comps.join(', ')}, sur des matchs différents donc indépendants.`:`une sélection en ${comps[0]}.`} ${na?`${na===ps.length?'Toutes les sélections sont':na+' sélection'+(na>1?'s sont':' est')} en version boostée : un pari plus risqué sur le même match, mieux payé. `:''}${r.v>0?`${ps.length>1?'Chaque sélection est payée':'Elle est payée'} au-dessus de sa cote juste, d'où une value de +${Math.round(r.v*100)}\u00a0% sur le ticket.`:'La cote totale est proche de la cote juste : le ticket est cohérent, sans marge particulière.'}`}
 function needTxt(){const b=S.bld;if(!(b.stake>0))return 'Indique ta mise.';if(!(b.goal>b.stake))return 'Le gain visé doit être plus grand que la mise.';const t=b.goal/b.stake;
  return `Pour recevoir ${chf(b.goal)} au total, il faut une cote d'environ <b>${f2(t)}</b>.${t>15?' <span class="dn">Objectif très ambitieux : plus la cote est haute, moins le ticket a de chances de passer.</span>':t>6?' Objectif ambitieux : il faudra plusieurs sélections.':''}`}
 function builder(){const b=S.bld,r=b.res,stl={safe:'Prudent',eq:'Équilibré',bold:'Audacieux'}[b.r];
@@ -933,10 +950,10 @@ function builder(){const b=S.bld,r=b.res,stl={safe:'Prudent',eq:'Équilibré',bo
  <p style="margin:-4px 0 12px;font-size:13px;color:var(--mute)">${{safe:'Prudent : les pronos les plus sûrs, quitte à viser un peu moins.',eq:'Équilibré : les pronos les mieux payés par rapport à leur risque.',bold:'Audacieux : les grosses cotes, pour atteindre l\'objectif plus vite.'}[b.r]}</p>
  <button class="btn bp" style="width:100%" data-a="bgo">Créer mon prono</button>
  ${r?`<div class="bres"><div class="bigv" style="margin:0 0 8px"><span>${chf(r.stake)} misés rapportent</span><span class="num">${chf(r.stake*r.o)}</span></div>
- ${r.o<r.t*.93?`<div class="info" style="margin:0 0 8px">${ico('info')}<span>${r.ids.length>=r.n&&b.sp!=='all'?`Il n'y a ${r.n>1?'que '+r.n+' pronos':'qu\'un prono'} de ${SP[b.sp].toLowerCase()} aujourd'hui : le ticket monte au plus à ${chf(r.stake*r.o)}. Choisis « Tous » pour viser plus haut.`:`Avec les pronos du jour, le style ${stl.toLowerCase()} monte au plus à ${chf(r.stake*r.o)}. ${b.r==='bold'?'Baisse l\'objectif ou augmente la mise.':'Essaie le style audacieux ou baisse l\'objectif.'}`}</span></div>`:''}
- <p class="grpt" style="margin:4px 0 6px">Pourquoi ce ticket</p><p style="margin:0 0 10px;font-size:14px">${whyTicket(r,b)}</p>
+ ${r.o<r.t*.93?`<div class="info" style="margin:0 0 8px">${ico('info')}<span>${b.sp!=='all'?`Même avec tous les pronos de ${SP[b.sp].toLowerCase()} du jour en version boostée, le ticket monte au plus à ${chf(r.stake*r.o)}. Choisis « Tous » pour viser plus haut.`:`Même avec tous les matchs du jour, le ticket monte au plus à ${chf(r.stake*r.o)}. Augmente la mise ou baisse l'objectif.`}</span></div>`:''}
+ ${r.ids.length>8?`<div class="alert" style="margin:0 0 8px">${ico('warn')}<span>Ticket long : ${r.ids.length} sélections. Chaque match en plus doit passer aussi.</span></div>`:''}<p class="grpt" style="margin:4px 0 6px">Pourquoi ce ticket</p><p style="margin:0 0 10px;font-size:14px">${whyTicket(r,b)}</p>
  <p class="grpt" style="margin:0 0 2px">Les sélections · touche pour l'analyse</p>
- ${r.ids.map(i=>{const p=PM[i],top=p.f.filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])[0];return `<button class="r bleg" data-a="open" data-v="${p.id}"><span><b>${p.m}</b><small>${ico(p.sp)} ${p.h[0]} – ${p.a[0]} · ${p.t}</small><small class="why">${top?cap(top[2]):''}</small></span><span style="display:flex;align-items:center;gap:6px"><span class="num" style="font-size:19px">${f2(best(p)[1])}</span><span style="color:var(--b);font-size:18px">›</span></span></button>`}).join('')}
+ ${r.ids.map(i=>{const p=PM[i],top=p.f.filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])[0];return `<button class="r bleg" data-a="open" data-v="${p.id}"><span><b>${p.m}</b>${p.alt?' <span class="pill pd" style="padding:1px 6px">boosté</span>':''}<small>${ico(p.sp)} ${p.h[0]} – ${p.a[0]} · ${p.t}</small><small class="why">${top?cap(top[2]):''}</small></span><span style="display:flex;align-items:center;gap:6px"><span class="num" style="font-size:19px">${f2(best(p)[1])}</span><span style="color:var(--b);font-size:18px">›</span></span></button>`}).join('')}
  <div class="r" style="border-top:1px solid var(--line);margin-top:4px;padding-top:10px;align-items:center"><span>${r.ids.length} sélection${r.ids.length>1?'s':''} · cote <span class="num" style="font-size:22px;margin-left:4px">${f2(r.o)}</span></span>${r.v>0?`<span class="pill pw">Value +${Math.round(r.v*100)} %</span>`:'<span class="pill pm">Cote à surveiller</span>'}</div>
  <details class="calc"><summary>Comment Flair calcule</summary><div><span>Cote juste du ticket</span><b>${f2(1/r.pr)}</b></div><div><span>Probabilité selon le modèle</span><b>${pc(r.pr)}</b></div></details>
  <div class="cta"><button class="btn bsec" data-a="bgo">Recomposer</button><button class="btn bp" data-a="buse">Utiliser ce ticket</button></div></div>`:''}</div>`}
