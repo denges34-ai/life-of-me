@@ -391,6 +391,11 @@ details.calc div{display:flex;justify-content:space-between;font-size:14px;paddi
 .bres{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .bres .r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
 .bres .r small{display:block;color:var(--mute);font-size:12.5px}
+.bleg{width:100%;text-align:left;border-top:1px solid var(--line)!important;padding:10px 0!important}
+.bleg:hover b{color:var(--b)}
+.bleg>span:last-child{flex:none}
+.bres .r small.why{color:var(--win);font-weight:600;margin-top:2px}
+.bres .r small .ic{width:13px;height:13px;vertical-align:-2px}
 .msgs{display:grid;gap:12px}
 .msg{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;font-size:14.5px;align-items:start}
 .msg .av{width:30px;height:30px;border-radius:50%;background:var(--bs);color:var(--b);display:grid;place-items:center;font-weight:700;font-size:13px}
@@ -759,7 +764,7 @@ const BANK=[200,204,201,209,214,211,218,216,223,219,226,231,228,224,230,236,233,
 const PROFIT=[0,1.2,.6,2.4,3.9,3.1,4.8,6.0,5.1,6.9,8.2,7.4,9.6,11.0,10.1,12.3,13.9,12.8,14.6,16.2,15.0,17.3,18.1,17.0,19.4,20.8,19.9,21.7,23.0,24.1];
 const BANKROLL=248.6;
 
-const S={tab:'home',det:null,prem:false,region:'CH',sport:'all',day:1,slip:[...COMBO],sb:null,seg:'slip',stake:10,dbk:{},plan:'m',lang:'FR',minV:0,minC:1,asks:0,chat:{},fav:['Lausanne HC','Knicks'],xp:620,mis:{m1:1,m2:0,m3:0},misDone:{},lseg:'m',mseg:'prog',pitch:null,ppause:0,ptimer:null,pprem:false,noads:0,bld:{stake:10,goal:50,r:'eq',res:null},tips:[],scrollTo:null,combo:false,from:null,pl:null,theme:document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),ob:0,tour:null,user:{},prefs:['foot','nhl'],coins:1000,cb:[],bonus:0,mode:'coins',cstake:100,chal:0,mc:null,mct:'res',votes:{},toggles:{n1:1,n2:1,n3:0,n4:1,n5:1,b_pfx:1,b_btr:1,b_ctl:1,b_wnl:1,b_spt:0,rg1:1,paper:0}};
+const S={tab:'home',det:null,prem:false,region:'CH',sport:'all',day:1,slip:[...COMBO],sb:null,seg:'slip',stake:10,dbk:{},plan:'m',lang:'FR',minV:0,minC:1,asks:0,chat:{},fav:['Lausanne HC','Knicks'],xp:620,mis:{m1:1,m2:0,m3:0},misDone:{},lseg:'m',mseg:'prog',pitch:null,ppause:0,ptimer:null,pprem:false,noads:0,bld:{stake:10,goal:50,r:'eq',sp:'all',res:null},tips:[],scrollTo:null,combo:false,from:null,pl:null,theme:document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),ob:0,tour:null,user:{},prefs:['foot','nhl'],coins:1000,cb:[],bonus:0,mode:'coins',cstake:100,chal:0,mc:null,mct:'res',votes:{},toggles:{n1:1,n2:1,n3:0,n4:1,n5:1,b_pfx:1,b_btr:1,b_ctl:1,b_wnl:1,b_spt:0,rg1:1,paper:0}};
 const $=id=>document.getElementById(id);
 
 /* odds depend on the user's country: one legal operator in Switzerland, a comparator elsewhere */
@@ -882,11 +887,14 @@ function salon(l){const m=CHAT[l.id]||[];return `<div class="sec"><h4>Salon du m
  <div class="qr">${['Quel match !','On y croit','Arbitre !','Ça sent le but'].map(q=>`<button data-a="say" data-v="${q}">${q}</button>`).join('')}</div>
  <form id="chatf" class="chatf"><input id="chatIn" maxlength="140" placeholder="Écris aux autres fans…" aria-label="Message aux autres fans"><button class="btn bp" style="padding:10px 14px" type="submit">Envoyer</button></form>
  <p class="legal">Salon modéré : insultes et conseils de mise payants interdits.</p>`}
-function compose(){const b=S.bld;if(!(b.goal>b.stake&&b.stake>0)){b.res=null;return false}
- const t=b.goal/b.stake,pool=P.filter(p=>!p.tier||S.prem),key={safe:p=>p.pr,eq:p=>edge(p),bold:p=>best(p)[1]*(1+edge(p))}[b.r];
+function compose(){const b=S.bld;b.sp=b.sp||'all';if(!(b.goal>b.stake&&b.stake>0)){b.res=null;return false}
+ const t=b.goal/b.stake,pool=P.filter(p=>(!p.tier||S.prem)&&(b.sp==='all'||b.sp===p.sp)),key={safe:p=>p.pr,eq:p=>edge(p),bold:p=>best(p)[1]*(1+edge(p))}[b.r];
  const cand=pool.slice().sort((x,y)=>key(y)-key(x)),legs=[];let o=1;
  while(legs.length<6&&o<t*.93){const top=cand.filter(p=>!legs.includes(p)).slice(0,4);if(!top.length)break;const gap=p=>Math.abs(Math.log(o*best(p)[1]/t)),fit=top.filter(p=>o*best(p)[1]>=t*.93).sort((x,y)=>gap(x)-gap(y));const pick=fit[0]||top[0];legs.push(pick);o*=best(pick)[1]}
- b.res={ids:legs.map(p=>p.id),o,t,stake:b.stake,pr:legs.reduce((m,p)=>m*p.pr,1),v:legs.reduce((m,p)=>m*p.pr,1)*o-1};return true}
+ b.res={ids:legs.map(p=>p.id),o,t,stake:b.stake,n:pool.length,pr:legs.reduce((m,p)=>m*p.pr,1),v:legs.reduce((m,p)=>m*p.pr,1)*o-1};return true}
+function whyTicket(r,b){const ps=r.ids.map(i=>PM[i]),sports=[...new Set(ps.map(p=>SP[p.sp].toLowerCase()))],comps=[...new Set(ps.map(p=>p.comp))];
+ const st={safe:'les pronos les plus sûrs du jour',eq:'les pronos les mieux payés par rapport à leur risque',bold:'les grosses cotes du jour'}[b.r];
+ return `Flair a pris ${st}${b.sp==='all'?` (${sports.join(', ')})`:''} : ${ps.length>1?`${ps.length} sélections dans ${comps.join(', ')}, sur des matchs différents donc indépendants.`:`une sélection en ${comps[0]}.`} ${r.v>0?`${ps.length>1?'Chaque sélection est payée':'Elle est payée'} au-dessus de sa cote juste, d'où une value de +${Math.round(r.v*100)}\u00a0% sur le ticket.`:'La cote totale est proche de la cote juste : le ticket est cohérent, sans marge particulière.'}`}
 function needTxt(){const b=S.bld;if(!(b.stake>0))return 'Indique ta mise.';if(!(b.goal>b.stake))return 'Le gain visé doit être plus grand que la mise.';const t=b.goal/b.stake;
  return `Pour recevoir ${chf(b.goal)} au total, il faut une cote d'environ <b>${f2(t)}</b>.${t>15?' <span class="dn">Objectif très ambitieux : plus la cote est haute, moins le ticket a de chances de passer.</span>':t>6?' Objectif ambitieux : il faudra plusieurs sélections.':''}`}
 function builder(){const b=S.bld,r=b.res,stl={safe:'Prudent',eq:'Équilibré',bold:'Audacieux'}[b.r];
@@ -894,12 +902,15 @@ function builder(){const b=S.bld,r=b.res,stl={safe:'Prudent',eq:'Équilibré',bo
  <label class="lab" for="bStake">Je mise (CHF)</label><div class="stake" style="margin-top:0"><input id="bStake" type="number" min="1" step="1" inputmode="decimal" value="${b.stake}">${[5,10,20,50].map(v=>`<button data-a="bs" data-v="${v}" class="${b.stake===v?'on':''}">${v}</button>`).join('')}</div>
  <label class="lab" for="bGoal" style="margin-top:6px">Je veux gagner (CHF)</label><div class="stake" style="margin-top:0"><input id="bGoal" type="number" min="1" step="1" inputmode="decimal" value="${b.goal}">${[30,50,100,200].map(v=>`<button data-a="bgl" data-v="${v}" class="${b.goal===v?'on':''}">${v}</button>`).join('')}</div>
  <p id="bNeed" style="margin:2px 0 12px;font-size:14px">${needTxt()}</p>
+ <span class="lab">Sport</span><div class="pickc" style="margin-bottom:12px">${[['all','Tous'],...Object.entries(SP)].map(([k,n])=>{const c=k==='all'?P.length:P.filter(p=>p.sp===k).length;return `<button class="${(b.sp||'all')===k?'on':''}" data-a="bsp" data-v="${k}" ${c?'':'disabled style="opacity:.45"'}>${k==='all'?'':ico(k)}${n}${c?'':' (0)'}</button>`}).join('')}</div>
  <span class="lab">Style</span><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['safe','Prudent'],['eq','Équilibré'],['bold','Audacieux']].map(([k,n])=>`<button class="${b.r===k?'on':''}" data-a="br" data-v="${k}">${n}</button>`).join('')}</div>
  <p style="margin:-4px 0 12px;font-size:13px;color:var(--mute)">${{safe:'Prudent : les pronos les plus sûrs, quitte à viser un peu moins.',eq:'Équilibré : les pronos les mieux payés par rapport à leur risque.',bold:'Audacieux : les grosses cotes, pour atteindre l\'objectif plus vite.'}[b.r]}</p>
  <button class="btn bp" style="width:100%" data-a="bgo">Créer mon prono</button>
  ${r?`<div class="bres"><div class="bigv" style="margin:0 0 8px"><span>${chf(r.stake)} misés rapportent</span><span class="num">${chf(r.stake*r.o)}</span></div>
- ${r.o<r.t*.93?`<div class="info" style="margin:0 0 8px">${ico('info')}<span>Avec les pronos du jour, le style ${stl.toLowerCase()} monte au plus à ${chf(r.stake*r.o)}. ${b.r==='bold'?'Baisse l\'objectif ou augmente la mise.':'Essaie le style audacieux ou baisse l\'objectif.'}</span></div>`:''}
- ${r.ids.map(i=>{const p=PM[i];return `<div class="r"><span><b>${p.m}</b><small>${p.h[0]} – ${p.a[0]} · ${p.t}</small></span><span class="num" style="font-size:19px">${f2(best(p)[1])}</span></div>`}).join('')}
+ ${r.o<r.t*.93?`<div class="info" style="margin:0 0 8px">${ico('info')}<span>${r.ids.length>=r.n&&b.sp!=='all'?`Il n'y a ${r.n>1?'que '+r.n+' pronos':'qu\'un prono'} de ${SP[b.sp].toLowerCase()} aujourd'hui : le ticket monte au plus à ${chf(r.stake*r.o)}. Choisis « Tous » pour viser plus haut.`:`Avec les pronos du jour, le style ${stl.toLowerCase()} monte au plus à ${chf(r.stake*r.o)}. ${b.r==='bold'?'Baisse l\'objectif ou augmente la mise.':'Essaie le style audacieux ou baisse l\'objectif.'}`}</span></div>`:''}
+ <p class="grpt" style="margin:4px 0 6px">Pourquoi ce ticket</p><p style="margin:0 0 10px;font-size:14px">${whyTicket(r,b)}</p>
+ <p class="grpt" style="margin:0 0 2px">Les sélections · touche pour l'analyse</p>
+ ${r.ids.map(i=>{const p=PM[i],top=p.f.filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])[0];return `<button class="r bleg" data-a="open" data-v="${p.id}"><span><b>${p.m}</b><small>${ico(p.sp)} ${p.h[0]} – ${p.a[0]} · ${p.t}</small><small class="why">${top?cap(top[2]):''}</small></span><span style="display:flex;align-items:center;gap:6px"><span class="num" style="font-size:19px">${f2(best(p)[1])}</span><span style="color:var(--b);font-size:18px">›</span></span></button>`}).join('')}
  <div class="r" style="border-top:1px solid var(--line);margin-top:4px;padding-top:10px;align-items:center"><span>${r.ids.length} sélection${r.ids.length>1?'s':''} · cote <span class="num" style="font-size:22px;margin-left:4px">${f2(r.o)}</span></span>${r.v>0?`<span class="pill pw">Value +${Math.round(r.v*100)} %</span>`:'<span class="pill pm">Cote à surveiller</span>'}</div>
  <details class="calc"><summary>Comment Flair calcule</summary><div><span>Cote juste du ticket</span><b>${f2(1/r.pr)}</b></div><div><span>Probabilité selon le modèle</span><b>${pc(r.pr)}</b></div></details>
  <div class="cta"><button class="btn bsec" data-a="bgo">Recomposer</button><button class="btn bp" data-a="buse">Utiliser ce ticket</button></div></div>`:''}</div>`}
@@ -1294,6 +1305,7 @@ document.addEventListener('click',e=>{
  else if(a==='br'){S.bld.r=v;S.bld.res=null;keep=1}
  else if(a==='bgo'){if(!compose()){toast(S.bld.stake>0?'Le gain visé doit être plus grand que la mise':'Indique ta mise');return}keep=1;progress('m3')}
  else if(a==='bs'){S.bld.stake=+v;S.bld.res=null;keep=1}
+ else if(a==='bsp'){S.bld.sp=v;S.bld.res=null;keep=1}
  else if(a==='bgl'){S.bld.goal=+v;S.bld.res=null;keep=1}
  else if(a==='buse'){S.slip=[...S.bld.res.ids];S.sb=null;S.seg='slip';S.stake=S.bld.res.stake;S.mode='real';toast('Ticket composé par Flair prêt')}
  else if(a==='say'){(CHAT[S.mc]=CHAT[S.mc]||[]).push([S.user.name||'Toi',v,1]);keep=1}
