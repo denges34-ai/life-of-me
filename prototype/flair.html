@@ -668,7 +668,15 @@ const TPL={
  foot:{st:[['Buts marqués / match',1.5,1.3],['xG / match',1.4,1.2],['Tirs cadrés / match',4.6,4.1],['Possession (%)',52,48]],dist:[['1-1',13],['2-1',11],['1-2',10],['2-2',8],['1-0',8],['0-1',7]]},
  nhl:{st:[['Buts / match',3.2,2.9],['Tirs / match',31.2,29.0],['Power play (%)',23,20],['Arrêts gardien (%)',90.9,90.2]],dist:[['5 buts ou moins',50],['6 buts et plus',50]]},
  nba:{st:[['Points / match',116.4,112.8],['Rebonds / match',45.2,43.1],['3 pts réussis (%)',37.1,35.4],['Passes / match',27.0,25.3]],dist:[['Domicile +10 et plus',24],['Domicile +1 à +9',28],['Extérieur +1 à +9',27],['Extérieur +10 et plus',21]]}};
-const mk=d=>{const k=new Date(d.ko),c=d.ch,o={pfx:+(c*1.02).toFixed(2),btr:+(c*1.05).toFixed(2),ctl:+(c*1.03).toFixed(2),wnl:+(c*1.06).toFixed(2),spt:+(c*1.01).toFixed(2)};
+const GEN={
+ 'win-h':(d,H,A)=>[['Domicile',.5,`${H} joue à domicile`],['Niveau',.6,`${H} a le meilleur effectif sur le papier`],d.cup?['Coupe',-.2,'match à élimination directe, les surprises sont possibles']:['Forme',.3,`${H} plus régulier ces dernières semaines`],['Risque',-.3,`${A} peut piquer en contre`]],
+ 'win-a':(d,H,A)=>[['Niveau',.6,`${A} a le meilleur effectif sur le papier`],['Forme',.4,`${A} plus régulier ces dernières semaines`],['Déplacement',-.4,`${H} soutenu par son public`]],
+ over:(d,H,A)=>[['Attaques',.5,'deux équipes qui marquent régulièrement'],['Défenses',.3,'des défenses qui laissent des occasions'],['Rythme',.3,'match ouvert attendu'],['Prudence',-.3,'un début de match fermé est possible']],
+ under:(d,H,A)=>[['Défenses',.6,'deux équipes bien organisées'],d.sp==='nhl'?['Gardiens',.4,'deux gardiens fiables']:['Enjeu',.4,'match à fort enjeu, prudence attendue'],['Risque',-.3,'un but rapide ouvrirait le match']],
+ btts:(d,H,A)=>[['Attaques',.5,`${H} et ${A} marquent souvent`],['Défenses',.4,'peu de matchs sans encaisser des deux côtés'],['Prudence',-.3,'un premier but tardif est possible']],
+ hcp:(d,H,A)=>[['Écart de niveau',.6,`${H} nettement au-dessus de ${A}`],['Domicile',.3,`${H} joue à domicile`],['Rotation',-.3,'des remplaçants peuvent finir le match']]};
+const INTRO={'win-h':(H,A,d)=>`${H} part favori à domicile${d.cup?' dans un match de coupe':''}.`,'win-a':(H,A)=>`${A} a plus de qualités que ${H}, même à l'extérieur.`,over:()=>'Un match ouvert est attendu.',under:(H,A,d)=>d.cup?'Un match de coupe souvent tendu et fermé.':'Deux équipes solides défensivement.',btts:(H,A)=>`${H} et ${A} ont toutes deux de quoi marquer.`,hcp:(H,A)=>`${H} est nettement plus fort que ${A}.`};
+const mk=d=>{if(!d.f)d.f=GEN[d.kind](d,d.h[0],d.a[0]);if(!d.why)d.why=`${d.fact||INTRO[d.kind](d.h[0],d.a[0],d)} Le modèle de démonstration donne ${Math.round(d.pr*100)} % pour « ${d.m} ».`;const k=new Date(d.ko),c=d.ch,o={pfx:+(c*1.02).toFixed(2),btr:+(c*1.05).toFixed(2),ctl:+(c*1.03).toFixed(2),wnl:+(c*1.06).toFixed(2),spt:+(c*1.01).toFixed(2)};
  return Object.assign({tier:0,fh:'VNVDV',fa:'NVDVD',h2h:[],abs:['Aucune absence majeure signalée (démo)'],crowd:55+Math.round(d.pr*30),sharp:58+Math.round(d.pr*15),st:TPL[d.sp].st,dist:TPL[d.sp].dist,o,mv:[c+.14,c+.11,c+.08,c+.06,c+.03,c+.01,c].map(x=>+(x*1.04).toFixed(2))},d,{k,t:hhmm(k)})};
 const P=[
 mk({id:'cov',sp:'foot',comp:'Premier League',ko:'2026-12-01T20:00:00Z',live:'l1',h:['Coventry','COV','#2a8fc8'],a:['Ipswich','IPS','#1f4fa0'],m:'Les deux équipes marquent',pr:.60,ch:1.68,cf:4,
@@ -701,11 +709,28 @@ mk({id:'gsw',sp:'nba',comp:'NBA',ko:'2026-12-02T03:00:00Z',h:['Warriors','GSW','
 mk({id:'por',sp:'nba',comp:'NBA',ko:'2026-12-02T04:00:00Z',tier:1,h:['Trail Blazers','POR','#c8102e'],a:['Timberwolves','MIN','#236192'],m:'Timberwolves gagnent',pr:.60,ch:1.72,cf:4,
  f:[['Défense',.6,'Minnesota parmi les meilleures défenses'],['Taille',.4,'avantage à l\'intérieur'],['Déplacement',-.2,'match à l\'extérieur']],
  why:"Minnesota paraît plus solide des deux côtés du terrain. 60 % pour les Timberwolves."})];
+const MORE=[
+mk({id:'sui',sp:'foot',comp:'Barrage Coupe du monde (F)',cup:1,ko:'2026-12-01T18:00:00Z',h:['Suisse','SUI','#d52b1e'],a:['Autriche','AUT','#8a0f1f'],m:'Moins de 2,5 buts',kind:'under',pr:.60,ch:1.70,cf:4,fact:"Match aller au Wankdorf entre deux équipes très proches (26e et 25e au classement FIFA), retour samedi à Vienne : un match prudent est attendu."}),
+mk({id:'stu',sp:'foot',comp:'Coupe d\'Allemagne',cup:1,ko:'2026-12-01T17:00:00Z',h:['Stuttgart','VFB','#e32219'],a:['Dynamo Dresde','SGD','#b07d0a'],m:'Stuttgart gagne',kind:'win-h',pr:.70,ch:1.45,cf:4}),
+mk({id:'kie',sp:'foot',comp:'Coupe d\'Allemagne',cup:1,ko:'2026-12-01T17:00:00Z',h:['Holstein Kiel','KSV','#003d7c'],a:['Cologne','KOE','#ed1c24'],m:'Les deux équipes marquent',kind:'btts',pr:.58,ch:1.75,cf:3}),
+mk({id:'bmg',sp:'foot',comp:'Coupe d\'Allemagne',cup:1,ko:'2026-12-01T19:45:00Z',h:['Mönchengladbach','BMG','#1a1a1a'],a:['Darmstadt','D98','#004e9f'],m:'Gladbach gagne',kind:'win-h',pr:.60,ch:1.75,cf:3}),
+mk({id:'fcb',sp:'foot',comp:'Coupe d\'Allemagne',cup:1,ko:'2026-12-01T19:45:00Z',tier:1,h:['Bayern','FCB','#dc052d'],a:['Hertha','BSC','#005ca9'],m:'Bayern gagne par 2 buts ou plus',kind:'hcp',pr:.62,ch:1.70,cf:4}),
+mk({id:'int',sp:'foot',comp:'Coupe d\'Italie',cup:1,ko:'2026-12-01T20:00:00Z',h:['Inter','INT','#0b4ea2'],a:['Genoa','GEN','#a51e36'],m:'Inter gagne',kind:'win-h',pr:.72,ch:1.45,cf:4,fact:"Le Genoa revient à San Siro trois jours après le 4-0 en championnat."}),
+mk({id:'hue',sp:'foot',comp:'Coupe du Roi',cup:1,ko:'2026-12-01T18:30:00Z',h:['Huesca','HUE','#1d3e7c'],a:['Girona','GIR','#c8102e'],m:'Girona gagne',kind:'win-a',pr:.55,ch:1.88,cf:3}),
+mk({id:'nyi',sp:'nhl',comp:'NHL',ko:'2026-12-02T00:00:00Z',h:['Islanders','NYI','#00539b'],a:['Panthers','FLA','#c8102e'],m:'Panthers gagnent',kind:'win-a',pr:.56,ch:1.88,cf:3}),
+mk({id:'wsh',sp:'nhl',comp:'NHL',ko:'2026-12-02T00:00:00Z',h:['Capitals','WSH','#041e42'],a:['Canucks','VAN','#00843d'],m:'Plus de 5,5 buts',kind:'over',pr:.55,ch:1.85,cf:3}),
+mk({id:'njd',sp:'nhl',comp:'NHL',ko:'2026-12-02T00:30:00Z',h:['Devils','NJD','#ce1126'],a:['Sharks','SJS','#006d75'],m:'Devils gagnent',kind:'win-h',pr:.66,ch:1.55,cf:4}),
+mk({id:'sea',sp:'nhl',comp:'NHL',ko:'2026-12-02T02:40:00Z',tier:1,h:['Kraken','SEA','#001628'],a:['Stars','DAL','#006847'],m:'Stars gagnent',kind:'win-a',pr:.57,ch:1.85,cf:3}),
+mk({id:'ana',sp:'nhl',comp:'NHL',ko:'2026-12-02T03:00:00Z',h:['Ducks','ANA','#8a6d3b'],a:['Wild','MIN','#154734'],m:'Moins de 6,5 buts',kind:'under',pr:.61,ch:1.65,cf:3}),
+mk({id:'cle',sp:'nba',comp:'NBA',ko:'2026-12-02T00:00:00Z',h:['Cavaliers','CLE','#860038'],a:['Pacers','IND','#002d62'],m:'Cavaliers -5,5 points',kind:'hcp',pr:.57,ch:1.88,cf:3}),
+mk({id:'phi',sp:'nba',comp:'NBA',ko:'2026-12-02T00:00:00Z',h:['76ers','PHI','#006bb6'],a:['Grizzlies','MEM','#5d76a9'],m:'Plus de 226,5 points',kind:'over',pr:.56,ch:1.86,cf:3}),
+mk({id:'mia',sp:'nba',comp:'NBA',ko:'2026-12-02T00:30:00Z',tier:1,h:['Heat','MIA','#98002e'],a:['Hawks','ATL','#e03a3e'],m:'Heat gagnent',kind:'win-h',pr:.57,ch:1.82,cf:3})];
+P.push(...MORE);
 P.sort((a,b)=>a.k-b.k);
 const when=p=>{const d=new Date(p.k);if(sameDay(d,D0))return d.getHours()>=17?'ce soir':'aujourd\'hui';return d.getHours()<7?'cette nuit':'demain'};
 const greet=()=>{const h=new Date(nowT()).getHours();return h<5?'Bonne nuit':h<18?'Bonjour':'Bonsoir'};
 const PM=Object.fromEntries(P.map(p=>[p.id,p]));
-const COMBO=['aro','cov','hou'];
+const COMBO=['sui','int','hou'];
 /* real fixtures of Wednesday 2 December 2026 (kick-offs UTC) and real results of Monday 30 November 2026 */
 const TOMORROW=[['foot','LaLiga','Real Sociedad – Real Madrid','2026-12-02T18:00:00Z'],['nhl','National League','Lausanne HC – SCL Tigers','2026-12-02T18:45:00Z'],['foot','Premier League','Chelsea – Crystal Palace','2026-12-02T19:30:00Z'],['foot','Premier League','Liverpool – Sunderland','2026-12-02T19:30:00Z'],['foot','Premier League','Manchester City – Leeds','2026-12-02T19:30:00Z'],['foot','Premier League','Hull City – Nottingham Forest','2026-12-02T19:30:00Z'],['foot','Premier League','Brentford – Arsenal','2026-12-02T20:15:00Z'],['foot','Premier League','Newcastle – Manchester United','2026-12-02T20:15:00Z'],['foot','Premier League','Aston Villa – Everton','2026-12-02T20:15:00Z'],['foot','Premier League','Bournemouth – Brighton','2026-12-02T20:15:00Z'],['foot','LaLiga','Barcelone – Atlético Madrid','2026-12-02T20:30:00Z']];
 const YESTERDAY=[['foot','Serie A','Lecce – Atalanta','1-2'],['foot','Serie A','Cagliari – AC Milan','0-1'],['foot','LaLiga','Espanyol – Getafe','0-0'],['nhl','NHL','Maple Leafs – Flyers','3-2'],['nhl','NHL','Predators – Senators','2-3'],['nhl','NHL','Rangers – Hurricanes','0-5'],['nhl','NHL','Blue Jackets – Penguins','5-3'],['nhl','NHL','Blackhawks – Jets','3-2'],['nhl','NHL','Mammoth – Canadiens','1-0 a.p.'],['nba','NBA','Thunder – Nets','109-101'],['nba','NBA','Hornets – Wizards','115-103'],['nba','NBA','Rockets – Lakers','110-105'],['nba','NBA','Celtics – Mavericks','125-101'],['nba','NBA','Pistons – Nuggets','112-99'],['nba','NBA','Bucks – Spurs','132-125']];
@@ -719,6 +744,7 @@ const L=[
 {id:'l2',sp:'nhl',comp:'Swiss League',h:['Arosa','ARO','#b3202a'],a:['Sierre','SIE','#a8851a'],ko:'2026-12-01T18:30:00Z',base:[52,48]},
 {id:'l4',sp:'nhl',comp:'NHL',h:['Red Wings','DET','#ce1126'],a:['Flames','CGY','#b5121b'],ko:'2026-12-02T00:00:00Z',base:[50,50]},
 {id:'l3',sp:'nba',comp:'NBA',h:['Bulls','CHI','#ce1141'],a:['Knicks','NYK','#e06d14'],ko:'2026-12-02T01:00:00Z',base:[42,58]}];
+P.forEach(p=>{if(!p.live){const id='x'+p.id;L.push({id,sp:p.sp,comp:p.comp,h:p.h,a:p.a,ko:p.ko,base:p.sp==='foot'?(p.kind==='win-a'?[30,28,42]:[44,28,28]):(p.kind==='win-a'?[44,56]:[54,46])});p.live=id}});
 L.forEach(l=>{const r=rngOf(l.id==='l1'?'l1v0':l.id+'v2');l.kot=Date.parse(l.ko);l.goals=[];
  if(l.sp==='nba')l.tot=[104+Math.round(r()*18),104+Math.round(r()*18)];
  else{const n=l.sp==='foot'?90:60,rate=(l.sp==='foot'?2.7:5.8)/n;for(let m=1;m<=n;m++)if(r()<rate)l.goals.push({m,s:r()<l.base.at(-1)/100?1:0})}});
@@ -973,7 +999,7 @@ function playerCard(l,d){
  const scored=(l.evs||[]).filter(e=>e.t==='goal'&&e.p===pl[0]).length;
  return `<div class="card"><div class="pcard"><span class="bdg" style="--c:${k==='h'?'#2457e6':'#f2994a'};width:44px;height:44px;font-size:15px">${pl[2]}</span><span><b style="font-size:17px">${pl[0]}</b><br><small style="color:var(--mute)">${pl[1]} · ${k==='h'?l.h[0]:l.a[0]}${scored?` · ${scored} but`:''}</small></span><span class="rt num" style="background:${rtc(r)};font-size:22px;padding:4px 8px">${dec(r)}</span></div><div class="pst">${st.map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join('')}</div></div>`}
 function matchCenter(l){
- const d=MC[l.id]||{st:[]},tn=l.sp==='tennis',foot=l.sp==='foot'&&d.grp,tabs=[['res','Résumé'],['stats','Stats'],...(d.lu||d.xi?[['lu','Compos']]:[]),...(d.tbl?[['tbl','Ligue']]:[]),['salon','Salon']];
+ const d=MC[l.id]||{st:{foot:[['Possession (%)',51,49],['Tirs',9,8],['Tirs cadrés',4,3],['Corners',4,4],['Fautes',10,11]],nhl:[['Tirs au but',28,27],['Mises au jeu gagnées (%)',50,50],['Minutes de pénalité',6,6]],nba:[['Tirs réussis (%)',47,46],['3 points (%)',36,35],['Rebonds',43,42],['Passes décisives',25,24]]}[l.sp]},tn=l.sp==='tennis',foot=l.sp==='foot'&&d.grp,tabs=[['res','Résumé'],['stats','Stats'],...(d.lu||d.xi?[['lu','Compos']]:[]),...(d.tbl?[['tbl','Ligue']]:[]),['salon','Salon']];
  const t=tabs.find(x=>x[0]===S.mct)?S.mct:'res';
  const gls=sd=>(l.evs||[]).filter(e=>e.t==='goal'&&e.s===sd).sort((a,b)=>a.m-b.m).map(e=>`${e.p} ${e.m}'`).join('<br>');
  let body='';
