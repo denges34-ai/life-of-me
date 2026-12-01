@@ -651,131 +651,114 @@ const pc=n=>Math.round(n*100)+' %';
 const dec=n=>String(n).replace('.',',');
 const bdg=t=>`<span class="bdg" style="--c:${t[2]}">${t[1]}</span>`;
 
-const P=[
-{id:'psg',sp:'foot',comp:'Ligue 1',t:'21:00',h:['PSG','PSG','#1d3d8f'],a:['Lens','RCL','#b88a00'],m:'PSG gagne et plus de 1,5 buts',pr:.60,ch:1.72,o:{pfx:1.74,btr:1.80,ctl:1.77,wnl:1.71,spt:1.78},cf:4,tier:0,fh:'VVVNV',fa:'VNDVD',
- h2h:[['avr. 2026','PSG 3-1 Lens'],['nov. 2025','Lens 0-1 PSG'],['fév. 2025','PSG 2-2 Lens'],['sept. 2024','Lens 1-3 PSG'],['mars 2024','PSG 2-0 Lens']],
- f:[['Forme récente',.7,'PSG : 13 pts sur 15, 14 buts marqués'],['Face-à-face',.5,'4 victoires sur les 5 derniers duels'],['Attaque à domicile',.6,'2,31 xG par match au Parc'],['Absences',-.3,'défenseur central titulaire incertain'],['Calendrier',-.2,'Ligue des champions mercredi, rotation possible']],
- st:[['Buts marqués / match',2.6,1.4],['xG / match',2.3,1.3],['Possession (%)',64,48],['Tirs cadrés / match',6.8,4.1]],abs:['PSG : défenseur central incertain (mollet)','Lens : ailier droit suspendu'],crowd:74,
- why:"PSG reste sur 9 victoires de suite à domicile et Lens concède 1,6 xG par match à l'extérieur. Le modèle donne 60 % à une victoire parisienne avec au moins 2 buts.",
- dist:[['2-0',15],['3-1',11],['2-1',10],['3-0',9],['1-0',8],['1-1',7]],mv:[1.92,1.90,1.86,1.85,1.82,1.80,1.80],sharp:68},
-{id:'srv',sp:'foot',comp:'Super League',t:'20:30',h:['Servette','SFC','#7a1f2b'],a:['Young Boys','YB','#d9a400'],m:'Plus de 2,5 buts',pr:.58,ch:1.80,o:{pfx:1.86,btr:1.88,ctl:1.84,wnl:1.90,spt:1.85},cf:4,tier:0,fh:'VNVVD',fa:'VVNVV',
- h2h:[['août 2026','YB 3-2 Servette'],['avr. 2026','Servette 2-2 YB'],['févr. 2026','YB 4-1 Servette'],['oct. 2025','Servette 1-2 YB'],['mai 2025','YB 2-0 Servette']],
- f:[['Face-à-face',.6,'4 des 5 derniers duels à 3 buts ou plus'],['Attaque bernoise',.6,'Young Boys : 2,3 buts par match à l\'extérieur'],['Défense genevoise',.3,'Servette encaisse 1,5 but par match'],['Pelouse',-.2,'pluie annoncée, jeu plus lent']],
- st:[['Buts marqués / match',1.8,2.3],['Buts encaissés / match',1.5,1.1],['xG / match',1.7,2.1],['Matchs à +2,5 buts (%)',61,67]],abs:['Servette : milieu défensif suspendu','Young Boys : aucun absent majeur'],crowd:71,
- why:"Le choc romand-bernois produit des buts : 13 en tout sur les 4 derniers duels. Le modèle voit 58 % de chances de 3 buts ou plus.",
- dist:[['2-2',12],['1-2',12],['2-1',11],['1-3',9],['1-1',9],['3-1',8]],mv:[1.95,1.93,1.92,1.90,1.88,1.88,1.90],sharp:62},
-{id:'liv',sp:'foot',comp:'Premier League',t:'21:00',h:['Liverpool','LIV','#c8102e'],a:['Man City','MCI','#3f7fb8'],m:'Les deux équipes marquent',pr:.63,ch:1.55,o:{pfx:1.62,btr:1.60,ctl:1.66,wnl:1.64,spt:1.58},cf:3,tier:0,fh:'VNVVD',fa:'VVNDV',
- h2h:[['mars 2026','MCI 1-1 LIV'],['oct. 2025','LIV 2-1 MCI'],['févr. 2025','MCI 0-2 LIV'],['déc. 2024','LIV 2-0 MCI'],['mars 2024','LIV 1-1 MCI']],
- f:[['Tendance BTTS',.6,'les deux marquent dans 8 des 10 derniers matchs de Liverpool'],['Attaque de City',.5,'City a marqué dans 14 matchs de suite'],['Défense de Liverpool',.3,'1,4 xG concédé par match à domicile'],['Enjeu',-.2,'City peut se contenter du nul et fermer le jeu']],
- st:[['Buts marqués / match',2.2,2.4],['Buts encaissés / match',1.1,1.0],['xG / match',2.1,2.2],['Clean sheets (%)',30,35]],abs:['Liverpool : latéral droit absent','City : aucun absent majeur'],crowd:81,
- why:"Deux attaques à plus de 2 xG par match et une défense de Liverpool moins solide à Anfield. 63 % pour le modèle : prono plutôt sûr, mais la marge est faible.",
- dist:[['1-1',13],['2-1',12],['1-2',10],['2-2',8],['1-0',8],['0-1',7]],mv:[1.70,1.68,1.66,1.66,1.64,1.62,1.66],sharp:61},
-{id:'int',sp:'foot',comp:'Serie A',t:'20:45',h:['Inter','INT','#0b4ea2'],a:['Napoli','NAP','#1a7fc0'],m:'Moins de 2,5 buts',pr:.56,ch:1.85,o:{pfx:1.88,btr:1.92,ctl:1.85,wnl:1.95,spt:1.90},cf:3,tier:1,fh:'VVNVN',fa:'NVVNV',
- h2h:[['mars 2026','NAP 1-1 INT'],['oct. 2025','INT 1-0 NAP'],['mars 2025','INT 1-1 NAP'],['nov. 2024','NAP 1-1 INT'],['mars 2024','INT 1-1 NAP']],
- f:[['Face-à-face',.7,'9 buts en tout sur les 5 derniers duels'],['Défenses',.6,'les deux meilleures défenses de Serie A'],['Enjeu',.3,'choc pour la 1re place, prudence attendue'],['Attaque de l\'Inter',-.4,'2,4 buts par match à domicile']],
- st:[['Buts encaissés / match',0.7,0.8],['xG concédés / match',0.9,1.0],['Matchs à -2,5 buts (%)',58,64],['Tirs cadrés / match',5.9,5.1]],abs:['Inter : milieu relayeur absent','Napoli : avant-centre incertain'],crowd:52,
- why:"Quatre nuls 1-1 en cinq duels, deux défenses à moins d'un but encaissé par match. Le modèle voit 56 % de chances de moins de 3 buts.",
- dist:[['1-1',16],['1-0',14],['0-0',10],['2-1',10],['0-1',9],['2-0',8]],mv:[2.05,2.02,1.98,1.95,1.95,1.92,1.95],sharp:72},
-{id:'sin',sp:'tennis',comp:'Exhibition · Riyad',t:'21:30',h:['Sinner','SIN','#2a6f97'],a:['Alcaraz','ALC','#b5523b'],m:'Plus de 22,5 jeux',pr:.58,ch:1.75,o:{pfx:1.82,btr:1.78,ctl:1.85,wnl:1.80,spt:1.83},cf:4,tier:0,fh:'VVVVD',fa:'VVDVV',
- h2h:[['nov. 2026','SIN 7-6 6-4 ALC'],['sept. 2026','ALC 6-4 3-6 7-5 SIN'],['juil. 2026','SIN 6-3 7-6 ALC'],['juin 2026','ALC 7-6 6-7 6-4 SIN'],['mai 2026','ALC 6-4 7-5 SIN']],
- f:[['Face-à-face',.7,'7 des 10 derniers duels au-delà de 22,5 jeux'],['Service',.5,'plus de 88 % de jeux de service gagnés chacun'],['Surface',.3,'dur indoor rapide, peu de breaks'],['Format exhibition',-.3,'intensité parfois moindre']],
- st:[['Jeux de service gagnés (%)',91,88],['Tie-breaks / match',0.8,0.7],['Aces / match',7.2,4.9],['Balles de break sauvées (%)',69,64]],abs:['Aucune blessure signalée'],crowd:63,
- why:"Leurs duels sont serrés : tie-breaks fréquents et très peu de breaks sur surface rapide. 58 % pour plus de 22,5 jeux.",
- dist:[['24 à 26 jeux',24],['21 à 23',22],['18 à 20',17],['27 à 29',15],['30 et plus',12],['moins de 18',10]],mv:[1.90,1.88,1.86,1.85,1.85,1.83,1.85],sharp:58},
-{id:'run',sp:'tennis',comp:'Exhibition · Riyad',t:'23:00',h:['Rune','RUN','#b83232'],a:['Draper','DRA','#2b4c7e'],m:'Rune gagne le match',pr:.55,ch:1.90,o:{pfx:1.95,btr:2.00,ctl:1.92,wnl:1.97,spt:2.02},cf:3,tier:1,fh:'VDVVD',fa:'DVDVD',
- h2h:[['oct. 2026','RUN 6-4 6-4 DRA'],['juin 2026','DRA 7-6 6-3 RUN'],['févr. 2026','RUN 6-3 3-6 6-4 DRA']],
- f:[['Forme indoor',.5,'9 victoires, 2 défaites sur dur indoor cette saison'],['Fatigue',.4,'adversaire : 3 matchs en 4 jours'],['Face-à-face',.3,'2-1 pour Rune'],['Service adverse',-.4,'premier service gaucher difficile à lire']],
- st:[['Jeux de service gagnés (%)',84,85],['Retours gagnants (%)',27,22],['Victoires saison (%)',71,62],['Matchs en 3 sets (%)',38,44]],abs:['Aucune blessure signalée'],crowd:48,
- why:"Cote proche de 2,00 alors que le modèle donne 55 % : c'est le meilleur value bet du jour en tennis, grâce à la forme indoor et la fatigue de l'adversaire.",
- dist:[['2-0 Rune',34],['2-1 Rune',21],['2-1 Draper',24],['2-0 Draper',21]],mv:[2.15,2.10,2.08,2.05,2.02,2.00,2.02],sharp:66},
-{id:'bos',sp:'nba',comp:'NBA',t:'01:30',h:['Celtics','BOS','#007a33'],a:['Heat','MIA','#98002e'],m:'Celtics -5,5 points',pr:.57,ch:1.80,o:{pfx:1.90,btr:1.93,ctl:1.88,wnl:1.91,spt:1.87},cf:4,tier:0,fh:'VVDVV',fa:'DVDDV',
- h2h:[['avr. 2026','BOS 118-104 MIA'],['janv. 2026','MIA 102-110 BOS'],['nov. 2025','BOS 121-99 MIA'],['mars 2025','MIA 111-108 BOS'],['janv. 2025','BOS 115-101 MIA']],
- f:[['Net rating',.7,'+9,8 pour Boston, -1,2 pour Miami'],['Back-to-back',.5,'Miami a joué hier soir'],['Tir à 3 points',.4,'Boston à 39 % à domicile'],['Rotation',-.2,'titulaires souvent reposés au 4e quart']],
- st:[['Points / match',117.4,109.8],['Rebonds / match',46.1,42.3],['3 pts réussis (%)',38.6,35.1],['Passes / match',27.2,25.0]],abs:['Celtics : meneur remplaçant incertain','Heat : ailier fort absent'],crowd:70,
- why:"Boston gagne de 11 points en moyenne sur les 5 derniers duels et Miami joue son 2e match en 2 soirs. Le modèle couvre -5,5 dans 57 % des simulations.",
- dist:[['Boston +16 et plus',18],['Boston +11 à +15',22],['Boston +6 à +10',17],['Boston +1 à +5',16],['Miami gagne',27]],mv:[1.98,1.96,1.95,1.94,1.93,1.93,1.93],sharp:64},
-{id:'den',sp:'nba',comp:'NBA',t:'04:00',h:['Nuggets','DEN','#0e2240'],a:['Lakers','LAL','#552583'],m:'Plus de 229,5 points',pr:.57,ch:1.82,o:{pfx:1.87,btr:1.90,ctl:1.95,wnl:1.89,spt:1.91},cf:3,tier:1,fh:'VVDVV',fa:'VDVVD',
- h2h:[['mai 2026','DEN 124-117 LAL'],['févr. 2026','LAL 120-114 DEN'],['déc. 2025','DEN 119-108 LAL'],['avr. 2025','LAL 126-122 DEN'],['janv. 2025','DEN 118-110 LAL']],
- f:[['Rythme',.6,'102 possessions par match, top 5'],['Altitude',.4,'Denver marque 121 pts à domicile'],['Face-à-face',.4,'4 des 5 derniers au-delà de 229,5'],['Défense Lakers',-.3,'mieux classée depuis 10 matchs']],
- st:[['Points / match',120.8,116.2],['Rythme (possessions)',101.9,102.4],['Points encaissés',113.1,114.7],['3 pts tentés / match',33.4,36.1]],abs:['Nuggets : aucun','Lakers : pivot remplaçant absent'],crowd:66,
- why:"Deux équipes rapides et un total moyen de 236 points sur leurs 5 derniers duels. 57 % pour plus de 229,5.",
- dist:[['240 et plus',30],['230 à 239',27],['220 à 229',24],['moins de 220',19]],mv:[1.98,1.97,1.95,1.95,1.93,1.95,1.95],sharp:59},
-{id:'fri',sp:'nhl',comp:'National League',t:'19:45',live:'l3',h:['Gottéron','FRI','#1a1a1a'],a:['Genève-Servette','GSHC','#8a1538'],m:'Gottéron gagne (prolongation comprise)',pr:.56,ch:1.88,o:{pfx:1.92,btr:1.95,ctl:1.90,wnl:1.96,spt:1.93},cf:4,tier:0,fh:'VVNVV',fa:'DVDVD',
- h2h:[['oct. 2026','FRI 4-2 GSHC'],['mars 2026','GSHC 2-3 FRI (prol.)'],['janv. 2026','FRI 3-1 GSHC'],['nov. 2025','GSHC 4-1 FRI'],['sept. 2025','FRI 2-1 GSHC']],
- f:[['Forme à domicile',.6,'8 victoires sur les 10 derniers matchs à la BCF Arena'],['Supériorité numérique',.5,'Gottéron, 2e power play de la ligue'],['Face-à-face',.4,'4 victoires sur les 5 derniers derbys'],['Gardien adverse',-.3,'gardien genevois à 92,8 % d\'arrêts']],
- st:[['Buts / match',3.2,2.6],['Tirs / match',31.4,28.0],['Power play (%)',24,17],['Arrêts gardien (%)',91.5,92.8]],abs:['Gottéron : aucun','Genève-Servette : défenseur étranger blessé'],crowd:77,
- why:"Derby romand : Gottéron est très fort à domicile et profite d'un défenseur genevois absent. 56 % de victoire, prolongation comprise.",
- dist:[['Gottéron en 60 min',44],['Gottéron en prol.',12],['Genève en prol.',10],['Genève en 60 min',34]],mv:[1.98,1.96,1.95,1.95,1.93,1.92,1.96],sharp:60},
-{id:'edm',sp:'nhl',comp:'NHL',t:'03:00',h:['Oilers','EDM','#d2460a'],a:['Flames','CGY','#c8102e'],m:'Oilers gagnent en temps réglementaire',pr:.53,ch:1.95,o:{pfx:2.02,btr:2.05,ctl:2.00,wnl:2.10,spt:2.04},cf:3,tier:0,fh:'VVDVV',fa:'DVDDN',
- h2h:[['avr. 2026','EDM 4-2 CGY'],['janv. 2026','CGY 3-2 EDM (prol.)'],['déc. 2025','EDM 5-1 CGY'],['oct. 2025','EDM 3-1 CGY'],['mars 2025','CGY 2-4 EDM']],
- f:[['Supériorité numérique',.6,'Edmonton, 1er power play de la ligue (31 %)'],['Gardien adverse',.5,'gardien n°2 annoncé côté Calgary'],['Derby',.2,'Edmonton 6 victoires sur les 8 derniers'],['Prolongation',-.4,'22 % de matchs à égalité après 60 minutes']],
- st:[['Buts / match',3.6,2.8],['Tirs / match',33.1,29.4],['Power play (%)',31,19],['Arrêts gardien (%)',90.8,89.6]],abs:['Oilers : aucun','Flames : gardien n°1 au repos'],crowd:58,
- why:"Avec le gardien remplaçant de Calgary, le modèle donne 53 % à Edmonton dans le temps réglementaire. La marge est la plus forte du jour.",
- dist:[['Oilers en 60 min',53],['Prolongation',22],['Flames en 60 min',25]],mv:[2.20,2.18,2.15,2.12,2.10,2.08,2.10],sharp:71},
-{id:'nyr',sp:'nhl',comp:'NHL',t:'01:00',h:['Rangers','NYR','#0038a8'],a:['Bruins','BOS','#3a3a3a'],m:'Moins de 5,5 buts',pr:.60,ch:1.65,o:{pfx:1.72,btr:1.75,ctl:1.70,wnl:1.74,spt:1.78},cf:4,tier:0,fh:'VNVDV',fa:'VVDVN',
- h2h:[['mars 2026','BOS 2-1 NYR'],['janv. 2026','NYR 3-2 BOS'],['nov. 2025','NYR 2-1 BOS'],['avr. 2025','BOS 4-1 NYR'],['févr. 2025','NYR 2-0 BOS']],
- f:[['Gardiens',.7,'deux gardiens au-dessus de 92 % d\'arrêts'],['Face-à-face',.5,'4 des 5 derniers duels sous 5,5 buts'],['Discipline',.2,'peu de pénalités des deux côtés'],['Fin de match',-.3,'cage vide fréquente en fin de match']],
- st:[['Buts / match',2.9,2.7],['Buts encaissés / match',2.5,2.4],['Arrêts gardien (%)',92.4,92.1],['Pénalités / match',3.1,3.4]],abs:['Aucun absent majeur'],crowd:69,
- why:"Deux des meilleurs gardiens de la ligue et des duels fermés. 60 % pour moins de 6 buts.",
- dist:[['5 buts ou moins',60],['6 buts et plus',40]],mv:[1.85,1.82,1.80,1.78,1.78,1.75,1.78],sharp:63}];
-/* everything is dated from the viewer's own clock, so the demo always shows "today" */
-const NOW=new Date(),DAY=864e5;
+/* Real fixtures of Tuesday 1 December 2026 (NHL, NBA, Premier League, SIHF schedules).
+   Teams, competitions and kick-off times are real. Analyses, odds, form and stats are demo values. */
+const D0=new Date('2026-12-01T12:00:00Z'),DAY=864e5;
+const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const fmtDay=d=>{const t=new Intl.DateTimeFormat('fr-CH',{weekday:'long',day:'numeric',month:'long'}).format(d);return d.getDate()===1?t.replace(/ 1 /,' 1er '):t};
-const fmtShort=d=>new Intl.DateTimeFormat('fr-CH',{day:'numeric',month:'short'}).format(d);
-const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 const sameDay=(a,b)=>a.toDateString()===b.toDateString();
-const greet=()=>{const h=new Date().getHours();return h<5?'Bonne nuit':h<18?'Bonjour':'Bonsoir'};
-const OFF={fri:-27,srv:20,int:35,liv:50,psg:50,sin:80,run:170,nyr:290,bos:320,edm:410,den:470};
-P.forEach(p=>{const k=new Date(Math.ceil((NOW.getTime()+OFF[p.id]*6e4)/3e5)*3e5);p.k=k;p.t=hhmm(k)});
+const TPL={
+ foot:{st:[['Buts marqués / match',1.5,1.3],['xG / match',1.4,1.2],['Tirs cadrés / match',4.6,4.1],['Possession (%)',52,48]],dist:[['1-1',13],['2-1',11],['1-2',10],['2-2',8],['1-0',8],['0-1',7]]},
+ nhl:{st:[['Buts / match',3.2,2.9],['Tirs / match',31.2,29.0],['Power play (%)',23,20],['Arrêts gardien (%)',90.9,90.2]],dist:[['5 buts ou moins',50],['6 buts et plus',50]]},
+ nba:{st:[['Points / match',116.4,112.8],['Rebonds / match',45.2,43.1],['3 pts réussis (%)',37.1,35.4],['Passes / match',27.0,25.3]],dist:[['Domicile +10 et plus',24],['Domicile +1 à +9',28],['Extérieur +1 à +9',27],['Extérieur +10 et plus',21]]}};
+const mk=d=>{const k=new Date(d.ko),c=d.ch,o={pfx:+(c*1.02).toFixed(2),btr:+(c*1.05).toFixed(2),ctl:+(c*1.03).toFixed(2),wnl:+(c*1.06).toFixed(2),spt:+(c*1.01).toFixed(2)};
+ return Object.assign({tier:0,fh:'VNVDV',fa:'NVDVD',h2h:[],abs:['Aucune absence majeure signalée (démo)'],crowd:55+Math.round(d.pr*30),sharp:58+Math.round(d.pr*15),st:TPL[d.sp].st,dist:TPL[d.sp].dist,o,mv:[c+.14,c+.11,c+.08,c+.06,c+.03,c+.01,c].map(x=>+(x*1.04).toFixed(2))},d,{k,t:hhmm(k)})};
+const P=[
+mk({id:'cov',sp:'foot',comp:'Premier League',ko:'2026-12-01T20:00:00Z',live:'l1',h:['Coventry','COV','#2a8fc8'],a:['Ipswich','IPS','#1f4fa0'],m:'Les deux équipes marquent',pr:.60,ch:1.68,cf:4,
+ f:[['Attaques',.6,'deux équipes qui jouent vers l\'avant'],['Défenses',.4,'peu de matchs sans encaisser des deux côtés'],['Enjeu',.2,'match important au classement'],['Prudence',-.3,'premier but souvent tardif dans ce genre d\'affiche']],
+ why:"Un match ouvert attendu entre deux équipes qui aiment attaquer. Le modèle de démonstration voit 60 % de chances que les deux équipes marquent."}),
+mk({id:'aro',sp:'nhl',comp:'Swiss League',ko:'2026-12-01T18:30:00Z',live:'l2',h:['Arosa','ARO','#b3202a'],a:['Sierre','SIE','#a8851a'],m:'Plus de 5,5 buts',pr:.58,ch:1.82,cf:3,
+ f:[['Rythme',.5,'matchs souvent ouverts en Swiss League'],['Gardiens',.3,'pourcentage d\'arrêts moyen des deux côtés'],['Supériorité numérique',.3,'deux power plays efficaces'],['Fin de match',-.2,'match qui peut se fermer en troisième période']],
+ why:"En deuxième division, les scores sont souvent élevés. Le modèle de démonstration donne 58 % pour 6 buts ou plus."}),
+mk({id:'det',sp:'nhl',comp:'NHL',ko:'2026-12-02T00:00:00Z',live:'l4',h:['Red Wings','DET','#ce1126'],a:['Flames','CGY','#b5121b'],m:'Moins de 6,5 buts',pr:.62,ch:1.68,cf:4,
+ f:[['Gardiens',.6,'deux gardiens en forme'],['Discipline',.3,'peu de pénalités attendues'],['Style de jeu',.3,'deux équipes qui défendent bas'],['Cage vide',-.3,'but en cage vide possible en fin de match']],
+ why:"Un match qui devrait rester serré. Le modèle de démonstration voit 62 % de chances de 6 buts ou moins."}),
+mk({id:'bos',sp:'nhl',comp:'NHL',ko:'2026-12-02T01:00:00Z',h:['Bruins','BOS','#3a3a3a'],a:['Avalanche','COL','#6f263d'],m:'Avalanche gagne',pr:.55,ch:1.95,cf:3,
+ f:[['Attaque',.6,'Colorado parmi les meilleures attaques'],['Vitesse',.4,'transitions rapides de l\'Avalanche'],['Domicile',-.4,'Boston solide à domicile']],
+ why:"Colorado a plus de talent offensif, mais joue à l'extérieur. 55 % pour une victoire de l'Avalanche, prolongation comprise."}),
+mk({id:'edm',sp:'nhl',comp:'NHL',ko:'2026-12-02T01:00:00Z',h:['Oilers','EDM','#d2460a'],a:['Sabres','BUF','#003087'],m:'Oilers gagnent',pr:.64,ch:1.62,cf:4,
+ f:[['Supériorité numérique',.6,'le power play d\'Edmonton fait la différence'],['Domicile',.4,'Edmonton à l\'aise à domicile'],['Gardien adverse',-.2,'Buffalo peut tenir avec un gardien en forme']],
+ why:"Edmonton reçoit et a l'avantage sur le papier. 64 % de victoire pour les Oilers."}),
+mk({id:'lak',sp:'nhl',comp:'NHL',ko:'2026-12-02T03:00:00Z',tier:1,h:['Kings','LAK','#333333'],a:['Golden Knights','VGK','#8a7a4f'],m:'Moins de 5,5 buts',pr:.56,ch:1.88,cf:3,
+ f:[['Défenses',.6,'deux équipes très structurées'],['Derby',.3,'rivalité qui ferme le jeu'],['Fin de match',-.3,'cage vide possible']],
+ why:"Deux défenses solides qui se connaissent. 56 % pour 5 buts ou moins."}),
+mk({id:'chi',sp:'nba',comp:'NBA',ko:'2026-12-02T01:00:00Z',live:'l3',h:['Bulls','CHI','#ce1141'],a:['Knicks','NYK','#e06d14'],m:'Knicks gagnent',pr:.58,ch:1.80,cf:3,
+ f:[['Effectif',.5,'New York plus profond'],['Défense',.4,'les Knicks limitent les tirs à 3 points'],['Domicile',-.3,'Chicago joue au United Center']],
+ why:"New York a un meilleur effectif, mais joue à Chicago. Le modèle de démonstration donne 58 % aux Knicks."}),
+mk({id:'hou',sp:'nba',comp:'NBA',ko:'2026-12-02T01:30:00Z',h:['Rockets','HOU','#ce1141'],a:['Raptors','TOR','#753bbd'],m:'Rockets -6,5 points',pr:.58,ch:1.85,cf:4,
+ f:[['Forme',.7,'Houston reste sur 4 victoires de suite'],['Bilan',.5,'16 victoires, 5 défaites, contre 8-11 pour Toronto'],['Fatigue',-.2,'Houston a joué hier soir contre les Lakers']],
+ why:"Houston (16-5) reste sur 4 victoires de suite, dont 110-105 contre les Lakers hier soir. Toronto est à 8-11. Le modèle de démonstration couvre -6,5 dans 58 % des cas."}),
+mk({id:'gsw',sp:'nba',comp:'NBA',ko:'2026-12-02T03:00:00Z',h:['Warriors','GSW','#1d428a'],a:['Jazz','UTA','#5a3e8c'],m:'Plus de 228,5 points',pr:.57,ch:1.84,cf:3,
+ f:[['Rythme',.5,'deux équipes qui jouent vite'],['Tir à 3 points',.4,'beaucoup de tirs lointains attendus'],['Défense',-.2,'Golden State peut ralentir le jeu']],
+ why:"Un match à rythme élevé attendu. 57 % pour plus de 228,5 points."}),
+mk({id:'por',sp:'nba',comp:'NBA',ko:'2026-12-02T04:00:00Z',tier:1,h:['Trail Blazers','POR','#c8102e'],a:['Timberwolves','MIN','#236192'],m:'Timberwolves gagnent',pr:.60,ch:1.72,cf:4,
+ f:[['Défense',.6,'Minnesota parmi les meilleures défenses'],['Taille',.4,'avantage à l\'intérieur'],['Déplacement',-.2,'match à l\'extérieur']],
+ why:"Minnesota paraît plus solide des deux côtés du terrain. 60 % pour les Timberwolves."})];
 P.sort((a,b)=>a.k-b.k);
-const when=p=>{if(sameDay(p.k,NOW))return p.k.getHours()>=17?'ce soir':'aujourd\'hui';return p.k.getHours()<6?'cette nuit':'demain'};
+const when=p=>{const d=new Date(p.k);if(sameDay(d,D0))return d.getHours()>=17?'ce soir':'aujourd\'hui';return d.getHours()<7?'cette nuit':'demain'};
+const greet=()=>{const h=new Date(nowT()).getHours();return h<5?'Bonne nuit':h<18?'Bonjour':'Bonsoir'};
 const PM=Object.fromEntries(P.map(p=>[p.id,p]));
-const COMBO=['psg','srv','fri'];
+const COMBO=['aro','cov','hou'];
+/* real fixtures of Wednesday 2 December 2026 (kick-offs UTC) and real results of Monday 30 November 2026 */
+const TOMORROW=[['foot','LaLiga','Real Sociedad – Real Madrid','2026-12-02T18:00:00Z'],['nhl','National League','Lausanne HC – SCL Tigers','2026-12-02T18:45:00Z'],['foot','Premier League','Chelsea – Crystal Palace','2026-12-02T19:30:00Z'],['foot','Premier League','Liverpool – Sunderland','2026-12-02T19:30:00Z'],['foot','Premier League','Manchester City – Leeds','2026-12-02T19:30:00Z'],['foot','Premier League','Hull City – Nottingham Forest','2026-12-02T19:30:00Z'],['foot','Premier League','Brentford – Arsenal','2026-12-02T20:15:00Z'],['foot','Premier League','Newcastle – Manchester United','2026-12-02T20:15:00Z'],['foot','Premier League','Aston Villa – Everton','2026-12-02T20:15:00Z'],['foot','Premier League','Bournemouth – Brighton','2026-12-02T20:15:00Z'],['foot','LaLiga','Barcelone – Atlético Madrid','2026-12-02T20:30:00Z']];
+const YESTERDAY=[['foot','Serie A','Lecce – Atalanta','1-2'],['foot','Serie A','Cagliari – AC Milan','0-1'],['foot','LaLiga','Espanyol – Getafe','0-0'],['nhl','NHL','Maple Leafs – Flyers','3-2'],['nhl','NHL','Predators – Senators','2-3'],['nhl','NHL','Rangers – Hurricanes','0-5'],['nhl','NHL','Blue Jackets – Penguins','5-3'],['nhl','NHL','Blackhawks – Jets','3-2'],['nhl','NHL','Mammoth – Canadiens','1-0 a.p.'],['nba','NBA','Thunder – Nets','109-101'],['nba','NBA','Hornets – Wizards','115-103'],['nba','NBA','Rockets – Lakers','110-105'],['nba','NBA','Celtics – Mavericks','125-101'],['nba','NBA','Pistons – Nuggets','112-99'],['nba','NBA','Bucks – Spurs','132-125']];
 
+/* Live: real fixtures of the day. Minute and period follow the clock; scores and stats are simulated (demo). */
+let SIMOFF=0,LIVEREADY=false;
+const nowT=()=>Date.now()+SIMOFF;
+const rngOf=str=>{let h=1779033703;for(const c of str)h=Math.imul(h^c.charCodeAt(0),3432918353);return ()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return ((h^=h>>>16)>>>0)/4294967296}};
 const L=[
-{id:'l1',sp:'foot',comp:'Premier League',h:['Arsenal','ARS','#d0021b'],a:['Chelsea','CHE','#034694'],s:[1,1],k:'min',min:57,wp:[46,30,24],evs:[{m:53,t:'goal',s:0,p:'Okafor',a:'Hartmann'},{m:46,t:'sub',s:1,p:'Martin',o:'Laurent'},{m:41,t:'yc',s:1,p:'Diallo'},{m:34,t:'goal',s:1,p:'Brandt',a:'Novak'}],ev:["53' But, Arsenal","41' Carton jaune, Chelsea","34' But, Chelsea"],al:'Value live : plus de 2,5 buts à 2,05, le modèle dit 57 %'},
-{id:'l2',sp:'nba',comp:'EuroLeague',h:['Real Madrid','RMB','#5b2a86'],a:['Fenerbahçe','FEN','#0b2d6b'],s:[21,17],k:'per',per:1,sec:150,len:600,nper:4,pl:'QT',wp:[61,39],ev:['Série de 9-2 pour le Real','Meneur madrilène : 8 pts, 2/3 à 3 pts'],al:'Real -3,5 : couvert dans 63 % des simulations, cote 1,90'},
-{id:'l3',sp:'nhl',comp:'National League',h:['Gottéron','FRI','#1a1a1a'],a:['Genève-Servette','GSHC','#8a1538'],s:[1,0],k:'per',per:1,sec:250,len:1200,nper:3,pl:'P',wp:[64,36],ev:['P1 11:02 But Gottéron (supériorité)','P1 04:40 Pénalité Genève-Servette'],al:null},
-{id:'l4',sp:'tennis',comp:'Exhibition · Riyad',h:['Fritz','FRI','#1f3a93'],a:['Zverev','ZVE','#444'],s:['6-4 3','4-6 2'],k:'txt',txt:'Set 2',wp:[68,32],ev:['Break Fritz à 2-2','Set 1 : 6-4 Fritz'],al:'Fritz gagne en 2 sets : 1,72, le modèle dit 64 %'}];
+{id:'l1',sp:'foot',comp:'Premier League',h:['Coventry','COV','#2a8fc8'],a:['Ipswich','IPS','#1f4fa0'],ko:'2026-12-01T20:00:00Z',base:[40,28,32]},
+{id:'l2',sp:'nhl',comp:'Swiss League',h:['Arosa','ARO','#b3202a'],a:['Sierre','SIE','#a8851a'],ko:'2026-12-01T18:30:00Z',base:[52,48]},
+{id:'l4',sp:'nhl',comp:'NHL',h:['Red Wings','DET','#ce1126'],a:['Flames','CGY','#b5121b'],ko:'2026-12-02T00:00:00Z',base:[50,50]},
+{id:'l3',sp:'nba',comp:'NBA',h:['Bulls','CHI','#ce1141'],a:['Knicks','NYK','#e06d14'],ko:'2026-12-02T01:00:00Z',base:[42,58]}];
+L.forEach(l=>{const r=rngOf(l.id==='l1'?'l1v0':l.id+'v2');l.kot=Date.parse(l.ko);l.goals=[];
+ if(l.sp==='nba')l.tot=[104+Math.round(r()*18),104+Math.round(r()*18)];
+ else{const n=l.sp==='foot'?90:60,rate=(l.sp==='foot'?2.7:5.8)/n;for(let m=1;m<=n;m++)if(r()<rate)l.goals.push({m,s:r()<l.base.at(-1)/100?1:0})}});
+function syncLive(l){
+ const e=(nowT()-l.kot)/6e4,G={foot:107,nhl:150,nba:140}[l.sp],GM={foot:90,nhl:60,nba:48}[l.sp];let gm=0;l.ht=false;
+ l.st=e<0?'pre':e>=G?'end':'live';
+ if(l.st==='live')gm=l.sp==='foot'?(e<=46?Math.max(1,Math.floor(e)):e<61?45:Math.min(90,Math.floor(e-15))):Math.min(GM,e/G*GM);
+ if(l.st==='end')gm=GM;if(l.sp==='foot'&&l.st==='live'&&e>46&&e<61)l.ht=true;l.gm=gm;
+ const prev=l.s?l.s[0]+l.s[1]:null,ps=l.s?l.s.slice():null;
+ if(l.sp==='nba'){const f=gm/48;l.s=[Math.floor(l.tot[0]*f),Math.floor(l.tot[1]*f)]}else{l.s=[0,0];l.goals.forEach(g=>{if(g.m<=gm)l.s[g.s]++})}
+ const d=l.s[0]-l.s[1],w=gm/GM;
+ if(l.sp==='foot'){let h=l.base[0]+d*(22+20*w),aw=l.base[2]-d*(16+14*w);h=Math.round(Math.max(3,Math.min(95,h)));aw=Math.round(Math.max(2,Math.min(95,aw)));if(h+aw>98)aw=98-h;l.wp=[h,100-h-aw,aw];if(l.st==='end')l.wp=d>0?[100,0,0]:d<0?[0,0,100]:[0,100,0]}
+ else{const k=l.sp==='nba'?2.2*(.5+w):14*(.6+w*.8),h=Math.round(Math.max(3,Math.min(97,l.base[0]+d*k)));l.wp=[h,100-h];if(l.st==='end')l.wp=d>=0?[100,0]:[0,100]}
+ if(l.sp==='foot'){l.k='min';l.min=Math.floor(gm);l.evs=l.goals.filter(g=>g.m<=gm).map(g=>({m:g.m,t:'goal',s:g.s,p:g.s?l.a[0]:l.h[0]})).reverse();l.ev=l.evs.map(x=>`${x.m}' But, ${x.p}`)}
+ else{const np=l.sp==='nba'?4:3,pl=GM/np,per=Math.min(np,Math.floor(gm/pl)+1);Object.assign(l,{k:'per',nper:np,len:pl*60,pl:l.sp==='nba'?'QT':'P',per:l.st==='end'?np+1:per,sec:Math.max(0,Math.round((pl*per-gm)*60))});
+  l.ev=l.sp==='nba'?(l.st==='pre'?[]:[d===0?'Égalité':`${d>0?l.h[0]:l.a[0]} mène de ${Math.abs(d)} points`]):l.goals.filter(g=>g.m<=gm).reverse().map(g=>`P${Math.min(3,Math.floor((g.m-1)/20)+1)} · But ${g.s?l.a[0]:l.h[0]}`)}
+ if(prev!==null&&l.sp!=='nba'&&l.s[0]+l.s[1]>prev&&LIVEREADY&&S.ob===null&&S.tour===null)goal(l,l.s[1]>ps[1]?1:0)}
 /* match centre data (sample, player names fictional) */
 const MC={
-l1:{poss:58,
- xi:{h:{f:'4-3-3',rows:[[0],[4,3,2,1],[7,6,5],[10,9,8]],p:[['Ferreira','Gardien',1,6.9],['Mensah','Arrière droit',2,7.0],['Keller','Défenseur central',4,7.2],['Rojas','Défenseur central',5,6.8],['Lindgren','Arrière gauche',3,7.1],['Hartmann','Milieu',8,7.8],['Dubois','Milieu défensif',6,7.0],['Aydin','Milieu offensif',10,7.4],['Varga','Ailier droit',7,7.1],['Okafor','Avant-centre',9,8.4],['Leclerc','Ailier gauche',11,7.3]],bench:['Moser','Baptiste','Kowalski']},
-  a:{f:'4-2-3-1',rows:[[0],[1,2,3,4],[5,6],[7,8,9],[10]],p:[['Moreau','Gardien',1,7.6],['Diallo','Arrière droit',2,6.8],['Berger','Défenseur central',5,6.9],['Costa','Défenseur central',4,7.0],['Fischer','Arrière gauche',3,6.7],['Novak','Milieu défensif',6,7.2],['Martin','Milieu défensif',8,6.9],['Silva','Ailier droit',7,6.6],['Petit','Milieu offensif',10,7.1],['Weber','Ailier gauche',11,7.0],['Brandt','Avant-centre',9,7.9]],bench:['Laurent','Lopez','Rossi']}},
- grp:[['Attaque',[['xG (buts attendus)','xg'],['Tirs',13,8],['Tirs cadrés',5,3],['Grosses occasions',3,1],['Corners',6,2]]],['Passes',[['Passes',412,298],['Passes réussies (%)',87,81],['Passes dans le dernier tiers',64,41],['Centres',14,9]]],['Défense',[['Tacles',12,17],['Interceptions',8,11],['Duels gagnés (%)',53,47],['Arrêts du gardien',2,4]]],['Discipline',[['Fautes',8,12],['Cartons jaunes',0,1],['Hors-jeu',2,1]]]],
- st:[],
- shots:[[.80,.30,.05,0,7],[.75,.64,.04,0,15],[.93,.56,.41,0,22],[.70,.40,.03,0,28],[.83,.70,.06,0,38],[.86,.52,.21,0,49],[.88,.46,.34,1,53],[.90,.38,.12,0,56],[.18,.34,.07,0,12],[.27,.55,.03,0,25],[.10,.50,.38,1,34],[.22,.62,.05,0,41],[.14,.44,.16,0,47]],
- tbl:{n:'Premier League',c:['J','+/-','Pts'],f:1,r:[['Arsenal',13,'+16',30,'VVNVV'],['Man City',13,'+14',28,'VNVVV'],['Liverpool',13,'+11',27,'VVDVN'],['Chelsea',13,'+9',24,'NVVDV'],['Aston Villa',13,'+5',22,'VDNVV'],['Newcastle',13,'+4',21,'DVVNV']]}},
-l2:{st:[['Tirs réussis (%)',52,45],['3 points (%)',41,33],['Rebonds',14,11],['Passes décisives',9,6],['Balles perdues',3,5]],
- lu:[[['A. Lindqvist','Meneur',8.2],['P. Mbeki','Pivot',7.5],['J. Ortega','Ailier',7.0]],[['K. Demir','Meneur',7.4],['T. Wallace','Ailier fort',7.1],['B. Petrov','Pivot',6.5]]],
- tbl:{n:'EuroLeague',c:['V','D'],f:0,r:[['Real Madrid',11,3],['Fenerbahçe',10,4],['Olympiacos',10,4],['Monaco',9,5],['Panathinaikos',9,5],['Barcelone',8,6]]}},
-l3:{st:[['Tirs au but',14,9],['Mises au jeu gagnées (%)',54,46],['Minutes de pénalité',2,4],['Mises en échec',11,13]],
- lu:[[['N. Aebischer','Attaquant',8.0],['L. Marchon','Gardien',7.7],['F. Rossier','Défenseur',7.0]],[['M. Berra','Gardien',7.3],['A. Fehr','Centre',6.9],['S. Karrer','Défenseur',6.4]]],
- tbl:{n:'National League',c:['J','+/-','Pts'],f:1,r:[['Gottéron',24,'+21',48,'VVVNV'],['ZSC Lions',24,'+18',47,'VVDVV'],['Lausanne',24,'+12',44,'DVVVN'],['Genève-Servette',24,'+6',40,'VDVDV'],['Davos',24,'+4',39,'NVDVV'],['Berne',24,'-1',36,'DDVVN']]}},
-l4:{st:[['Aces',7,4],['1re balle (%)',68,61],['Points gagnés sur 1re balle (%)',79,71],['Fautes directes',9,15]]}};
+l1:{poss:54,grp:[['Attaque',[['xG (buts attendus)','xg'],['Tirs','t0','t1'],['Corners',5,3]]],['Passes',[['Passes réussies (%)',83,79],['Passes dans le dernier tiers',48,37]]],['Défense',[['Tacles',14,16],['Interceptions',9,10]]],['Discipline',[['Fautes',9,11],['Cartons jaunes',1,2]]]],st:[],
+ shots:[[.80,.30,.05,0,7],[.75,.64,.04,0,15],[.88,.56,.21,0,22],[.70,.40,.03,0,28],[.83,.70,.06,0,38],[.86,.52,.14,0,49],[.90,.38,.12,0,56],[.82,.44,.09,0,66],[.87,.6,.18,0,77],[.18,.34,.07,0,12],[.27,.55,.03,0,25],[.22,.62,.05,0,41],[.14,.44,.16,0,47],[.2,.5,.11,0,63],[.16,.38,.08,0,81]]},
+l2:{st:[['Tirs au but',29,26],['Mises au jeu gagnées (%)',52,48],['Minutes de pénalité',6,8],['Mises en échec',18,15]]},
+l3:{st:[['Tirs réussis (%)',47,49],['3 points (%)',35,38],['Rebonds',41,44],['Passes décisives',24,27],['Balles perdues',13,11]]},
+l4:{st:[['Tirs au but',30,28],['Mises au jeu gagnées (%)',51,49],['Minutes de pénalité',8,6],['Mises en échec',21,19]]}};
 let seed=11;const sr=()=>(seed=seed*16807%2147483647)/2147483647;
-const slots=l=>l.k==='min'?90:48;
-const pos=l=>l.k==='min'?Math.min(l.min,90):Math.min(48,Math.floor(((Math.min(l.per,l.nper+1)-1)*l.len+(l.len-l.sec))/(l.len*l.nper/48)));
-function wpAt(l,m){const g=(l.evs||[]).filter(e=>e.t==='goal'&&e.m<=m),d=g.filter(e=>!e.s).length-g.filter(e=>e.s).length,w=m/90;let h=46+d*(22+20*w),aw=24-d*(16+14*w);h=Math.round(Math.max(3,Math.min(95,h)));aw=Math.round(Math.max(2,Math.min(95,aw)));if(h+aw>98)aw=98-h;return [h,100-h-aw,aw]}
-function growWph(l){l.wph=l.wph||[];const n=l.sp==='tennis'?Math.round(slots({k:'per'})*.6):pos(l);
+const slots=l=>l.sp==='foot'?90:48;
+const pos=l=>l.sp==='foot'?Math.min(Math.floor(l.gm),90):Math.min(48,Math.floor(l.gm/({nhl:60,nba:48}[l.sp])*48));
+function wpAt(l,m){const g=(l.goals||[]).filter(e=>e.m<=m),d=g.filter(e=>!e.s).length-g.filter(e=>e.s).length,w=m/90;let h=l.base[0]+d*(22+20*w),aw=l.base[2]-d*(16+14*w);h=Math.round(Math.max(3,Math.min(95,h)));aw=Math.round(Math.max(2,Math.min(95,aw)));if(h+aw>98)aw=98-h;return [h,100-h-aw,aw]}
+function growWph(l){l.wph=l.wph||[];const n=pos(l);if(l.wph.length>n)l.wph.length=n;
  while(l.wph.length<n){const i=l.wph.length;if(l.k==='min')l.wph.push(wpAt(l,i));else{const t=i/Math.max(1,n),h=Math.round(50+(l.wp[0]-50)*t+(sr()-.5)*8);l.wph.push([Math.max(3,Math.min(97,h)),100-Math.max(3,Math.min(97,h))])}}}
-function growPress(l){growWph(l);if(l.sp==='tennis')return;l.press=l.press||[];const bias=l.s[0]>=l.s[1]?.42:.55;while(l.press.length<pos(l)){const prev=l.press.at(-1)||0;l.press.push(Math.round(Math.max(-95,Math.min(95,prev*.45+(sr()-bias)*110))))}}
-const clk=l=>l.k==='min'?(l.min>=90?'Terminé':l.min+"'"):l.k==='per'?(l.per>l.nper?'Terminé':`${l.pl}${l.per} · ${Math.floor(l.sec/60)}:${String(l.sec%60).padStart(2,'0')}`):l.txt;
+function growPress(l){growWph(l);l.press=l.press||[];if(l.press.length>pos(l))l.press.length=pos(l);const bias=l.s[0]>=l.s[1]?.42:.55;while(l.press.length<pos(l)){const prev=l.press.at(-1)||0;l.press.push(Math.round(Math.max(-95,Math.min(95,prev*.45+(sr()-bias)*110))))}}
+const clk=l=>l.st==='pre'?'à '+hhmm(new Date(l.kot)):l.st==='end'?'Terminé':l.sp==='foot'?(l.ht?'Mi-temps':l.min+"'"):`${l.pl}${l.per} · ${Math.floor(l.sec/60)}:${String(l.sec%60).padStart(2,'0')}`;
 
-L.forEach(growPress);
+L.forEach(l=>{syncLive(l);growPress(l)});
 let tkn=1043;
 const TK=[
-{id:'T-1042',d:"Aujourd'hui",ty:'Combiné x3',bk:'ch',od:4.96,stk:10,s:'live',sels:[['win','Young Boys – Bâle · plus de 1,5 buts','3-1 (sam.)'],['live','Arsenal – Chelsea · plus de 2,5 buts','','l1','o25'],['live','Gottéron gagne','','l3','home']],co:1},
-{id:'T-1039',d:'Hier',ty:'Simple',bk:'ch',od:1.70,stk:20,s:'win',sels:[['win','Liverpool – Brighton · les deux marquent','2-1']]},
-{id:'T-1036',d:'Hier',ty:'Combiné x2',bk:'ch',od:3.10,stk:10,s:'lose',sels:[['win','Lakers gagnent','114-108'],['lose','Lugano – Bâle · plus de 2,5 buts','1-0']]},
-{id:'T-1031',d:fmtShort(new Date(NOW-3*DAY)),ty:'Simple',bk:'ch',od:2.05,stk:15,s:'win',sels:[['win','ZSC Lions gagnent en 60 min','4-1']]},
-{id:'T-1027',d:fmtShort(new Date(NOW-4*DAY)),ty:'Simple',bk:'ch',od:1.85,stk:10,s:'win',sels:[['win','Plus de 22,5 jeux (tennis)','7-6 6-4']]}];
+{id:'T-1042',d:"Aujourd'hui",ty:'Combiné x3',bk:'ch',od:5.66,stk:10,s:'live',sels:[['live','Arosa – Sierre · plus de 5,5 buts','','l2','o5.5'],['live','Coventry – Ipswich · plus de 2,5 buts','','l1','o2.5'],['live','Knicks gagnent (Bulls – Knicks)','','l3','away']]},
+{id:'T-1039',d:'Hier',ty:'Simple',bk:'ch',od:1.70,stk:20,s:'win',sels:[['win','Rockets gagnent (Rockets – Lakers)','110-105']]},
+{id:'T-1036',d:'Hier',ty:'Combiné x2',bk:'ch',od:3.10,stk:10,s:'lose',sels:[['win','Celtics gagnent (Celtics – Mavericks)','125-101'],['lose','Lecce – Atalanta · moins de 2,5 buts','1-2']]},
+{id:'T-1031',d:'Hier',ty:'Simple',bk:'ch',od:2.05,stk:15,s:'win',sels:[['win','Hurricanes gagnent (Rangers – Hurricanes)','0-5']]},
+{id:'T-1027',d:'Hier',ty:'Simple',bk:'ch',od:1.85,stk:10,s:'win',sels:[['win','Espanyol – Getafe · moins de 2,5 buts','0-0']]}];
 const BANK=[200,204,201,209,214,211,218,216,223,219,226,231,228,224,230,236,233,239,244,240,236,243,247,242,238,245,250,246,238.6,248.6];
 const PROFIT=[0,1.2,.6,2.4,3.9,3.1,4.8,6.0,5.1,6.9,8.2,7.4,9.6,11.0,10.1,12.3,13.9,12.8,14.6,16.2,15.0,17.3,18.1,17.0,19.4,20.8,19.9,21.7,23.0,24.1];
 const BANKROLL=248.6;
 
-const S={tab:'home',det:null,prem:false,region:'CH',sport:'all',day:1,slip:[...COMBO],sb:null,seg:'slip',stake:10,dbk:{},plan:'m',lang:'FR',minV:0,minC:1,asks:0,chat:{},fav:['Servette','Gottéron'],xp:620,mis:{m1:1,m2:0,m3:0},misDone:{},lseg:'m',mseg:'prog',pitch:null,ppause:0,ptimer:null,pprem:false,noads:0,bld:{t:3,r:'eq',res:null},tips:[],scrollTo:null,combo:false,from:null,pl:null,theme:document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),ob:0,tour:null,user:{},prefs:['foot','nhl'],coins:1000,cb:[],bonus:0,mode:'coins',cstake:100,chal:0,mc:null,mct:'res',votes:{},toggles:{n1:1,n2:1,n3:0,n4:1,n5:1,b_pfx:1,b_btr:1,b_ctl:1,b_wnl:1,b_spt:0,rg1:1,paper:0}};
+const S={tab:'home',det:null,prem:false,region:'CH',sport:'all',day:1,slip:[...COMBO],sb:null,seg:'slip',stake:10,dbk:{},plan:'m',lang:'FR',minV:0,minC:1,asks:0,chat:{},fav:['Lausanne HC','Knicks'],xp:620,mis:{m1:1,m2:0,m3:0},misDone:{},lseg:'m',mseg:'prog',pitch:null,ppause:0,ptimer:null,pprem:false,noads:0,bld:{t:3,r:'eq',res:null},tips:[],scrollTo:null,combo:false,from:null,pl:null,theme:document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),ob:0,tour:null,user:{},prefs:['foot','nhl'],coins:1000,cb:[],bonus:0,mode:'coins',cstake:100,chal:0,mc:null,mct:'res',votes:{},toggles:{n1:1,n2:1,n3:0,n4:1,n5:1,b_pfx:1,b_btr:1,b_ctl:1,b_wnl:1,b_spt:0,rg1:1,paper:0}};
 const $=id=>document.getElementById(id);
 
 /* odds depend on the user's country: one legal operator in Switzerland, a comparator elsewhere */
@@ -790,17 +773,18 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmtC=n=>Math.round(n).toLocaleString('de-CH');
 const SWAP=2500;
 const pois=(lam,k)=>{if(k<=0)return 1;let c=0,t=Math.exp(-lam);for(let i=0;i<k;i++){c+=t;t*=lam/(i+1)}return Math.max(0,1-c)};
-function selProb(l,kind){const g=l.s[0]+l.s[1];
- if(kind==='home')return l.wp[0]/100;
+const RATE={foot:2.7/90,nhl:5.8/60,nba:0};
+function selProb(l,kind){const g=l.s[0]+l.s[1],GM={foot:90,nhl:60,nba:48}[l.sp],rem=Math.max(0,GM-(l.gm||0));
+ if(kind==='home')return l.wp[0]/100;if(kind==='away')return l.wp.at(-1)/100;
  if(kind==='dc')return (l.wp[0]+(l.wp.length===3?l.wp[1]:0))/100;
- if(kind==='o25'){if(g>=3)return 1;return pois(2.8*Math.max(0,90-l.min)/90,3-g)}
+ if(kind[0]==='o'){const need=Math.floor(+kind.slice(1))+1-g;return need<=0?1:pois(RATE[l.sp]*rem,need)}
  return .5}
-function selInfo(l,kind){const g=l.s[0]+l.s[1];
- if(kind==='o25')return g>=3?`Validé : ${g} buts`:`${g} but${g>1?'s':''} sur 3 nécessaires · ${clk(l)}`;
- const d=l.s[0]-l.s[1];return `${l.h[0]} ${d>0?'mène':d===0?'à égalité':'est mené'} ${l.s[0]}-${l.s[1]} · ${clk(l)}`}
-function selState(x){if(!x[3])return x[0];const l=L.find(z=>z.id===x[3]),g=l.s[0]+l.s[1],end=clk(l)==='Terminé';
- if(x[4]==='o25'){if(g>=3)return 'win';return end?'lose':'live'}
- if(!end)return 'live';const d=l.s[0]-l.s[1];return (x[4]==='home'?d>0:d>=0)?'win':'lose'}
+function selInfo(l,kind){const g=l.s[0]+l.s[1];if(l.st==='pre')return 'Coup d\'envoi à '+hhmm(new Date(l.kot));
+ if(kind[0]==='o'){const need=Math.floor(+kind.slice(1))+1;return g>=need?`Validé : ${g} buts`:`${g} but${g>1?'s':''} sur ${need} nécessaires · ${clk(l)}`}
+ const d=l.s[0]-l.s[1],t=kind==='away'?l.a[0]:l.h[0],dd=kind==='away'?-d:d;return `${t} ${dd>0?'mène':dd===0?'à égalité':'est mené'} ${l.s[0]}-${l.s[1]} · ${clk(l)}`}
+function selState(x){if(!x[3])return x[0];const l=L.find(z=>z.id===x[3]),g=l.s[0]+l.s[1],end=l.st==='end';
+ if(x[4][0]==='o'){if(g>+x[4].slice(1))return 'win';return end?'lose':'live'}
+ if(!end)return 'live';const d=l.s[0]-l.s[1];return (x[4]==='home'?d>0:x[4]==='away'?d<0:d>=0)?'win':'lose'}
 function tkState(t){if(t.s!=='live')return t.s;const st=t.sels.map(selState);return st.includes('lose')?'lose':st.every(z=>z==='win')?'win':'live'}
 const stat=p=>p>=.7?['s-good','En bonne voie']:p>=.4?['s-mid','À surveiller']:['s-low','Plus serré'];
 const tkProb=t=>t.sels.reduce((m,x)=>{const st=selState(x);return m*(st==='win'?1:st==='lose'?0:x[3]?selProb(L.find(l=>l.id===x[3]),x[4]):.5)},1);
@@ -816,7 +800,7 @@ function myLive(){
    return `<div class="lsel"><span>${x[1]}</span><span class="stt ${ss==='lose'?'s-low':c2}">${ss==='win'?'Validé':ss==='lose'?'Perdu':l2}</span><small>${selInfo(l,x[4])}</small><span class="bar"><i style="width:${Math.round(sp*100)}%;background:${sp>=.7?'var(--win)':sp>=.4?'#e0a400':'var(--mute)'}"></i></span></div>`}).join('')}
   ${ts!=='live'?'':S.prem?`<div class="alert">${ico('star')}<span>Cash-out proposé environ ${chf(co)}. <b>${keep?'Conseil : garder le ticket':'Conseil : encaisser'}</b>, ${keep?'il est bien parti.':'le risque restant est élevé.'}</span></div>`:`<div class="alert">${ico('lock')}<span>Conseil de cash-out en direct avec <b>Premium</b>.</span></div>`}</div>`}).join('')}</div>`}
 function lprono(l){
- let label,p;const g=l.s[0]+l.s[1];
+ if(l.st!=='live')return '';let label,p;const g=l.s[0]+l.s[1];
  if(l.sp==='foot'){if(l.min>=88)return '';const k=g>=3?4:3;label=`Plus de ${k-1},5 buts`;p=pois(2.8*Math.max(0,90-l.min)/90,k-g)}
  else if(l.sp==='tennis'){label=`${l.h[0]} gagne en 2 sets`;p=.64}
  else{if(l.per>l.nper)return '';label=`${l.h[0]} gagne`;p=l.wp[0]/100}
@@ -832,7 +816,7 @@ function onboarding(){
  if(st===0)h=`<div class="logo" style="font-size:26px"><b style="width:42px;height:42px;font-size:22px">F</b>Flair</div><h2 class="obh" style="margin-top:30px">Les pronos qui s'expliquent</h2><p class="obp">Foot, hockey, tennis et basket. Chaque prono vient avec ses raisons.</p><ul class="obl"><li>${ico('check')}Pronos du jour argumentés, ligues suisses comprises</li><li>${ico('check')}Tes paris suivis en direct, minute par minute</li><li>${ico('check')}${fmtC(1000)} jetons offerts pour t'entraîner sans risque</li></ul><button class="btn bp" data-a="ob" data-v="1">Créer mon compte gratuit</button><button class="btn" style="margin-top:8px;color:var(--b)" data-a="obskip">J'ai déjà un compte</button><button class="btn" style="margin-top:2px;color:var(--mute);font-weight:600" data-a="pitch">Voir la présentation (2 min)</button>`;
  else if(st===1)h=`<h2 class="obh">Crée ton compte</h2><p class="obp">30 secondes, et c'est gratuit.</p><div class="sso"><button data-a="sso" data-v="Apple">Continuer avec Apple</button><button data-a="sso" data-v="Google">Continuer avec Google</button></div><div class="or">ou avec ton e-mail</div>
  <form id="obf" novalidate><label class="fld">Pseudo<input id="obn" autocomplete="nickname" value="${esc(u.name||'')}" placeholder="ex. Max_GE"></label><label class="fld">E-mail<input id="obe" type="email" autocomplete="email" value="${esc(u.email||'')}" placeholder="toi@exemple.ch"></label><label class="fld">Date de naissance<input id="obd" type="date" max="2026-11-30" value="${esc(u.dob||'')}"></label><label class="fld">Pays<select id="obc"><option value="CH" ${S.region==='CH'?'selected':''}>Suisse</option><option value="EU" ${S.region==='EU'?'selected':''}>Autre pays européen</option></select></label><label class="chk"><input id="obk" type="checkbox"><span>J'ai 18 ans ou plus et j'accepte les conditions d'utilisation.</span></label><div class="err" id="obr" role="alert"></div><button class="btn bp" style="width:100%" type="submit">Continuer</button></form>`;
- else if(st===2)h=`<h2 class="obh">Ce qui t'intéresse</h2><p class="obp">Flair met ces sports et ces équipes en avant.</p><b style="font-size:15px">Sports</b><div class="pickc" style="margin-top:8px">${Object.entries(SP).map(([k,n])=>`<button class="${S.prefs.includes(k)?'on':''}" data-a="psp" data-v="${k}">${ico(k)}${n}</button>`).join('')}</div><b style="font-size:15px">Équipes à suivre</b><div class="pickc" style="margin-top:8px">${['Servette','Young Boys','FC Bâle','FC Lugano','Gottéron','Genève-Servette','Lausanne HC','ZSC Lions'].map(t=>`<button class="${S.fav.includes(t)?'on':''}" data-a="fteam" data-v="${t}">${S.fav.includes(t)?'★':'☆'} ${t}</button>`).join('')}</div><button class="btn bp" style="width:100%" data-a="ob" data-v="3">Continuer</button>`;
+ else if(st===2)h=`<h2 class="obh">Ce qui t'intéresse</h2><p class="obp">Flair met ces sports et ces équipes en avant.</p><b style="font-size:15px">Sports</b><div class="pickc" style="margin-top:8px">${Object.entries(SP).map(([k,n])=>`<button class="${S.prefs.includes(k)?'on':''}" data-a="psp" data-v="${k}">${ico(k)}${n}</button>`).join('')}</div><b style="font-size:15px">Équipes à suivre</b><div class="pickc" style="margin-top:8px">${['Lausanne HC','Gottéron','Genève-Servette','ZSC Lions','Servette','Young Boys','Knicks','Arsenal'].map(t=>`<button class="${S.fav.includes(t)?'on':''}" data-a="fteam" data-v="${t}">${S.fav.includes(t)?'★':'☆'} ${t}</button>`).join('')}</div><button class="btn bp" style="width:100%" data-a="ob" data-v="3">Continuer</button>`;
  else h=`<h2 class="obh">Bienvenue ${esc(u.name||'')} !</h2><p class="obp">Ton compte est prêt. Voici tes jetons de bienvenue pour t'entraîner.</p><div class="bigcoin">${ico('coin')}</div><div class="num" style="font-size:44px;line-height:1">${fmtC(1000)} jetons</div><p class="obp" style="margin-top:8px">Une visite d'une minute te montre tout ce que Flair sait faire.</p><button class="btn bp" style="width:100%" data-a="tourstart">Commencer la visite guidée</button><button class="btn" style="margin-top:8px;color:var(--b)" data-a="obclose">Plus tard</button>`;
  return `${st<3?'<button class="skip" data-a="obskip">Passer</button>':''}${h}<div class="dots obdots">${[0,1,2,3].map(i=>`<i class="${i===st?'on':''}"></i>`).join('')}</div>`}
 const TOUR=[
@@ -873,7 +857,7 @@ const PDUR=13000;
 const PITCH=[
  {t:'Un jeu, pas un tableur',x:'Niveau, XP, série de jours et missions : Flair donne envie de revenir chaque jour, sans pousser à miser.',go:()=>({tab:'home'}),sel:'#hud'},
  {t:'Les pronos du jour, expliqués',x:'Foot, hockey, tennis et basket, ligues suisses comprises, rangés par compétition avec cote et value.',go:()=>({tab:'picks'}),sel:'.card.pk'},
- {t:'Chaque prono a ses raisons',x:'Forme, face-à-face, absences, et la cote juste comparée à celle de l\'opérateur suisse.',go:()=>({tab:'picks',det:'srv'}),sel:'.fac',sh:1},
+ {t:'Chaque prono a ses raisons',x:'Forme, face-à-face, absences, et la cote juste comparée à celle de l\'opérateur suisse.',go:()=>({tab:'picks',det:'hou'}),sel:'.fac',sh:1},
  {t:'Le combiné du jour, analysé',x:'Pourquoi ces sélections vont ensemble, le point à surveiller, et deux variantes en un tap.',go:()=>({tab:'home',combo:true}),sel:'.ticket',sh:1},
  {t:'Le centre du match en direct',x:'Probabilités qui bougent à chaque but, pression, chronologie, compos notées et salon des fans.',go:()=>({tab:'live',mc:'l1',mct:'res'}),sel:'.chart',sh:1},
  {t:'Ton ticket suivi minute par minute',x:'Statut de chaque sélection, alerte à chaque but et conseil d\'encaisser ou de garder.',go:()=>({tab:'live',lseg:'bets'}),sel:'#mylive'},
@@ -886,10 +870,10 @@ function pitchShow(){
  const pe=$('pitch');pe.hidden=false;pe.classList.toggle('paused',!!S.ppause);pe.style.setProperty('--dur',PDUR+'ms');
  pe.innerHTML=`<div class="pb">${PITCH.map((_,i)=>`<i class="${i<S.pitch?'done':i===S.pitch?'cur':''}"><b></b></i>`).join('')}</div><h5>${st.t}</h5><p>${st.x}</p><div class="pc"><button data-a="pprev" aria-label="Précédent">‹</button><small>${S.pitch+1} / ${PITCH.length}</small><button data-a="ppause">${S.ppause?'Reprendre':'Pause'}</button><button data-a="pnext" aria-label="Suivant">›</button><button data-a="pend">Quitter</button></div>`;
  if(!S.ppause)S.ptimer=setTimeout(()=>{S.pitch++;pitchShow()},PDUR)}
-function pitchStart(){S.pprem=S.prem;S.prem=true;S.ob=null;S.tour=null;$('tour').hidden=true;S.pitch=0;S.ppause=0;pitchShow()}
+function pitchStart(){S.pprem=S.prem;S.prem=true;if(!L.some(l=>l.st==='live')){const l1=L.find(l=>l.id==='l1');SIMOFF=l1.kot+72*6e4-Date.now();L.forEach(l=>{l.s=null;syncLive(l);growPress(l)})}S.ob=null;S.tour=null;$('tour').hidden=true;S.pitch=0;S.ppause=0;pitchShow()}
 function pitchEnd(){clearTimeout(S.ptimer);S.pitch=null;S.prem=S.pprem;$('pitch').hidden=true;Object.assign(S,{tab:'home',det:null,mc:null,combo:false});render();toast('Fin de la présentation. Merci !')}
 function applyTheme(){document.documentElement.dataset.theme=S.theme}
-const CHAT={l1:[['Léa_ARS','Okafor est intenable ce soir'],['Marco','Chelsea recule trop depuis l\'égalisation'],['Yanis','Le plus de 2,5 buts sent bon'],['Sofia','Arbitre très large avec les fautes']],l2:[['Pablo','Le Real met le turbo'],['Elif','Fenerbahçe doit ralentir le jeu'],['Max_GE','Défense de zone pas terrible']],l3:[['GottéronFan','Allez Fribourg !'],['Max_GE','Le power play de Gottéron fait mal'],['Nina','Genève doit réagir en deuxième période']],l4:[['Tom','Fritz sert comme un avion'],['Lina','Zverev revient, attention']]};
+const CHAT={l1:[['Léa','Coventry doit mettre de l\'intensité'],['Marco','Ipswich bien en place'],['Yanis','Le plus de 2,5 buts sent bon']],l2:[['Nina','Ambiance de feu à Arosa'],['Max_VS','Allez Sierre !']],l3:[['Tom','Les Knicks doivent tenir le rebond'],['Lina','Chicago adroit à 3 points']],l4:[['Sam','Gros arrêt du gardien de Detroit'],['Jo','Calgary pousse en fin de période']]};
 const CANNED=[['Kevin','Quelle ambiance'],['Sara','On sent que ça va bouger'],['Jo','Le modèle avait vu juste'],['Ana','Gros arrêt du gardien'],['Luca','Ce match est fou']];
 function salon(l){const m=CHAT[l.id]||[];return `<div class="sec"><h4>Salon du match</h4><span>${fmtC(1200+l.id.charCodeAt(1)*37)} fans connectés</span></div>
  <div class="card"><p class="grpt">Sondage en direct : prochain but ?</p>${voteBlock(l.id+'nb',[l.h[0],'Pas de but',l.a[0]])}</div>
@@ -919,14 +903,14 @@ function favRow(){
  if(!S.fav.length)return '';
  return `<div class="sec" style="margin-top:4px"><h4>Mes équipes</h4><span>${S.fav.length} suivie${S.fav.length>1?'s':''}</span></div><div class="favs" id="favs">${S.fav.map(t=>{
   const l=L.find(l=>l.h[0]===t||l.a[0]===t),p=P.find(p=>p.h[0]===t||p.a[0]===t),c=(l&&(l.h[0]===t?l.h:l.a))||(p&&(p.h[0]===t?p.h:p.a));
-  const [a,v,txt]=l?['match',l.id,`<span style="color:var(--live)" data-lv="${l.id}" data-k="txt">${l.s[0]}-${l.s[1]} · ${clk(l)}</span>`]:p?['open',p.id,`${p.t} contre ${p.h[0]===t?p.a[0]:p.h[0]}`]:['toast',t+' : prochain match samedi','pas de match ce soir'];
+  const tm=TOMORROW.find(x=>x[2].includes(t)),[a,v,txt]=l?['match',l.id,l.st==='pre'?`${hhmm(new Date(l.kot))} contre ${l.h[0]===t?l.a[0]:l.h[0]}`:`<span style="color:var(--live)" data-lv="${l.id}" data-k="txt">${l.s[0]}-${l.s[1]} · ${clk(l)}</span>`]:p?['open',p.id,`${p.t} contre ${p.h[0]===t?p.a[0]:p.h[0]}`]:tm?['toast',`${t} joue demain à ${hhmm(new Date(tm[3]))} : ${tm[2]}`,`demain ${hhmm(new Date(tm[3]))}`]:['toast',t+' ne joue pas aujourd\'hui','pas de match aujourd\'hui'];
   return `<button class="fav" data-a="${a}" data-v="${v}">${c?bdg(c):''}<span><b>${t}</b><small>${txt}</small></span></button>`}).join('')}</div>`}
 function pressSvg(l){
  const n=slots(l),W=320,H=96,m=H/2,bw=W/n;
  const bars=l.press.map((v,i)=>`<rect x="${(i*bw).toFixed(1)}" y="${v>0?m-v*.44:m}" width="${(bw*.78).toFixed(2)}" height="${Math.max(1,Math.abs(v)*.44)}" fill="${v>0?'var(--b)':'#f2994a'}"/>`).join('');
  const marks=l.k==='min'?[45]:Array.from({length:l.nper-1},(_,i)=>(i+1)*n/l.nper);
  return `<svg class="press" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${m}" y2="${m}" stroke="var(--line)"/>${marks.map(x=>`<line x1="${x*bw}" x2="${x*bw}" y1="0" y2="${H}" stroke="var(--line)" stroke-dasharray="3 3"/>`).join('')}${bars}</svg>`}
-function pitch(l,d){
+function pitch(l,d){d={...d,shots:shotsOf(l,d)};
  const W=320,H=200,dots=d.shots.map(([x,y,xg,g])=>{const home=x>.5,c=home?'var(--b)':'#f2994a',r=(4+xg*16).toFixed(1);return `<circle cx="${x*W}" cy="${y*H}" r="${r}" fill="${g?c:'none'}" fill-opacity="${g?.9:0}" stroke="${c}" stroke-width="2"/>`}).join('');
  return `<svg class="pitch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Carte des tirs"><rect x="1" y="1" width="${W-2}" height="${H-2}" rx="6" fill="var(--app)" stroke="var(--line)" stroke-width="2"/><line x1="${W/2}" x2="${W/2}" y1="1" y2="${H-1}" stroke="var(--line)" stroke-width="2"/><circle cx="${W/2}" cy="${H/2}" r="26" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="1" y="${H/2-50}" width="48" height="100" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="${W-49}" y="${H/2-50}" width="48" height="100" fill="none" stroke="var(--line)" stroke-width="2"/>${dots}</svg>`}
 function rtc(r){return r>=8?'#12804a':r>=7?'#2457e6':r>=6.5?'#7d879c':'#c9372c'}
@@ -938,7 +922,8 @@ function probChart(l){
  const grid=[25,50,75].map(v=>`<line x1="${px}" x2="${W-px}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v===50?'':'stroke-dasharray="2 4"'}/>`).join('');
  const lab=k3?[l.h[0],'Nul',l.a[0]]:[l.h[0],l.a[0]];
  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution des probabilités de victoire">${grid}${gm}${lines}<circle cx="${X(pts.length-1)}" cy="${Y(l.wp[0])}" r="4" fill="var(--b)"/></svg><div class="legx">${lab.map((t,i)=>`<span><i style="background:${cols[i]}"></i>${t} <b>${l.wp[i]} %</b></span>`).join('')}</div>`}
-function xgChart(l,d){
+function shotsOf(l,d){const gm=l.gm||0;return [...d.shots.filter(z=>z[4]<=gm),...(l.goals||[]).filter(g=>g.m<=gm).map((g,i)=>[g.s?.1+(i%3)*.03:.9-(i%3)*.03,.44+(i%2)*.1,.36,1,g.m])]}
+function xgChart(l,d){d={...d,shots:shotsOf(l,d)};
  const W=320,H=140,px=10,py=12,cur=Math.min(l.min,90),X=m=>px+m*(W-2*px)/90;
  const tot=[0,1].map(sd=>d.shots.filter(z=>(z[0]<.5)===!!sd).reduce((m,z)=>m+z[2],0)),mx=Math.max(1.5,...tot)*1.12,Y=v=>H-py-v*(H-2*py)/mx;
  const path=sd=>{let c=0,str=`M${X(0)} ${Y(0)}`,dots='';d.shots.filter(z=>(z[0]<.5)===!!sd).sort((a,b)=>a[4]-b[4]).forEach(z=>{str+=`H${X(z[4]).toFixed(1)}`;c+=z[2];str+=`V${Y(c).toFixed(1)}`;if(z[3])dots+=`<circle cx="${X(z[4])}" cy="${Y(c)}" r="5" fill="${sd?'#f2994a':'var(--b)'}" stroke="var(--card)" stroke-width="2"/>`});str+=`H${X(cur)}`;return [str,dots]};
@@ -964,7 +949,7 @@ function playerCard(l,d){
  const scored=(l.evs||[]).filter(e=>e.t==='goal'&&e.p===pl[0]).length;
  return `<div class="card"><div class="pcard"><span class="bdg" style="--c:${k==='h'?'#2457e6':'#f2994a'};width:44px;height:44px;font-size:15px">${pl[2]}</span><span><b style="font-size:17px">${pl[0]}</b><br><small style="color:var(--mute)">${pl[1]} · ${k==='h'?l.h[0]:l.a[0]}${scored?` · ${scored} but`:''}</small></span><span class="rt num" style="background:${rtc(r)};font-size:22px;padding:4px 8px">${dec(r)}</span></div><div class="pst">${st.map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join('')}</div></div>`}
 function matchCenter(l){
- const d=MC[l.id]||{st:[]},tn=l.sp==='tennis',foot=l.sp==='foot'&&d.xi,tabs=[['res','Résumé'],['stats','Stats'],...(d.lu||d.xi?[['lu','Compos']]:[]),...(d.tbl?[['tbl','Ligue']]:[]),['salon','Salon']];
+ const d=MC[l.id]||{st:[]},tn=l.sp==='tennis',foot=l.sp==='foot'&&d.grp,tabs=[['res','Résumé'],['stats','Stats'],...(d.lu||d.xi?[['lu','Compos']]:[]),...(d.tbl?[['tbl','Ligue']]:[]),['salon','Salon']];
  const t=tabs.find(x=>x[0]===S.mct)?S.mct:'res';
  const gls=sd=>(l.evs||[]).filter(e=>e.t==='goal'&&e.s===sd).sort((a,b)=>a.m-b.m).map(e=>`${e.p} ${e.m}'`).join('<br>');
  let body='';
@@ -975,9 +960,9 @@ function matchCenter(l){
  <div class="sec"><h4>Et toi ?</h4><span>vote des fans</span></div><div class="card">${voteBlock(l.id,l.wp.length===3?[l.h[0],'Match nul',l.a[0]]:[l.h[0],l.a[0]])}</div>`;
  else if(t==='stats'){
   if(foot){const xg=xgChart(l,d);
-   body=`<div class="card" style="margin-top:4px"><div class="kfig">${donut(d.poss)}<div class="rows"><div><b style="color:var(--b)">${dec(xg.tot[0].toFixed(2))}</b><span>xG</span><b style="color:#f2994a">${dec(xg.tot[1].toFixed(2))}</b></div><div><b style="color:var(--b)">13</b><span>tirs</span><b style="color:#f2994a">8</b></div><div><b style="color:var(--b)">3</b><span>occasions</span><b style="color:#f2994a">1</b></div></div></div></div>
+   body=`<div class="card" style="margin-top:4px"><div class="kfig">${donut(d.poss)}<div class="rows"><div><b style="color:var(--b)">${dec(xg.tot[0].toFixed(2))}</b><span>xG</span><b style="color:#f2994a">${dec(xg.tot[1].toFixed(2))}</b></div><div><b style="color:var(--b)">${shotsOf(l,d).filter(z=>z[0]>=.5).length}</b><span>tirs</span><b style="color:#f2994a">${shotsOf(l,d).filter(z=>z[0]<.5).length}</b></div><div><b style="color:var(--b)">${l.s[0]}</b><span>buts</span><b style="color:#f2994a">${l.s[1]}</b></div></div></div></div>
    <div class="sec"><h4>xG au fil du match</h4><span>qualité des occasions</span></div><div class="card">${xg.svg}<div class="legx"><span><i style="background:var(--b)"></i>${l.h[0]} <b>${dec(xg.tot[0].toFixed(2))}</b></span><span><i style="background:#f2994a"></i>${l.a[0]} <b>${dec(xg.tot[1].toFixed(2))}</b></span><span style="color:var(--mute)">● = but</span></div></div>
-   ${d.grp.map(([g,rows])=>`<div class="card mir"><p class="grpt">${g}</p>${rows.map(([n,a,b])=>{if(a==='xg'){a=+xg.tot[0].toFixed(2);b=+xg.tot[1].toFixed(2)}const m=Math.max(a,b)||1;return `<div><div class="l">${n}</div><div class="b"><span class="num" style="font-size:17px">${dec(a)}</span><span class="bar"><i style="width:${a/m*100}%;background:var(--b)"></i></span><span class="bar"><i style="width:${b/m*100}%;background:#f2994a"></i></span><span class="num" style="font-size:17px">${dec(b)}</span></div></div>`}).join('')}</div>`).join('')}
+   ${d.grp.map(([g,rows])=>`<div class="card mir"><p class="grpt">${g}</p>${rows.map(([n,a,b])=>{if(a==='xg'){a=+xg.tot[0].toFixed(2);b=+xg.tot[1].toFixed(2)}else if(a==='t0'){const sh=shotsOf(l,d);a=sh.filter(z=>z[0]>=.5).length;b=sh.filter(z=>z[0]<.5).length}const m=Math.max(a,b)||1;return `<div><div class="l">${n}</div><div class="b"><span class="num" style="font-size:17px">${dec(a)}</span><span class="bar"><i style="width:${a/m*100}%;background:var(--b)"></i></span><span class="bar"><i style="width:${b/m*100}%;background:#f2994a"></i></span><span class="num" style="font-size:17px">${dec(b)}</span></div></div>`}).join('')}</div>`).join('')}
    <div class="sec"><h4>Carte des tirs</h4><span class="pill pd">${ico('star')}Premium</span></div><div class="card prem ${S.prem?'':'lk'}"><div class="in">${pitch(l,d)}<div class="leg2"><span>Plein = but · taille = xG</span><span>${l.a[0]} ← → ${l.h[0]}</span></div></div>${S.prem?'':`<div class="pay">${ico('lock')}<p>Carte des tirs et xG de chaque occasion</p><button class="btn bg" data-a="trial">Essai gratuit 7 jours</button></div>`}</div>`}
   else body=`<div class="sec"><h4>Statistiques du match</h4></div><div class="card mir">${d.st.map(([n,a,b])=>{const m=Math.max(a,b)||1;return `<div><div class="l">${n}</div><div class="b"><span class="num" style="font-size:17px">${dec(a)}</span><span class="bar"><i style="width:${a/m*100}%;background:var(--b)"></i></span><span class="bar"><i style="width:${b/m*100}%;background:#f2994a"></i></span><span class="num" style="font-size:17px">${dec(b)}</span></div></div>`}).join('')}</div>`}
  else if(t==='lu'){
@@ -990,8 +975,9 @@ function matchCenter(l){
  else body=`<div class="sec"><h4>${d.tbl.n}</h4><span>classement</span></div><div class="card" style="padding:6px 8px;overflow-x:auto"><table class="tbl"><thead><tr><th>#</th><th>Équipe</th>${d.tbl.c.map(c=>`<th>${c}</th>`).join('')}${d.tbl.f?'<th>Forme</th>':''}</tr></thead><tbody>${d.tbl.r.map((r,i)=>`<tr class="${r[0]===l.h[0]||r[0]===l.a[0]?'hl':''}"><td>${i+1}</td><td>${r[0]}</td>${d.tbl.c.map((_,j)=>`<td>${r[j+1]}</td>`).join('')}${d.tbl.f?`<td><span class="fm">${[...r.at(-1)].map(c=>`<i class="f${c}">${c}</i>`).join('')}</span></td>`:''}</tr>`).join('')}</tbody></table></div>`;
  return `<button class="back" data-a="close">${ico('back')}${backLab()}</button>
  <div class="card duo" style="--hc:${l.h[2]};--ac:${l.a[2]}"><span class="meta">${ico(l.sp)}${l.comp}<b style="margin-left:auto;color:var(--live);display:flex;align-items:center;gap:6px"><span class="dot"></span>${clk(l)}</b></span>
- <div class="sb2"><div class="tm">${bdg(l.h)}${l.h[0]}${star(l.h[0])}${foot?`<span class="gl">${gls(0)}</span>`:''}</div><span class="sc num">${tn?`<span style="font-size:24px">${l.s[0]}<br>${l.s[1]}</span>`:`${l.s[0]} - ${l.s[1]}`}</span><div class="tm">${bdg(l.a)}${l.a[0]}${star(l.a[0])}${foot?`<span class="gl">${gls(1)}</span>`:''}</div></div>
+ <div class="sb2"><div class="tm">${bdg(l.h)}${l.h[0]}${star(l.h[0])}${foot?`<span class="gl">${gls(0)}</span>`:''}</div><span class="sc num">${l.st==='pre'?`<span style="font-size:22px">${hhmm(new Date(l.kot))}</span>`:`${l.s[0]} - ${l.s[1]}`}</span><div class="tm">${bdg(l.a)}${l.a[0]}${star(l.a[0])}${foot?`<span class="gl">${gls(1)}</span>`:''}</div></div>
  <div class="wp">${l.wp.map((v,i)=>`<span style="flex:${v};background:${i===0?'var(--b)':l.wp.length===3&&i===1?'#7d879c':'#f2994a'}">${v>=12?v+' %':''}</span>`).join('')}</div></div>
+ <div class="info">${ico('info')}<span>${l.st==='pre'?`Coup d'envoi à ${hhmm(new Date(l.kot))}. `:''}Match réel, direct simulé pour la démo : score et statistiques sont fictifs.</span></div>
  <div class="seg" style="grid-template-columns:repeat(${tabs.length},minmax(0,1fr));position:sticky;top:44px;z-index:2">${tabs.map(([k,n])=>`<button class="${t===k?'on':''}" data-a="mct" data-v="${k}">${n}</button>`).join('')}</div>${body}`}
 const backLab=()=>({home:'Accueil',picks:'Pronos',live:'Live',slip:'Ticket',me:'Moi'})[S.tab]||'Retour';
 function comboView(){
@@ -1004,7 +990,7 @@ function comboView(){
  ${legs.map(p=>`<div class="row"><span>${p.m}<br><small>${p.h[0]} – ${p.a[0]} · ${p.t}</small></span><span class="num" style="font-size:20px">${f2(best(p)[1])}</span></div>`).join('')}
  <div class="perf"></div><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><span><small>Cote totale</small><br><span class="num" style="font-size:36px;line-height:1">${f2(co)}</span></span><span style="text-align:right"><small>CHF 10.– rapportent</small><br><span class="num" style="font-size:26px">${chf(10*co)}</span></span></div></div>
  <div class="sec"><h4>Pourquoi ce combiné</h4></div>
- <div class="card"><p style="margin:0;font-size:15px">Trois pronos du jour, chacun mieux payé que sa cote juste. Les matchs sont indépendants les uns des autres, et leurs horaires s'enchaînent (${legs.map(p=>p.t).sort().join(', ')}) : tu peux suivre ton ticket en direct toute la soirée.</p></div>
+ <div class="card"><p style="margin:0;font-size:15px">Trois pronos du jour, chacun mieux payé que sa cote juste. Les matchs sont indépendants les uns des autres, et leurs horaires s'enchaînent (${legs.slice().sort((a,b)=>a.k-b.k).map(p=>p.t).join(', ')}) : tu peux suivre ton ticket en direct toute la soirée.</p></div>
  <div class="sec"><h4>Les 3 sélections</h4><span>touche pour l'analyse</span></div>
  ${legs.map(p=>`<button class="card pk" data-a="cleg" data-v="${p.id}"><span class="pkh"><span class="meta">${ico(p.sp)}${p.comp}</span><span class="time">${p.t}</span></span><span class="pkt"><span class="tr">${bdg(p.h)}${p.h[0]}</span><span class="tr">${bdg(p.a)}${p.a[0]}</span></span><span class="pkm"><span><small>Prono Flair</small><b>${p.m}</b></span><span class="oddb"><span class="num">${f2(best(p)[1])}</span><small>${BN[best(p)[0]].n}</small></span></span><ul style="margin:0;padding-left:18px;font-size:14px;color:var(--mute)">${p.f.filter(x=>x[1]>0).slice(0,2).map(x=>`<li>${x[2].charAt(0).toUpperCase()+x[2].slice(1)}</li>`).join('')}</ul><span class="foot" style="margin:0"><span class="cfs">Confiance${[1,2,3,4,5].map(i=>`<i class="${i<=p.cf?'on':''}"></i>`).join('')}</span>${vpill(p)}</span><span style="color:var(--b);font-weight:600;font-size:14px">Voir l'analyse complète ›</span></button>`).join('')}
  <div class="sec"><h4>Le point à surveiller</h4></div>
@@ -1021,16 +1007,16 @@ function reward(r){const cols=['#f2c14e','#2457e6','#12804a','#c43d1c','#6b95ff'
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2600)}
 
 function pickCard(p){
- const [bk,od]=best(p),lk=p.tier&&!S.prem,lv=p.live&&L.find(l=>l.id===p.live),e=Math.round(edge(p)*100);
+ const [bk,od]=best(p),lk=p.tier&&!S.prem,lv0=p.live&&L.find(l=>l.id===p.live),lv=lv0&&lv0.st!=='pre'?lv0:null,e=Math.round(edge(p)*100);
  return `<button class="card pk" data-a="open" data-v="${p.id}">
- <span class="pkh"><span class="meta">${ico(p.sp)}${p.comp}${p.tier?' <span class="pill pd">Premium</span>':''}</span>${lv?`<span class="pill plv"><span class="dot"></span>En direct</span>`:`<span class="time">${p.t}</span>`}</span>
+ <span class="pkh"><span class="meta">${ico(p.sp)}${p.comp}${p.tier?' <span class="pill pd">Premium</span>':''}</span>${lv?(lv.st==='end'?'<span class="pill pm">Terminé</span>':`<span class="pill plv"><span class="dot"></span>En direct</span>`):`<span class="time">${p.t}</span>`}</span>
  <span class="pkr"><span class="pkt"><span class="tr">${bdg(p.h)}${p.h[0]}${lv?`<span class="lsc" data-lv="${lv.id}" data-k="0">${lv.s[0]}</span>`:''}</span><span class="tr">${bdg(p.a)}${p.a[0]}${lv?`<span class="lsc" data-lv="${lv.id}" data-k="1">${lv.s[1]}</span>`:''}</span></span>
  <span class="oddb lg"><span class="num">${lk?'?.??':f2(od)}</span><small class="${!lk&&e>0?'up':''}" style="font-weight:700">${lk?'Premium':e>0?'Value +'+e+' %':'à surveiller'}</small></span></span>
  <span class="pkp">${lk?`<span style="color:var(--gold);display:flex;gap:6px;align-items:center">${ico('lock')}Prono réservé Premium</span>`:`${ico('target')}${p.m}`}</span></button>`}
 function liveStrip(){return ''}
-function liveRow(l){const three=l.wp.length===3;return `<button class="card lrow" data-a="match" data-v="${l.id}"><span class="pkh"><span class="meta">${ico(l.sp)}${l.comp}</span><span class="pill plv"><span class="dot"></span>${clk(l)}</span></span>
- <span class="lr"><span class="tr">${bdg(l.h)}${l.h[0]}</span><b class="num">${l.s[0]}</b><span class="tr">${bdg(l.a)}${l.a[0]}</span><b class="num">${l.s[1]}</b></span>
- <span class="wp thin">${l.wp.map((v,i)=>`<span style="flex:${v};background:${i===0?'var(--b)':three&&i===1?'#8a94a8':'#f2994a'}"></span>`).join('')}</span></button>`}
+function liveRow(l){const three=l.wp.length===3,pre=l.st==='pre';return `<button class="card lrow" data-a="match" data-v="${l.id}"><span class="pkh"><span class="meta">${ico(l.sp)}${l.comp}</span>${pre?`<span class="time">${hhmm(new Date(l.kot))}</span>`:l.st==='end'?'<span class="pill pm">Terminé</span>':`<span class="pill plv"><span class="dot"></span>${clk(l)}</span>`}</span>
+ <span class="lr"><span class="tr">${bdg(l.h)}${l.h[0]}</span><b class="num">${pre?'':l.s[0]}</b><span class="tr">${bdg(l.a)}${l.a[0]}</span><b class="num">${pre?'':l.s[1]}</b></span>
+ ${pre?'':`<span class="wp thin">${l.wp.map((v,i)=>`<span style="flex:${v};background:${i===0?'var(--b)':three&&i===1?'#8a94a8':'#f2994a'}"></span>`).join('')}</span>`}</button>`}
 function topbar(t){return `<div class="topb"><h3>${t}</h3><span class="r"><button class="coin" id="coinchip" data-a="goto" data-v="me:prog" aria-label="Mes jetons">${ico('coin')}${fmtC(S.coins)}</button><button class="ibtn" aria-label="Notifications" data-a="toast" data-v="3 alertes : cote de Gottéron en hausse, nouveau prono NBA, ticket T-1042 en cours">${ico('bell')}<span class="bdgc">3</span></button></span></div>`}
 const LVN=['Débutant','Supporter','Connaisseur','Analyste','Expert','Légende'],XPL=[0,150,350,600,1000,1500];
 const lvlIdx=()=>{let i=0;while(i<XPL.length-1&&S.xp>=XPL[i+1])i++;return i};
@@ -1040,9 +1026,9 @@ function hud(){const i=lvlIdx(),lo=XPL[i],hi=XPL[Math.min(i+1,XPL.length-1)],pct
  <div class="xpb"><i style="width:${pct}%"></i></div><div class="row"><span>${fmtC(S.xp)} / ${fmtC(hi)} XP</span><span>Niveau ${i+2>LVN.length?i+1:i+2} : ${LVN[Math.min(i+1,LVN.length-1)]}</span></div></div>`}
 function missions(){return `<div class="card mis">${MIS.map(m=>{const v=Math.min(S.mis[m.id]||0,m.n),d=S.misDone[m.id];return `<div class="mrw ${d?'done':''}"><span class="mi">${ico(d?'check':m.i)}</span><span><b>${m.t}</b><span class="bar"><i style="width:${v/m.n*100}%;background:${d?'var(--win)':'var(--b)'}"></i></span></span><span class="rwd">${d?'Réussie':`+${m.xp} XP`}</span></div>`}).join('')}</div>`}
 function home(){
- const star=P.filter(p=>!p.tier).sort((a,b)=>edge(b)-edge(a))[0],[bk,od]=best(star),co=COMBO.reduce((m,i)=>m*best(PM[i])[1],1),nl=L.filter(l=>clk(l)!=='Terminé').length,done=MIS.filter(m=>S.misDone[m.id]).length;
+ const star=P.filter(p=>!p.tier).sort((a,b)=>edge(b)-edge(a))[0],[bk,od]=best(star),co=COMBO.reduce((m,i)=>m*best(PM[i])[1],1),nl=L.filter(l=>l.st==='live').length,done=MIS.filter(m=>S.misDone[m.id]).length;
  return `${topbar('Flair')}
- <p style="margin:-8px 0 12px;font-size:15px;color:var(--mute)">${greet()}${S.user.name?' '+esc(S.user.name):''} · <b style="color:var(--ink)">${cap(fmtDay(NOW))}</b>. Les pronos du jour sont prêts.</p>
+ <p style="margin:-8px 0 12px;font-size:15px;color:var(--mute)">${greet()}${S.user.name?' '+esc(S.user.name):''} · ${sameDay(new Date(nowT()),D0)?`<b style="color:var(--ink)">${cap(fmtDay(D0))}</b>. Les pronos du jour sont prêts.`:`derniers pronos publiés : <b style="color:var(--ink)">${fmtDay(D0)}</b>.`}</p>
  ${hud()}
  <div class="sec" style="margin-top:4px"><h4>Missions du jour</h4><span>${done}/${MIS.length} réussies</span></div>${missions()}
  <div class="sec" style="margin-top:20px"><h4>Prono star du jour</h4></div>
@@ -1053,7 +1039,7 @@ function home(){
  <span style="display:flex;justify-content:space-between;align-items:center"><span class="stars">${[1,2,3,4,5].map(i=>`<span class="${i<=star.cf?'':'off'}">${ico('star')}</span>`).join('')}</span><span style="color:var(--b);font-weight:700;font-size:14px">Voir l'analyse ›</span></span></button>
  <div class="tiles" style="margin-top:14px">
  <button class="tile t1" data-a="combov">${ico('slip')}<span><span class="big">${f2(co)}</span><br><b>Combiné du jour</b></span></button>
- <button class="tile t2" data-a="goto" data-v="live:m">${ico('live')}<span><span class="big">${nl}</span><br><b>Matchs en direct</b></span></button>
+ <button class="tile t2" data-a="goto" data-v="live:m">${ico('live')}<span><span class="big">${nl||L.filter(l=>l.st==='pre').length}</span><br><b>${nl?'Matchs en direct':'Matchs à suivre'}</b></span></button>
  <button class="tile t3" data-a="goto" data-v="slip:build">${ico('bolt')}<span><b>Créer mon ticket</b><br><small>en 2 taps</small></span></button>
  <button class="tile t4" data-a="goto" data-v="me:prog" data-s="#defi">${ico('trophy')}<span><b>Défi du week-end</b><br><small>3 mois Premium à gagner</small></span></button></div>
  <p class="legal">Les paris comportent des risques. Réservé aux 18 ans et plus. SOS Jeu : 0800 040 080, gratuit et anonyme.</p>`}
@@ -1061,23 +1047,21 @@ function picks(){
  const bySport=P.filter(p=>S.sport==='all'||p.sp===S.sport),crit=S.prem&&(S.minV>0||S.minC>1);
  const list=crit?bySport.filter(p=>edge(p)*100>=S.minV&&p.cf>=S.minC):bySport,hidden=bySport.length-list.length;
  const comps=[...new Set(list.map(p=>p.comp))];
- return `${topbar('Pronos')}<p style="margin:-8px 0 12px;font-size:14px;color:var(--mute)">Pronos du ${fmtDay(new Date(+NOW+(S.day-1)*DAY))}</p>
+ return `${topbar('Pronos')}<p style="margin:-8px 0 12px;font-size:14px;color:var(--mute)">${S.day===1?'Pronos du '+fmtDay(D0):S.day===0?'Résultats du '+fmtDay(new Date(+D0-DAY)):'Matchs du '+fmtDay(new Date(+D0+DAY))} · matchs et horaires réels</p>
  <div class="chips">${[['all','Tous'],...Object.entries(SP)].map(([k,n])=>`<button class="${S.sport===k?'on':''}" data-a="sport" data-v="${k}">${k==='all'?'':ico(k)}${n} <span style="opacity:.65">${k==='all'?P.length:P.filter(p=>p.sp===k).length}</span></button>`).join('')}</div>
  <div class="days">${["Hier","Aujourd'hui","Demain"].map((d,i)=>`<button class="${S.day===i?'on':''}" data-a="day" data-v="${i}">${d}</button>`).join('')}</div>
  ${S.toggles.paper?`<div class="info">${ico('info')}<span>Mode entraînement : tout se joue en jetons, sans lien vers un opérateur.</span></div>`:''}
  ${S.day!==1?dayView():`${crit?`<div class="info">${ico('star')}<span>Mes critères actifs. ${hidden?hidden+' prono'+(hidden>1?'s':'')+' masqué'+(hidden>1?'s':'')+'.':''}</span></div>`:''}
- ${comps.length?comps.map(c=>{const ps=list.filter(p=>p.comp===c);return `<div class="lgh">${ico(ps[0].sp)}${c}</div>${ps.map(pickCard).join('')}`}).join(''):`<div class="card empty"><b>Aucun prono ne passe tes critères</b><p>Baisse la value ou la confiance minimum.</p><button class="btn bp" data-a="goto" data-v="me:acc">Modifier mes critères</button></div>`}`}
+ ${comps.length?comps.map(c=>{const ps=list.filter(p=>p.comp===c);return `<div class="lgh">${ico(ps[0].sp)}${c}</div>${ps.map(pickCard).join('')}`}).join(''):`${S.sport!=='all'&&!bySport.length?`<div class="card empty"><b>Pas de ${SP[S.sport].toLowerCase()} aujourd'hui</b><p>${S.sport==='tennis'?'C\'est l\'intersaison sur le circuit.':'Aucun match prévu dans les compétitions suivies.'}</p></div>`:`<div class="card empty"><b>Aucun prono ne passe tes critères</b><p>Baisse la value ou la confiance minimum.</p><button class="btn bp" data-a="goto" data-v="me:acc">Modifier mes critères</button></div>`}`}`}
  <p class="legal">Les paris comportent des risques. 18+. SOS Jeu : 0800 040 080.</p>`}
 function dayView(){
- if(S.day===0)return `<div class="sec" style="margin-top:4px"><h4>Résultats d'hier</h4><span>${fmtDay(new Date(NOW-DAY))}</span></div>
- <div class="card"><div class="kpi" style="margin:0 0 6px"><div><small>Pronos</small><span class="num">9</span></div><div><small>Gagnés</small><span class="num up">6</span></div><div><small>Unités</small><span class="num up">+4.2</span></div></div>
- ${[['win','Young Boys – Bâle · plus de 1,5 buts','3-1','1.62'],['win','Liverpool – Brighton · les deux marquent','2-1','1.70'],['lose','Lugano – Bâle · plus de 2,5 buts','1-0','1.85'],['win','ZSC Lions gagnent en 60 min','4-1','2.05'],['win','Lakers gagnent','114-108','1.74']].map(([st,n,r,o])=>`<div class="lsel"><span>${n}</span><span class="st" style="background:${st==='win'?'var(--win)':'var(--lose)'}">${st==='win'?'✓':'×'}</span><small>Score ${r} · cote ${o}</small></div>`).join('')}
- <button class="btn bsec" style="width:100%;margin-top:10px" data-a="goto" data-v="me:stats">Voir le bilan complet</button></div>`;
- return `<div class="sec" style="margin-top:4px"><h4>Demain</h4><span>${fmtDay(new Date(+NOW+DAY))}</span></div>
+ if(S.day===0)return `<div class="sec" style="margin-top:4px"><h4>Résultats d'hier</h4><span>${fmtDay(new Date(+D0-DAY))}</span></div>
+ <div class="card">${['foot','nhl','nba'].map(sp=>`<div class="lgh" style="margin-top:6px">${ico(sp)}${SP[sp]}</div>${YESTERDAY.filter(x=>x[0]===sp).map(([,c,m,r])=>`<div class="lsel"><span>${m}</span><b class="num" style="font-size:18px">${r}</b><small>${c}</small></div>`).join('')}`).join('')}
+ <button class="btn bsec" style="width:100%;margin-top:10px" data-a="goto" data-v="me:stats">Voir le bilan du modèle</button></div>`;
+ return `<div class="sec" style="margin-top:4px"><h4>Demain</h4><span>${fmtDay(new Date(+D0+DAY))}</span></div>
  <div class="card"><div style="display:flex;gap:12px;align-items:center">${ico('bell')}<span><b>Les pronos de demain arrivent à 10 h</b><br><small style="color:var(--mute);font-size:13.5px">En Premium annuel, ils sont publiés dès ce soir.</small></span></div>
- <p class="grpt" style="margin-top:14px">Matchs prévus</p>${[['foot','Super League','Lugano – Bâle','19:30'],['nhl','National League','ZSC Lions – Lausanne HC','19:45'],['foot','Ligue des champions','Inter – PSG','21:00'],['nba','NBA','Lakers – Warriors','04:00']].map(([sp,c,m,t])=>`<div class="lsel"><span>${ico(sp)} ${m}</span><span class="time">${t}</span><small>${c}</small></div>`).join('')}
+ <p class="grpt" style="margin-top:14px">Matchs prévus</p>${TOMORROW.map(([sp,c,m,t])=>`<div class="lsel"><span>${ico(sp)} ${m}</span><span class="time">${hhmm(new Date(t))}</span><small>${c}</small></div>`).join('')}
  <button class="btn bp" style="width:100%;margin-top:12px" data-a="toast" data-v="Rappel activé : notification demain à 10 h">Me prévenir à 10 h</button></div>`}
-
 function answers(p){
  const neg=p.f.filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1])[0],pos=p.f.slice().sort((a,b)=>b[1]-a[1])[0],od=best(p)[1],k=kelly(od,p.pr);
  return [
@@ -1096,6 +1080,7 @@ function detail(p){
  const chat=S.chat[p.id]||[],qs=answers(p),asked=chat.map(c=>c[0]),left=S.prem?Infinity:Math.max(0,3-S.asks);
  const premBlock=(title,inner)=>`<div class="sec"><h4>${title}</h4><span class="pill pd">${ico('star')}Premium</span></div><div class="card prem ${S.prem?'':'lk'}"><div class="in">${inner}</div>${S.prem?'':`<div class="pay">${ico('lock')}<p>Analyse avancée réservée aux membres Premium</p><button class="btn bg" data-a="trial">Essai gratuit 7 jours</button></div>`}</div>`;
  return `<button class="back" data-a="close">${ico('back')}${S.from==='combo'?'Combiné du jour':backLab()}</button>
+ <div class="info">${ico('info')}<span>Match et horaire réels. Analyse, cotes, forme et statistiques sont des exemples de démonstration, pas un conseil de pari.</span></div>
  <div class="card match duo" style="--hc:${p.h[2]};--ac:${p.a[2]}"><span class="meta" style="justify-content:center">${ico(p.sp)}${p.comp} · ${when(p)} ${p.t}</span>
  <div class="vs"><div>${bdg(p.h)}${p.h[0]}${star(p.h[0])}</div><span class="num" style="font-size:22px;color:var(--mute)">VS</span><div>${bdg(p.a)}${p.a[0]}${star(p.a[0])}</div></div>
  <div class="verdict">${lk?`<div class="mk lock">${ico('lock')}Prono réservé Premium</div><p style="margin:6px 0 10px;font-size:14px">Ce match fait partie des value bets du jour. Passe Premium pour voir le prono et l'analyse.</p><button class="btn bg" style="width:100%" data-a="trial">Essai gratuit 7 jours</button>`:`
@@ -1112,8 +1097,8 @@ function detail(p){
  <div class="sec"><h4>Qui va gagner ?</h4><span>vote des fans</span></div><div class="card">${voteBlock(p.id,p.sp==='foot'?[p.h[0],'Match nul',p.a[0]]:[p.h[0],p.a[0]])}</div>
  <div class="sec"><h4>Forme, 5 derniers matchs</h4><span>V nul D</span></div>
  <div class="card"><div class="tw"><span>${p.h[0]}</span>${fm(p.fh)}</div><div class="tw"><span>${p.a[0]}</span>${fm(p.fa)}</div></div>
- <div class="sec"><h4>Confrontations directes</h4><span>${p.h2h.length} derniers</span></div>
- <div class="card h2h">${p.h2h.map(([d,r])=>`<div><span>${d}</span><b>${r}</b></div>`).join('')}</div>
+ <div class="sec"><h4>Confrontations directes</h4></div>
+ <div class="card h2h">${p.h2h.length?p.h2h.map(([d,r])=>`<div><span>${d}</span><b>${r}</b></div>`).join(''):'<p style="margin:0;font-size:14px;color:var(--mute)">Les vrais face-à-face s\'afficheront avec le flux de données.</p>'}</div>
  <div class="sec"><h4>Stats comparées</h4><span>saison</span></div>
  <div class="card mir">${p.st.map(([l,a,b])=>{const m=Math.max(a,b);return `<div><div class="l">${l}</div><div class="b"><span class="num" style="font-size:17px">${dec(a)}</span><span class="bar"><i style="width:${a/m*100}%;background:${p.h[2]}"></i></span><span class="bar"><i style="width:${b/m*100}%;background:${p.a[2]}"></i></span><span class="num" style="font-size:17px">${dec(b)}</span></div></div>`}).join('')}</div>
  <div class="sec"><h4>Absences</h4></div>
@@ -1129,11 +1114,13 @@ function detail(p){
  ${premBlock('Mise conseillée',`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font-size:14px">Quart du critère de Kelly, bankroll de ${chf(BANKROLL)}</span><span class="num" style="font-size:26px;flex:none">${k>0?chf(BANKROLL*k):'Aucune'}</span></div><p style="margin:6px 0 0;font-size:13px;color:var(--mute)">${k>0?`soit ${(k*100).toFixed(1).replace('.',',')} % de ta bankroll`:'La cote est sous la cote juste : Flair ne conseille pas de miser.'}</p>`)}`}`}
 
 function live(){
- const nl=L.filter(l=>clk(l)!=='Terminé').length,nb=TK.filter(t=>t.s==='live'&&t.sels.some(x=>x[3])).length;
+ const nl=L.filter(l=>l.st==='live').length,nb=TK.filter(t=>t.s==='live'&&t.sels.some(x=>x[3])).length,ord={live:0,pre:1,end:2},ls=L.slice().sort((a,b)=>ord[a.st]-ord[b.st]||a.kot-b.kot);
+ const next=L.filter(l=>l.st==='pre').sort((a,b)=>a.kot-b.kot)[0];
  return `${topbar('Live')}
  <div class="seg"><button class="${S.lseg==='m'?'on':''}" data-a="lseg" data-v="m">Matchs (${nl})</button><button class="${S.lseg==='bets'?'on':''}" data-a="lseg" data-v="bets">Mes paris (${nb})</button></div>
- ${S.lseg==='bets'?(myLive()||`<div class="card empty"><b>Aucun pari en cours</b><p>Joue un ticket pour le suivre ici en direct.</p></div>`):`${favRow()}<div class="lgh">${ico('live')}En cours · touche un match pour le centre du match</div>${L.map(liveRow).join('')}`}
- <p class="legal">Score en direct sur l'écran verrouillé : réglage dans Moi, Compte.</p>`}
+ ${SIMOFF?`<div class="alert">${ico('info')}<span>Direct de démonstration : l'appli fait comme s'il était ${hhmm(new Date(nowT()))}. <button class="pill pb" data-a="realtime">Revenir à l'heure réelle</button></span></div>`:nl?'':`<div class="card"><b>Aucun match en direct pour l'instant</b><p style="margin:4px 0 12px;font-size:14px;color:var(--mute)">${next?`Prochain : ${next.h[0]} – ${next.a[0]} à ${hhmm(new Date(next.kot))}.`:'Les matchs du jour sont terminés.'} Tu peux voir le direct en démonstration.</p><button class="btn bp" style="width:100%" data-a="demo">Voir le direct en démo</button></div>`}
+ ${S.lseg==='bets'?(myLive()||`<div class="card empty"><b>Aucun pari en cours</b><p>Joue un ticket pour le suivre ici en direct.</p></div>`):`${favRow()}<div class="lgh">${ico('live')}Matchs du jour · touche un match pour le centre du match</div>${ls.map(liveRow).join('')}`}
+ <p class="legal">Matchs et horaires réels. En direct, les scores sont simulés tant que l'appli n'est pas branchée à un flux de données.</p>`}
 function slipCalc(){
  const ps=S.slip.map(i=>PM[i]);
  const ids=S.region==='CH'?['ch']:B.filter(b=>b.id!=='ch'&&S.toggles['b_'+b.id]).map(b=>b.id);
@@ -1173,7 +1160,7 @@ function track(){
  const done=t.sels.filter(x=>selState(x)==='win').length;
  return `<div class="card tk" style="--c:${col}"><div class="top"><span><b>${t.ty}</b> <small style="color:var(--mute)">${t.id} · ${t.d}</small></span><span class="pill ${cls}">${lab}</span></div>
  ${ts==='live'&&t.sels.length>1?`<div class="conf" style="margin:6px 0"><i style="width:${done/t.sels.length*100}%;background:var(--win)"></i></div><small style="font-size:12px;color:var(--mute)">${done}/${t.sels.length} sélection${done>1?'s':''} validée${done>1?'s':''}, ${t.sels.length-done} en cours</small>`:''}
- <ul>${t.sels.map(x=>{let [s,n,r,lid]=x;if(lid){const l=L.find(z=>z.id===lid);r=`${l.s[0]}-${l.s[1]} · ${clk(l)}`;s=selState(x)}return `<li><span class="st" style="background:${{win:'var(--win)',live:'var(--live)',lose:'var(--lose)'}[s]}">${{win:'✓',live:'•',lose:'×'}[s]}</span>${n}<em>${r}</em></li>`}).join('')}</ul>
+ <ul>${t.sels.map(x=>{let [s,n,r,lid]=x;if(lid){const l=L.find(z=>z.id===lid);r=l.st==='pre'?clk(l):`${l.s[0]}-${l.s[1]} · ${clk(l)}`;s=selState(x)}return `<li><span class="st" style="background:${{win:'var(--win)',live:'var(--live)',lose:'var(--lose)'}[s]}">${{win:'✓',live:'•',lose:'×'}[s]}</span>${n}<em>${r}</em></li>`}).join('')}</ul>
  <div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;border-top:1px solid var(--line);padding-top:8px"><span>Cote <b class="num" style="font-size:17px">${f2(t.od)}</b> · Mise ${chf(t.stk)}</span><b class="${ts==='lose'?'dn':ts==='win'?'up':''}" style="white-space:nowrap;flex:none">${ts==='lose'?'−'+chf(t.stk):ts==='win'?'+'+chf(t.stk*(t.od-1)):'Gain '+chf(t.stk*t.od)}</b></div>
  ${ts==='live'&&t.sels.some(x=>x[3])?`<button class="btn bsec" style="width:100%;margin-top:10px" data-a="tab" data-v="live">Suivre en direct</button>`:''}</div>`}).join('')}`}
 
@@ -1253,7 +1240,7 @@ function render(keep){
  v.scrollTop=keep?top:0;if(S.scrollTo){const el=v.querySelector(S.scrollTo);if(el)v.scrollTop=offTop(el,v)-8;S.scrollTo=null}
  const sh=$('sheet');
  if(S.det||S.mc||S.combo){const t=sh.scrollTop;sh.innerHTML=S.mc?matchCenter(L.find(l=>l.id===S.mc)):S.combo?comboView():detail(PM[S.det]);sh.classList.add('open');sh.scrollTop=keep?t:0}else sh.classList.remove('open');
- $('tabs').innerHTML=[['home','Accueil'],['picks','Pronos'],['live','Live'],['slip','Ticket'],['me','Moi']].map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}>${ico(k)}${n}${k==='slip'&&S.slip.length?`<span class="bdgc">${S.slip.length}</span>`:''}${k==='live'?`<span class="bdgc lvb">${L.filter(l=>clk(l)!=='Terminé').length}</span>`:''}</button>`).join('');
+ $('tabs').innerHTML=[['home','Accueil'],['picks','Pronos'],['live','Live'],['slip','Ticket'],['me','Moi']].map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}>${ico(k)}${n}${k==='slip'&&S.slip.length?`<span class="bdgc">${S.slip.length}</span>`:''}${k==='live'?`<span class="bdgc lvb">${L.filter(l=>l.st==='live').length}</span>`:''}</button>`).join('');
  $('ptg').classList.toggle('on',S.prem);$('ttg').classList.toggle('on',S.theme==='dark');
  const ob=$('ob');if(S.ob!==null){ob.innerHTML=onboarding();ob.hidden=false}else ob.hidden=true;
  document.querySelectorAll('#regsw button,#bizsw button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.region));
@@ -1305,13 +1292,15 @@ document.addEventListener('click',e=>{
  else if(a==='tab'){S.tab=v;S.det=null;S.mc=null;S.combo=false}
  else if(a==='goto'){const [t,sub]=v.split(':');S.tab=t;S.det=null;S.mc=null;S.combo=false;if(t==='live')S.lseg=sub;if(t==='slip')S.seg=sub;if(t==='me')S.mseg=sub;if(b.dataset.s)S.scrollTo=b.dataset.s}
  else if(a==='lseg'){S.lseg=v}
+ else if(a==='demo'){const l1=L.find(l=>l.id==='l1');SIMOFF=l1.kot+72*6e4-Date.now();L.forEach(l=>{l.s=null;syncLive(l);growPress(l)});keep=1;toast('Direct de démonstration : comme s\'il était '+hhmm(new Date(nowT())))}
+ else if(a==='realtime'){SIMOFF=0;L.forEach(l=>{l.s=null;syncLive(l);growPress(l)});keep=1}
  else if(a==='mseg'){S.mseg=v}
  else if(a==='rwok'){$('rw').hidden=true;return}
  else if(a==='match'){S.mc=v;S.det=null;S.combo=false;S.mct='res';render(1);$('sheet').scrollTop=0;progress('m2');return}
  else if(a==='mct'){S.mct=v;keep=1}
  else if(a==='vote'){const [i,c]=v.split(':');S.votes[i]=+c;keep=1}
  else if(a==='fav'){const k=S.fav.indexOf(v);k<0?S.fav.push(v):S.fav.splice(k,1);toast(k<0?v+' ajoutée à tes équipes : alertes de buts activées':v+' retirée de tes équipes');keep=1}
- else if(a==='nav'){S.det=null;S.mc=null;S.combo=false;S.from=null;const M={home:{tab:'home'},picks:{tab:'picks'},detail:{tab:'picks',det:'srv'},combo:{tab:'home',combo:true},live:{tab:'live',lseg:'m'},mc:{tab:'live',mc:'l1',mct:'res'},slip:{tab:'slip',seg:'slip'},prog:{tab:'me',mseg:'prog'},stats:{tab:'me',mseg:'stats'},me:{tab:'me',mseg:'acc'}};if(v==='onboard')S.ob=0;else Object.assign(S,M[v]||{tab:'home'})}
+ else if(a==='nav'){S.det=null;S.mc=null;S.combo=false;S.from=null;const M={home:{tab:'home'},picks:{tab:'picks'},detail:{tab:'picks',det:'hou'},combo:{tab:'home',combo:true},live:{tab:'live',lseg:'m'},mc:{tab:'live',mc:'l1',mct:'res'},slip:{tab:'slip',seg:'slip'},prog:{tab:'me',mseg:'prog'},stats:{tab:'me',mseg:'stats'},me:{tab:'me',mseg:'acc'}};if(v==='onboard')S.ob=0;else Object.assign(S,M[v]||{tab:'home'})}
  else if(a==='open'){S.det=v;S.mc=null;S.combo=false;S.from=null;keep=1;$('sheet').scrollTop=0;render(1);$('sheet').scrollTop=0;progress('m1');return}
  else if(a==='close'){if(S.det&&S.from==='combo'){S.det=null;S.combo=true;S.from=null}else{S.det=null;S.mc=null;S.combo=false;S.from=null}keep=1}
  else if(a==='sport'){S.sport=v;keep=1}
@@ -1362,13 +1351,7 @@ function goal(l,s){if(l.evs&&MC[l.id]&&MC[l.id].xi){const at=MC[l.id].xi[s?'a':'
  const team=s?l.a[0]:l.h[0],t=TK.find(t=>t.s==='live'&&t.sels.some(x=>x[3]===l.id));
  if(t){const ts=tkState(t);toast(`But pour ${team} ! Ton ticket ${t.id} : ${ts==='win'?'gagné':ts==='lose'?'perdu':stat(tkProb(t))[1].toLowerCase()}`)}else if(S.fav.includes(team))toast(`But pour ${team}, une de tes équipes`)}
 setInterval(()=>{
- L.forEach(l=>{
-  if(l.k==='min'&&l.min<90){l.min++;if(Math.random()<.05){const s=rnd(0,1);l.s[s]++;l.ev.unshift(l.min+"' But, "+(s?l.a[0]:l.h[0]));goal(l,s)}
-   const d=l.s[0]-l.s[1],w=l.min/90;let h=46+d*(22+20*w),aw=24-d*(16+14*w);h=Math.round(Math.max(3,Math.min(95,h)));aw=Math.round(Math.max(2,Math.min(95,aw)));if(h+aw>98)aw=98-h;l.wp=[h,100-h-aw,aw]}
-  if(l.k==='per'&&l.per<=l.nper){l.sec-=20;if(l.sp==='nba'){l.s[0]+=rnd(0,2);l.s[1]+=rnd(0,2)}else if(Math.random()<.04){const s=rnd(0,1);l.s[s]++;l.ev.unshift(`P${l.per} ${Math.floor((l.len-l.sec)/60)}:${String((l.len-l.sec)%60).padStart(2,'0')} But ${s?l.a[0]:l.h[0]}`);goal(l,s)}
-   if(l.sec<=0){l.per++;l.sec=l.len}
-   const d=l.s[0]-l.s[1],h=Math.round(Math.max(4,Math.min(96,50+d*(l.sp==='nba'?2.6:17))));l.wp=[h,100-h]}
- });
+ LIVEREADY=true;L.forEach(syncLive);
  L.forEach(growPress);
  S.cb.forEach(b=>{if(b.s==='live'&&++b.t>=5){const w=Math.random()<b.p;b.s=w?'win':'lose';if(w){S.coins+=b.stake*b.od;toast('Gagné ! +'+fmtC(b.stake*b.od)+' jetons')}else toast('Pari en jetons terminé : pas cette fois.')}});
  const cc=$('coinchip');if(cc)cc.lastChild.textContent=fmtC(S.coins);
@@ -1397,7 +1380,7 @@ function calc(){
  $('leg').innerHTML=parts.map(([n,v,c])=>`<div><i style="background:${c}"></i><span>${n}</span><b>${chf0(v)}</b></div>`).join('')+`<div><i></i><span>Sur un an</span><b>${chf0(tot*12)}</b></div>`;
 }
 R.forEach(r=>r.addEventListener('input',calc));
-const tick=()=>{$('sbt').textContent=hhmm(new Date())};tick();setInterval(tick,15000);
+const tick=()=>{$('sbt').textContent=hhmm(new Date(nowT()))};tick();setInterval(tick,15000);
 render();
 if(location.hash==='#presentation')pitchStart();
 }
