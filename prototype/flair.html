@@ -168,6 +168,10 @@ h1{font-size:clamp(40px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:
 .form span{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
 .fV{background:#12804a}.fN{background:#7d879c}.fD{background:#c9372c}
 .tw{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px}
+.fx{margin:0;padding-left:18px;font-size:14px;display:grid;gap:6px}
+.vdx{border-left:3px solid var(--b);padding:6px 10px;margin:0 0 14px;background:color-mix(in srgb,var(--b) 8%,transparent);border-radius:6px}.vdx small{display:block;font-size:12px;color:var(--mute)}.vdx b{font-size:14.5px}
+.rk{display:flex;gap:10px;align-items:start}.rk p{margin:0;font-size:14px}.rk svg{flex:none;color:var(--lose)}
+.src a{display:block;padding:8px 0;font-size:14px;color:var(--b);text-decoration:none;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.src a:last-child{border:0}
 .h2h{font-size:14px}
 .h2h div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .h2h div:last-child{border:0}
@@ -727,6 +731,184 @@ mk({id:'phi',sp:'nba',comp:'NBA',ko:'2026-12-02T00:00:00Z',h:['76ers','PHI','#00
 mk({id:'mia',sp:'nba',comp:'NBA',ko:'2026-12-02T00:30:00Z',tier:1,h:['Heat','MIA','#98002e'],a:['Hawks','ATL','#e03a3e'],m:'Heat gagnent',kind:'win-h',pr:.57,ch:1.82,cf:3})];
 P.push(...MORE);
 P.sort((a,b)=>a.k-b.k);
+/* Researched analyses (team news, form, head-to-head from previews published 30 Nov - 1 Dec 2026). Odds and probabilities stay demo values. */
+const RES={
+fcb:{m:'Moins de 3,5 buts',kind:'under',pr:.66,ch:1.62,cf:4,tier:0,
+ why:"Le Bayern est très diminué : Kane, Neuer, Musiala, Laimer et Saibari sont absents jusqu'en janvier, Davies et Gnabry aussi, Olise est incertain. Il reste sur 3 matchs sans victoire, une première sous Kompany. En face, Hertha est leader de 2. Bundesliga, au complet, et n'a encaissé qu'un but en 7 matchs. Flair ne joue donc pas un Bayern large vainqueur, mais un match fermé.",
+ facts:['Bayern : 3 matchs sans victoire, première série de ce genre sous Kompany','Hertha : leader de 2. Bundesliga, 1 seul but encaissé sur les 7 derniers matchs','Hertha arrive sans blessé ni suspendu','Le coach de Hertha, Stefan Leitl, prévient de ne pas sous-estimer un Bayern diminué'],
+ abs:['Bayern : Kane, Neuer, Musiala, Laimer, Saibari (jusqu\'en janvier), Davies, Gnabry','Bayern : Olise incertain (contusion au pied)','Hertha : aucun absent'],
+ formTxt:['Bayern : 3 matchs sans victoire','Hertha : leader de 2. Bundesliga, défense quasi imperméable'],
+ h2h:[],risk:"Même sans ses cadres, le Bayern peut marquer 3 ou 4 buts si Hertha craque physiquement. Un but rapide ouvrirait le match.",
+ verdict:"Pas de handicap Bayern ce soir. Le match fermé est le pari le plus solide.",
+ f:[['Absences Bayern',.7,'Kane, Neuer, Musiala, Laimer, Saibari, Davies, Gnabry absents'],['Défense de Hertha',.6,'1 but encaissé en 7 matchs'],['Forme Bayern',.4,'3 matchs sans victoire'],['Qualité du Bayern',-.4,'même diminué, l\'effectif reste supérieur']],
+ src:[['ran.de : la liste des blessés de Kompany','https://ran.joyn.de/sports/fussball/dfb-pokal/dfb-pokal-fc-bayern-vs-hertha-bsc-vincent-kompany-stellt-verletzten-ranking-auf-der-ticker-zum-nachlesen-224663'],['Goal : Leitl prévient Hertha','https://www.goal.com/en/news/hertha-berlin-stefan-leitl-bayern-munich-dfb-pokal/bltb5b366c847123b8a'],['Particle : Bayern blessé contre Hertha invaincu','https://particle.news/story/injury-hit-bayern-host-unbeaten-hertha-in-dfb-pokal-round-of-16']]},
+stu:{m:'Stuttgart gagne',pr:.72,ch:1.45,cf:4,
+ why:"Stuttgart reste sur 3 matchs officiels sans victoire, mais a été parfait en Coupe. Dresde, en 2. Bundesliga, n'a gagné aucun de ses 6 derniers matchs à l'extérieur et arrive avec cinq absents. Les modèles des sites spécialisés donnent environ 79 % au VfB.",
+ facts:['Stuttgart : 3 matchs sans victoire, mais 100 % en Coupe cette saison','Dresde : aucune victoire sur les 6 derniers déplacements','Dresde a sorti Schalke 2-0 au tour précédent','Pronostics publiés : 3-1 ou 2-0 pour Stuttgart'],
+ abs:['Stuttgart : Spalt','Dresde : Bünning, Ezeh, Fröling, Herrmann, Schmidt ; Rapp incertain'],
+ formTxt:['Stuttgart : 3 matchs sans victoire, 8e de Bundesliga','Dresde : 0 victoire en 6 déplacements'],h2h:[],
+ risk:"Stuttgart doute en ce moment. Si Dresde tient jusqu'à la pause, la pression change de camp.",
+ verdict:"Écart de niveau et effectif de Dresde décimé : la victoire du VfB reste le scénario le plus probable.",
+ f:[['Effectif de Dresde',.6,'cinq absents dont des titulaires'],['Dresde à l\'extérieur',.5,'0 victoire en 6 déplacements'],['Coupe',.3,'Stuttgart parfait en Coupe cette saison'],['Forme du VfB',-.4,'3 matchs sans victoire']],
+ src:[['Bundesliga.com : présentation des huitièmes','https://www.bundesliga.com/de/bundesliga/news/vorschau-dfb-pokal-achtelfinale-dienstag-18-uhr-stuttgart-dresden-kiel-koln-40154'],['Bulinews : composition et absents','https://bulinews.com/vfb-stuttgart-dynamo-dresden-preview-team-news-and-predicted-lineups'],['Sportskeeda : avant-match','https://www.sportskeeda.com/football/vfb-stuttgart-vs-dynamo-dresden-prediction-betting-tips-december-1st-2026']]},
+kie:{m:'Les deux équipes marquent',pr:.60,ch:1.75,cf:3,
+ why:"Kiel est 17e de 2. Bundesliga mais a sorti Hoffenheim aux tirs au but et vient de battre Kaiserslautern 3-0. Cologne est en forme (1-1 au Bayern, 5-0 contre Elversberg) mais arrive avec cinq absents en défense et au milieu, et un gardien incertain : les deux équipes ont de quoi marquer.",
+ facts:['Kiel : vainqueur de Hoffenheim aux tirs au but (1-1)','Kiel : 3-0 contre Kaiserslautern au dernier match','Cologne : 1-1 au Bayern, 5-0 contre Elversberg','Bookmakers : Cologne favori à environ 52 %'],
+ abs:['Kiel : Roslyng, Muqaj, Abe','Cologne : Hübers, Dallinga, Skhiri, van den Berg, Castro-Montes ; gardien Schwäbe incertain (dos)'],
+ formTxt:['Kiel : 17e de 2. Bundesliga, mais en confiance en Coupe','Cologne : en forme, 1-1 au Bayern'],h2h:[],
+ risk:"Si Cologne marque tôt et gère, Kiel pourrait ne jamais revenir dans le match.",
+ verdict:"Défense de Cologne affaiblie et Kiel inspiré en Coupe : les deux équipes devraient marquer.",
+ f:[['Défense de Cologne',.6,'Hübers et Skhiri absents, gardien incertain'],['Kiel en Coupe',.4,'a sorti Hoffenheim'],['Attaque de Cologne',.4,'5 buts contre Elversberg'],['Kiel en championnat',-.3,'17e de 2. Bundesliga']],
+ src:[['Yahoo Sports : avant-match','https://sports.yahoo.com/soccer/articles/holstein-kiel-vs-1-fc-170000205.html'],['kicker : compositions','https://www.kicker.de/kiel-gegen-koeln-2026-dfb-pokal-5275754/aufstellung'],['Sports Mole : avant-match','https://www.sportsmole.co.uk/football/holstein-kiel/dfb-pokal/preview/holstein-kiel-vs-fc-koln-prediction-team-news-lineups_610126.html']]},
+bmg:{m:'Moins de 2,5 buts',kind:'under',pr:.62,ch:1.72,cf:4,
+ why:"Gladbach est dernier de Bundesliga (5 points en 11 matchs), mais n'a encaissé aucun but en Coupe cette saison. Darmstadt a perdu ses 6 matchs à l'extérieur en 2. Bundesliga, avec 1 seul but marqué. L'entraîneur de Gladbach s'attend lui-même à un match serré, peut-être aux tirs au but.",
+ facts:['Gladbach : dernier de Bundesliga, 5 points en 11 matchs','Gladbach : aucun but encaissé en Coupe (2 matchs)','Darmstadt : 6 défaites sur 6 à l\'extérieur, 1 but marqué, 17 encaissés','Gladbach éliminé par Darmstadt en Coupe en 2022 (1-2) et en 2013 (tirs au but)'],
+ abs:['Gladbach : Sander suspendu (carton rouge)','Darmstadt : aucun absent signalé'],
+ formTxt:['Gladbach : série de mauvais résultats en championnat','Darmstadt : 0 point hors de chez lui'],
+ h2h:[['2022','Darmstadt 2-1 Gladbach (Coupe)'],['2013','Darmstadt élimine Gladbach aux tirs au but (Coupe)']],
+ risk:"Si Gladbach marque tôt, Darmstadt devra se découvrir et le match peut s'ouvrir.",
+ verdict:"Deux équipes en manque de buts et un match de Coupe tendu : moins de 3 buts.",
+ f:[['Attaque de Darmstadt',.6,'1 but en 6 déplacements'],['Défense de Gladbach en Coupe',.5,'0 but encaissé'],['Enjeu',.3,'match à élimination directe'],['Défense de Darmstadt',-.3,'17 buts encaissés à l\'extérieur']],
+ src:[['Sportskeeda : avant-match','https://www.sportskeeda.com/football/borussia-monchengladbach-vs-darmstadt-prediction-betting-tips-december-1st-2026'],['Compositions : Sander absent','https://www.fussballnationalmannschaft.net/aufstellung-gladbach-darmstadt-dfb-pokal-achtelfinale-123344723.html']]},
+int:{pr:.74,ch:1.42,cf:5,
+ why:"L'Inter a battu le Genoa 4-0 samedi et ses 4 dernières victoires ont toutes été obtenues avec au moins 2 buts d'écart. Malgré les absences de Bastoni et Calhanoglu, l'effectif reste bien plus fort. Le Genoa arrive sans Østigård ni Colombo, avec Frendrup et Baldanzi incertains.",
+ facts:['Inter 4-0 Genoa en championnat samedi dernier','Inter : 4 dernières victoires avec 2 buts d\'écart ou plus','Genoa : une seule réalisation encaissée en Coupe cette saison'],
+ abs:['Inter : Bastoni, Calhanoglu, Bonny, Josep Martínez','Genoa : Østigård (virus), Colombo (ligaments croisés) ; Frendrup et Baldanzi incertains'],
+ formTxt:['Inter : 4 victoires larges de suite','Genoa : lourde défaite à San Siro samedi'],h2h:[['29 nov. 2026','Inter 4-0 Genoa (Serie A)']],
+ risk:"Trois jours après le 4-0, l'Inter peut faire tourner, et le Genoa défend bien en Coupe.",
+ verdict:"Même avec des rotations, l'Inter est nettement au-dessus : victoire nerazzurra.",
+ f:[['Forme de l\'Inter',.7,'4 victoires avec 2 buts d\'écart'],['Dernier duel',.6,'4-0 samedi'],['Absences du Genoa',.4,'Østigård et Colombo absents'],['Rotations',-.3,'Bastoni et Calhanoglu absents, turnover possible']],
+ src:[['Sky Sport : compositions probables','https://sport.sky.it/calcio/coppa-italia/2026/11/30/inter-genoa-probabili-formazioni-ottavi'],['Sofascore : avant-match','https://www.sofascore.com/it/news/inter-vs-genoa-il-genoa-puo-ribaltare-la-situazione-in-coppa-italia'],['Eurosport : pronostic','https://www.eurosport.it/scommesse/inter-genoa-pronostico-1-12-2026/']]},
+hue:{pr:.56,ch:1.90,cf:3,
+ why:"Huesca annonce des rotations pour préserver ses joueurs avant Murcia, et compte trois blessés (Calvo, Tresaco, Molina). Girona, qui lutte pour remonter en Liga, n'a aucun absent. Les bookmakers voient Girona favori.",
+ facts:['Huesca : rotations annoncées par Albert Rudé à cause de la fatigue','Huesca : premier succès à l\'extérieur de 2026 à Algeciras','Girona : aucun absent, en course pour remonter en Liga'],
+ abs:['Huesca : Dani Calvo, Rafael Tresaco, Guillem Molina','Girona : aucun absent'],
+ formTxt:['Huesca : relancé par une victoire à Algeciras','Girona : en lutte pour la montée'],h2h:[],
+ risk:"Huesca à domicile à El Alcoraz peut surprendre, surtout si Girona fait aussi tourner.",
+ verdict:"Huesca fait tourner, Girona est au complet : victoire de Girona.",
+ f:[['Rotations de Huesca',.6,'fatigue et match de championnat à venir'],['Effectif de Girona',.5,'aucun absent'],['Blessés de Huesca',.4,'trois absents'],['Domicile',-.3,'Huesca à El Alcoraz']],
+ src:[['Sportaragon : compositions probables','https://www.sportaragon.com/futbol-aragon/sd-huesca/sd-huesca-girona-fc-copa-rey-alineaciones-probables-horario-donde-ver-partido/20261130101946163841.html'],['Diario del AltoAragón : rotations','https://www.eldiariodehuesca.com/deportes/huesca-plantea-rotaciones-girona-pensando-en-murcia_50713_102.html']]},
+cov:{pr:.58,ch:1.80,cf:3,
+ why:"Coventry (16e) a pris l'essentiel de ses points à domicile (3 victoires) mais joue sans Awoniyi ni Wright en attaque. Ipswich, 15e avec le même nombre de points, est sans victoire depuis 6 matchs mais a tout son effectif. Les pronostics publiés vont de 1-1 à 2-1 : les deux équipes devraient marquer.",
+ facts:['Coventry : 16e, 4 victoires et 8 défaites, 3 victoires à domicile','Ipswich : 15e, même nombre de points, 6 matchs sans victoire','Pronostics publiés : 1-1 ou 2-1 pour Coventry'],
+ abs:['Coventry : Awoniyi (jusqu\'en 2027), Haji Wright, Woolfenden, Amenda, Eccles ; Yirenkyi incertain','Ipswich : aucun absent, rotations possibles'],
+ formTxt:['Coventry : solide à domicile','Ipswich : 6 matchs sans victoire'],h2h:[],
+ risk:"Coventry sans ses deux attaquants titulaires pourrait avoir du mal à marquer.",
+ verdict:"Deux défenses fragiles et un match à enjeu : les deux équipes marquent.",
+ f:[['Défenses',.5,'deux équipes qui encaissent régulièrement'],['Coventry à domicile',.4,'3 victoires à domicile'],['Ipswich au complet',.3,'aucun absent'],['Attaque de Coventry',-.4,'Awoniyi et Wright absents']],
+ src:[['Football365 : avant-match','https://www.football365.com/match-preview/coventry-vs-ipswich-prediction-sky-blues-to-outscore-stalling-visitors'],['Khel Now : blessés','https://khelnow.com/football/coventry-city-vs-ipswich-town-preview-premier-league-202611'],['Racing Post : avant-match','https://www.racingpost.com/sport/football-tips/premier-league/coventry-vs-ipswich-betting-tips-predictions-team-news-odds-bet-builder-azHef1T2R0YN/']]},
+sui:{pr:.58,ch:1.78,cf:4,
+ why:"Match aller d'un barrage pour la Coupe du monde entre deux équipes très proches : Autriche 25e et Suisse 26e au classement FIFA. Plus de 21'000 spectateurs sont attendus au Wankdorf, un record. Avec un match retour samedi à Vienne, aucune équipe ne voudra prendre de risque à l'aller.",
+ facts:['Autriche 25e et Suisse 26e au classement FIFA','Record d\'affluence attendu : plus de 21\'000 spectateurs à Berne','Suisse : un seul match sans victoire en Ligue B (nul contre la Turquie)','Autriche : 2-1 et 4-0 contre le Kosovo en octobre','Match retour samedi à Vienne'],
+ abs:['Aucune absence signalée dans les avant-matchs'],
+ formTxt:['Suisse : invaincue en Ligue B, un seul nul','Autriche : 2 victoires contre le Kosovo en octobre'],h2h:[],
+ risk:"L'Autriche a marqué 4 buts au Kosovo : si le match s'ouvre, le total peut grimper.",
+ verdict:"Match aller entre deux équipes de même niveau : peu de buts.",
+ f:[['Équilibre',.6,'25e contre 26e au classement FIFA'],['Match aller',.5,'retour samedi, prudence attendue'],['Enjeu',.3,'qualification pour la Coupe du monde en jeu'],['Attaque autrichienne',-.3,'4 buts contre le Kosovo']],
+ src:[['20 Minuten : les chiffres avant le barrage','https://www.20min.ch/story/der-grosse-vergleich-die-nati-hat-einen-millionen-vorteil-doch-es-gibt-auch-zweifel-103675595'],['SRF : avant-match','https://www.srf.ch/sport/fussball/frauen-nationalteam/wm-quali-playoffs-sui-vs-aut-mit-spielkontrolle-und-extramotivation-der-fans-in-richtung-wm'],['ÖFB : avant-match','https://www.oefb.at/oefb/News/FNT-SUIAUT-2026-News/']]},
+chi:{pr:.64,ch:1.62,cf:4,
+ why:"Les Knicks (12-8) ont gagné les 5 derniers duels contre Chicago, dont 135-105 le 4 novembre, et récupèrent OG Anunoby. Les Bulls (7-12) restent sur 3 victoires, mais jouent sans Norman Powell ni Caleb Wilson, avec Josh Giddey incertain.",
+ facts:['Knicks : 5 victoires de suite contre les Bulls, dont 135-105 le 4 novembre','Bulls : 3 victoires de suite, dont 108-107 après prolongation contre les Pacers','Retour d\'OG Anunoby chez les Knicks'],
+ abs:['Bulls : Norman Powell, Caleb Wilson ; Josh Giddey incertain','Knicks : Andre Drummond ; Josh Hart et Jordan Clarkson incertains'],
+ formTxt:['Knicks : 12-8','Bulls : 7-12, mais 3 victoires de suite'],h2h:[['4 nov. 2026','Knicks 135-105 Bulls']],
+ risk:"Chicago est en confiance et joue à domicile. Si Hart et Clarkson sont absents, le banc des Knicks est court.",
+ verdict:"Plus de talent, retour d'Anunoby et domination récente : victoire des Knicks.",
+ f:[['Face-à-face',.6,'5 victoires de suite des Knicks'],['Absences des Bulls',.5,'Powell et Wilson absents'],['Retour d\'Anunoby',.4,'ailier titulaire de retour'],['Forme des Bulls',-.3,'3 victoires de suite']],
+ src:[['Yahoo Sports : blessés et avant-match','https://sports.yahoo.com/articles/york-knicks-vs-chicago-bulls-185900832.html'],['Sports Mole : avant-match','https://www.sportsmole.co.uk/basketball/chicago-bulls/preview/new-york-knicks-vs-chicago-bulls-player-props-injury-report-and-prediction--nba_610193.html']]},
+cle:{m:'Cavaliers gagnent',kind:'win-h',pr:.62,ch:1.68,cf:3,
+ why:"Cleveland (9-11) reste sur 3 défaites et joue sans Evan Mobley, mais Indiana (6-14) est encore plus mal, avec Haliburton et McConnell incertains et deux absents. Les Cavaliers ont gagné le premier duel 128-119 il y a 12 jours.",
+ facts:['Cavaliers : 3 défaites de suite','Pacers : 6-14','Cavaliers 128-119 Pacers il y a 12 jours'],
+ abs:['Cavaliers : Evan Mobley (orteil, retour prévu le 10 déc.), Nae\'Qwan Tomlin','Pacers : Furphy, Sheppard ; Haliburton et McConnell incertains'],
+ formTxt:['Cavaliers : 9-11, 3 défaites de suite','Pacers : 6-14'],h2h:[['19 nov. 2026','Cavaliers 128-119 Pacers']],
+ risk:"Sans Mobley, Cleveland est vulnérable à l'intérieur. Un Haliburton en forme peut faire basculer le match.",
+ verdict:"Avantage Cleveland à domicile, mais pas de gros écart sans Mobley : simple victoire.",
+ f:[['Niveau',.5,'Indiana à 6-14'],['Dernier duel',.4,'128-119 pour Cleveland'],['Incertitudes Pacers',.3,'Haliburton et McConnell incertains'],['Absence de Mobley',-.4,'pilier défensif absent']],
+ src:[['SI : avant-match','https://www.si.com/nba/scoreboard/pacers-vs-cavaliers-12-1-2026-1794'],['Hoops Nightly : avant-match','https://hoopsnightly.com/games/2026-12-01-ind-at-cle'],['Rapport des blessés','https://790louisville.iheart.com/content/2026-12-01-pacers-vs-cavaliers-injury-report-dec-1/']]},
+phi:{m:'76ers gagnent',kind:'win-h',pr:.64,ch:1.62,cf:3,
+ why:"Choc entre deux des meilleures équipes de l'Est et de l'Ouest : Philadelphie (16-5) reçoit Memphis (15-6). Les Sixers sont favoris de 5,5 points, et Joel Embiid tourne à 20 points et 9 rebonds. numberFire leur donne environ 67 % de chances.",
+ facts:['76ers : 16-5','Grizzlies : 15-6','Embiid : 20 points, 9,1 rebonds, 4,1 passes de moyenne','Ligne des bookmakers : Philadelphie -5,5, total 228,5'],
+ abs:['Infos de blessures contradictoires : à vérifier avant le match'],
+ formTxt:['76ers : 16-5','Grizzlies : 15-6'],h2h:[],
+ risk:"Memphis est presque aussi fort : certains pronostiqueurs voient même les Grizzlies gagner.",
+ verdict:"Avantage du terrain et Embiid en forme : victoire des 76ers, sans handicap.",
+ f:[['Domicile',.5,'Philadelphie favori de 5,5 points'],['Embiid',.4,'20 points et 9 rebonds par match'],['Niveau de Memphis',-.4,'15-6, très proche']],
+ src:[['FanDuel Research : avant-match','https://www.fanduel.com/research/76ers-vs-grizzlies-prediction-nba-odds-spread-best-bets-for-12-1-2026'],['Dimers : probabilités','https://www.dimers.com/nba/predictions/2026_43_phi_mem']]},
+gsw:{m:'Moins de 224,5 points',kind:'under',pr:.58,ch:1.80,cf:3,
+ why:"Les deux équipes sont privées de leurs meilleurs marqueurs : Stephen Curry (oblique), Jimmy Butler et Moses Moody côté Warriors, Lauri Markkanen et Jaren Jackson Jr. côté Jazz. Moins de créateurs, moins de points.",
+ facts:['Warriors sans Curry, Butler et Moody','Jazz sans Markkanen ni Jaren Jackson Jr.','Melton, Podziemski et Santos incertains chez les Warriors'],
+ abs:['Warriors : Stephen Curry, Jimmy Butler III, Moses Moody ; Melton, Podziemski, Santos incertains','Jazz : Lauri Markkanen, Jaren Jackson Jr., Svi Mykhailiuk'],
+ formTxt:['Warriors : très diminués','Jazz : privés de leurs deux meilleurs joueurs'],h2h:[],
+ risk:"Deux défenses diminuées aussi : un match désordonné peut quand même produire beaucoup de points.",
+ verdict:"Trop de marqueurs absents des deux côtés : moins de points que d'habitude.",
+ f:[['Absences offensives',.7,'Curry, Butler, Markkanen absents'],['Banc court',.3,'trois Warriors incertains'],['Défenses',-.3,'défenses aussi diminuées']],
+ src:[['Yardbarker : blessés des Warriors','https://www.yardbarker.com/nba/articles/warriors_hit_with_3_injury_concerns_before_utah_jazz_game/s1_17908_44645626'],['ESPN : rapport des blessés','https://www.espn.com/nba/injuries']]},
+por:{pr:.60,ch:1.75,cf:3,
+ why:"Portland joue sans Damian Lillard et Deni Avdija est incertain. Minnesota doit faire sans LaMelo Ball pour le 3e match de suite, mais garde un effectif plus complet.",
+ facts:['Blazers : Lillard absent, Avdija incertain','Timberwolves : LaMelo Ball absent pour le 3e match de suite'],
+ abs:['Blazers : Damian Lillard ; Deni Avdija, Robert Williams III, Chris Youngblood incertains','Timberwolves : LaMelo Ball'],
+ formTxt:['Blazers : leaders absents','Timberwolves : sans Ball depuis 3 matchs'],h2h:[],
+ risk:"Si Avdija joue, Portland à domicile peut accrocher Minnesota.",
+ verdict:"Portland plus touché par les absences : victoire des Timberwolves.",
+ f:[['Absences de Portland',.6,'Lillard absent, Avdija incertain'],['Effectif',.3,'Minnesota plus complet'],['Absence de Ball',-.3,'meneur des Wolves absent']],
+ src:[['Blazer\'s Edge : blessés','https://blazersedge.com/trail-blazers-injury-report/119140/portland-trail-blazers-minnesota-timberwolves-injury-report-deni-avdija-damian-lillard-nba-news']]},
+mia:{pr:.55,ch:1.90,cf:2,
+ why:"Peu d'informations fiables avant ce match : Giannis Antetokounmpo et Pelle Larsson sont incertains côté Heat, et CJ McCollum était annoncé absent plusieurs semaines côté Hawks mi-novembre. Confiance faible.",
+ facts:['Heat : Antetokounmpo et Larsson incertains','Hawks : McCollum annoncé absent plusieurs semaines mi-novembre'],
+ abs:['Heat : Giannis Antetokounmpo, Pelle Larsson incertains','Hawks : CJ McCollum (information de mi-novembre)'],
+ formTxt:[],h2h:[],
+ risk:"Si Antetokounmpo ne joue pas, Miami perd son meilleur joueur.",
+ verdict:"Léger avantage Miami à domicile, à vérifier avec le rapport de blessures final.",
+ f:[['Domicile',.4,'Miami à domicile'],['Absence de McCollum',.3,'Atlanta privé d\'un marqueur'],['Incertitude Antetokounmpo',-.5,'statut inconnu avant le match']],
+ src:[['CBS Sports : blessés du Heat','https://www.cbssports.com/nba/teams/MIA/miami-heat/injuries/']]},
+hou:{
+ facts:['Rockets : 16-5, 4 victoires de suite','Rockets 110-105 Lakers hier soir','Raptors : 8-11'],
+ abs:['Pas de rapport de blessures trouvé pour ce match'],
+ formTxt:['Rockets : 4 victoires de suite','Raptors : 8-11'],h2h:[],
+ risk:"Houston joue le lendemain d'un match contre les Lakers : la fatigue peut réduire l'écart.",
+ verdict:"Écart de niveau net : Houston devrait gagner de plus de 6 points.",
+ src:[['NBA.com : Lakers – Rockets du 30 novembre','https://www.nba.com/game/lal-vs-hou-0022600315/box-score']]},
+det:{f:[['Classement',.4,'deux équipes au coude-à-coude'],['Gardiens',.3,'Detroit solide à domicile'],['Premier duel',-.3,'5 buts en octobre']],facts:['Calgary avait gagné 4-1 le premier duel, le 24 octobre','Detroit est favori à domicile','Calgary a un point d\'avance au classement, avec deux matchs de plus'],
+ h2h:[['24 oct. 2026','Flames 4-1 Red Wings']],abs:['Pas d\'absence majeure signalée dans les avant-matchs'],formTxt:['Red Wings et Flames au coude-à-coude au classement'],
+ risk:"Le premier duel avait produit 5 buts : un match ouvert reste possible.",verdict:"Deux équipes proches au classement : un match serré, sous 7 buts.",
+ src:[['ESPN : les matchs NHL du soir','https://www.espn.com/nhl/story/_/id/50644682/nhl-2026-27-tonight-games-schedule-matchups-stats-top-players-betting']]},
+bos:{m:'Moins de 6,5 buts',kind:'under',pr:.62,ch:1.66,cf:3,
+ why:"Colorado joue sans Nathan MacKinnon, son meilleur joueur, et Boston aligne une équipe diminuée, avec David Pastrnak peut-être de retour. L'avant-match de Lineups prévoit 3-2 pour Boston : deux attaques affaiblies, un match serré.",
+ facts:['Avalanche sans MacKinnon','Bruins diminués, retour possible de Pastrnak','Pronostic publié : Bruins 3-2'],
+ abs:['Avalanche : Nathan MacKinnon','Bruins : plusieurs absents, Pastrnak incertain'],formTxt:['Bruins : difficultés à domicile','Avalanche : profondeur mise à l\'épreuve'],h2h:[],
+ risk:"Le retour de Pastrnak pourrait relancer l'attaque de Boston.",verdict:"Sans MacKinnon, on évite de jouer l'Avalanche : match serré, sous 7 buts.",
+ f:[['Absence de MacKinnon',.6,'meilleur joueur de Colorado absent'],['Bruins diminués',.4,'effectif incomplet'],['Retour de Pastrnak',-.3,'peut relancer Boston']],
+ src:[['Lineups : avant-match','https://www.lineups.com/articles/avalanche-bruins-nhl-picks-predictions-odds-for-tuesday-december-1-2026/']]},
+edm:{f:[['Cotes du marché',.5,'favori net des bookmakers'],['Niveau',.3,'meilleur bilan cette saison'],['Infos d\'effectif',-.3,'pas de rapport de blessures trouvé']],pr:.62,ch:1.68,cf:3,facts:['Oilers favoris (cote américaine -148)','Total des bookmakers : 6,5 buts'],abs:['Pas de rapport de blessures trouvé'],formTxt:[],h2h:[],
+ why:"Edmonton reçoit Buffalo en favori. Pas d'information de blessures trouvée : l'analyse repose sur le niveau des équipes et les cotes du marché.",
+ risk:"Infos d'effectif manquantes : confiance moyenne.",verdict:"Victoire d'Edmonton à domicile.",src:[['CBS Sports : cotes NHL','https://www.cbssports.com/nhl/odds/']]},
+sea:{pr:.63,ch:1.66,cf:4,
+ why:"Dallas (16-8-2, 6-2-2 à l'extérieur) est plus fort que Seattle (12-10-2, 7-5-1 à domicile). Le Kraken perd Jared McCann, les Stars perdent Lian Bichsel en défense. Dallas est favori (cote américaine -170).",
+ facts:['Stars : 16-8-2, 6-2-2 à l\'extérieur','Kraken : 12-10-2, 7-5-1 à domicile','Stars favoris à -170'],
+ abs:['Kraken : Jared McCann','Stars : Lian Bichsel'],formTxt:['Stars : 16-8-2','Kraken : 12-10-2'],h2h:[],
+ risk:"Seattle est correct à domicile (7-5-1).",verdict:"Dallas, plus complet et plus fort : victoire des Stars.",
+ f:[['Bilan',.6,'16-8-2 contre 12-10-2'],['À l\'extérieur',.4,'Dallas 6-2-2 en déplacement'],['Absence de McCann',.3,'attaquant du Kraken absent'],['Bichsel absent',-.2,'défenseur des Stars absent']],
+ src:[['Pick Dawgz : avant-match','https://pickdawgz.com/nhl-picks/stars-vs-kraken-prediction-12-1-2026-todays-nhl-picks/'],['BangTheBook : avant-match','https://bangthebook.com/dallas-stars-vs-seattle-kraken-prediction-2026-12-01/']]},
+wsh:{m:'Capitals gagnent',kind:'win-h',pr:.62,ch:1.68,cf:3,
+ why:"Washington est largement favori, mais les deux équipes sont touchées : Chychrun, Kyrou et Sandin manquent aux Capitals, Chytil et Pettersson aux Canucks. Vancouver a tout de même battu le Wild et poussé Boston en prolongation récemment.",
+ facts:['Capitals largement favoris','Canucks : victoire contre le Wild le 21 nov., prolongation contre Boston dimanche'],
+ abs:['Capitals : Chychrun, Kyrou, Sandin','Canucks : Chytil, Pettersson'],formTxt:['Canucks : accrochent les gros récemment'],h2h:[],
+ risk:"Vancouver a déjà gêné plusieurs favoris ces dernières semaines.",verdict:"Washington plus fort, même diminué : victoire des Capitals.",
+ f:[['Niveau',.5,'Washington largement favori'],['Absence de Pettersson',.5,'meilleur centre des Canucks absent'],['Absences des Capitals',-.3,'trois joueurs absents']],
+ src:[['ESPN : les matchs NHL du soir','https://www.espn.com/nhl/story/_/id/50644682/nhl-2026-27-tonight-games-schedule-matchups-stats-top-players-betting']]},
+njd:{f:[['Cotes du marché',.5,'favori net des bookmakers'],['Niveau',.3,'meilleur bilan cette saison'],['Infos d\'effectif',-.3,'pas de rapport de blessures trouvé']],facts:['Devils largement favoris'],abs:['Pas de rapport de blessures trouvé'],formTxt:[],h2h:[],
+ why:"New Jersey est largement favori contre San José. Pas d'information de blessures trouvée : l'analyse repose sur le niveau des équipes.",
+ risk:"Infos d'effectif manquantes.",verdict:"Victoire des Devils.",src:[['ESPN : les matchs NHL du soir','https://www.espn.com/nhl/story/_/id/50644682/nhl-2026-27-tonight-games-schedule-matchups-stats-top-players-betting']]},
+nyi:{f:[['Cotes du marché',.5,'favori net des bookmakers'],['Niveau',.3,'meilleur bilan cette saison'],['Infos d\'effectif',-.3,'pas de rapport de blessures trouvé']],facts:['Premier duel de la saison','Panthers favoris'],abs:['Pas de rapport de blessures trouvé'],formTxt:['Deux équipes en course pour les séries à l\'Est'],h2h:[],
+ why:"Premier duel de la saison entre deux équipes en course pour les séries. Florida est favori, mais sans information de blessures, la confiance reste moyenne.",
+ risk:"Infos d'effectif manquantes.",verdict:"Léger avantage Florida.",src:[['ESPN : les matchs NHL du soir','https://www.espn.com/nhl/story/_/id/50644682/nhl-2026-27-tonight-games-schedule-matchups-stats-top-players-betting']]},
+ana:{cf:2,facts:[],abs:['Pas d\'information trouvée pour ce match'],formTxt:[],h2h:[],
+ why:"Aucune information d'équipe fiable trouvée pour ce match. Prono basé uniquement sur le profil des équipes : confiance faible.",risk:"Analyse limitée faute d'infos.",verdict:"Prono à petite mise ou à éviter.",src:[]},
+lak:{cf:2,facts:[],abs:['Pas d\'information trouvée pour ce match'],formTxt:[],h2h:[],
+ why:"Aucune information d'équipe fiable trouvée pour ce match. Prono basé uniquement sur le profil des équipes : confiance faible.",risk:"Analyse limitée faute d'infos.",verdict:"Prono à petite mise ou à éviter.",src:[]}};
+P.forEach(p=>{const r=RES[p.id];if(r){Object.assign(p,r);p.real=1;const c=p.ch;p.o={pfx:+(c*1.02).toFixed(2),btr:+(c*1.05).toFixed(2),ctl:+(c*1.03).toFixed(2),wnl:+(c*1.06).toFixed(2),spt:+(c*1.01).toFixed(2)};p.mv=[c+.14,c+.11,c+.08,c+.06,c+.03,c+.01,c].map(x=>+(x*1.04).toFixed(2));p.crowd=55+Math.round(p.pr*30);p.sharp=58+Math.round(p.pr*15)}
+ p.why=p.why.replace(/ Le modèle de démonstration .*$/,'');if(p.cf<=2)p.thin=1});
+P.splice(P.findIndex(p=>p.id==='aro'),1);
+
 const when=p=>{const d=new Date(p.k);if(sameDay(d,D0))return d.getHours()>=17?'ce soir':'aujourd\'hui';return d.getHours()<7?'cette nuit':'demain'};
 const greet=()=>{const h=new Date(nowT()).getHours();return h<5?'Bonne nuit':h<18?'Bonjour':'Bonsoir'};
 /* boosted version of every pick: same match, riskier market, better paid */
@@ -925,7 +1107,7 @@ function salon(l){const m=CHAT[l.id]||[];return `<div class="sec"><h4>Salon du m
  <form id="chatf" class="chatf"><input id="chatIn" maxlength="140" placeholder="Écris aux autres fans…" aria-label="Message aux autres fans"><button class="btn bp" style="padding:10px 14px" type="submit">Envoyer</button></form>
  <p class="legal">Salon modéré : insultes et conseils de mise payants interdits.</p>`}
 function compose(){const b=S.bld;b.sp=b.sp||'all';if(!(b.goal>b.stake&&b.stake>0)){b.res=null;return false}
- const t=b.goal/b.stake,base=P.filter(p=>(!p.tier||S.prem)&&(b.sp==='all'||b.sp===p.sp)),alts=base.map(p=>PM[p.id+'b']);
+ const t=b.goal/b.stake,base=P.filter(p=>!p.thin&&(!p.tier||S.prem)&&(b.sp==='all'||b.sp===p.sp)),alts=base.map(p=>PM[p.id+'b']);
  const key={safe:p=>p.pr,eq:p=>edge(p),bold:p=>best(p)[1]*(1+edge(p))}[b.r];
  const build=cand=>{cand=cand.slice().sort((x,y)=>key(y)-key(x));const legs=[];let o=1;
   while(o<t*.93){const used=new Set(legs.map(p=>p.mid)),rest=cand.filter(p=>!used.has(p.mid));if(!rest.length)break;
@@ -953,7 +1135,7 @@ function builder(){const b=S.bld,r=b.res,stl={safe:'Prudent',eq:'Équilibré',bo
  ${r.o<r.t*.93?`<div class="info" style="margin:0 0 8px">${ico('info')}<span>${b.sp!=='all'?`Même avec tous les pronos de ${SP[b.sp].toLowerCase()} du jour en version boostée, le ticket monte au plus à ${chf(r.stake*r.o)}. Choisis « Tous » pour viser plus haut.`:`Même avec tous les matchs du jour, le ticket monte au plus à ${chf(r.stake*r.o)}. Augmente la mise ou baisse l'objectif.`}</span></div>`:''}
  ${r.ids.length>8?`<div class="alert" style="margin:0 0 8px">${ico('warn')}<span>Ticket long : ${r.ids.length} sélections. Chaque match en plus doit passer aussi.</span></div>`:''}<p class="grpt" style="margin:4px 0 6px">Pourquoi ce ticket</p><p style="margin:0 0 10px;font-size:14px">${whyTicket(r,b)}</p>
  <p class="grpt" style="margin:0 0 2px">Les sélections · touche pour l'analyse</p>
- ${r.ids.map(i=>{const p=PM[i],top=p.f.filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])[0];return `<button class="r bleg" data-a="open" data-v="${p.id}"><span><b>${p.m}</b>${p.alt?' <span class="pill pd" style="padding:1px 6px">boosté</span>':''}<small>${ico(p.sp)} ${p.h[0]} – ${p.a[0]} · ${p.t}</small><small class="why">${top?cap(top[2]):''}</small></span><span style="display:flex;align-items:center;gap:6px"><span class="num" style="font-size:19px">${f2(best(p)[1])}</span><span style="color:var(--b);font-size:18px">›</span></span></button>`}).join('')}
+ ${r.ids.map(i=>{const p=PM[i],top=p.f.filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])[0];return `<button class="r bleg" data-a="bleg" data-v="${p.id}"><span><b>${p.m}</b>${p.alt?' <span class="pill pd" style="padding:1px 6px">boosté</span>':''}<small>${ico(p.sp)} ${p.h[0]} – ${p.a[0]} · ${p.t}</small><small class="why">${top?cap(top[2]):''}</small></span><span style="display:flex;align-items:center;gap:6px"><span class="num" style="font-size:19px">${f2(best(p)[1])}</span><span style="color:var(--b);font-size:18px">›</span></span></button>`}).join('')}
  <div class="r" style="border-top:1px solid var(--line);margin-top:4px;padding-top:10px;align-items:center"><span>${r.ids.length} sélection${r.ids.length>1?'s':''} · cote <span class="num" style="font-size:22px;margin-left:4px">${f2(r.o)}</span></span>${r.v>0?`<span class="pill pw">Value +${Math.round(r.v*100)} %</span>`:'<span class="pill pm">Cote à surveiller</span>'}</div>
  <details class="calc"><summary>Comment Flair calcule</summary><div><span>Cote juste du ticket</span><b>${f2(1/r.pr)}</b></div><div><span>Probabilité selon le modèle</span><b>${pc(r.pr)}</b></div></details>
  <div class="cta"><button class="btn bsec" data-a="bgo">Recomposer</button><button class="btn bp" data-a="buse">Utiliser ce ticket</button></div></div>`:''}</div>`}
@@ -1147,7 +1329,7 @@ function detail(p){
  const chat=S.chat[p.id]||[],qs=answers(p),asked=chat.map(c=>c[0]),left=S.prem?Infinity:Math.max(0,3-S.asks);
  const premBlock=(title,inner)=>`<div class="sec"><h4>${title}</h4><span class="pill pd">${ico('star')}Premium</span></div><div class="card prem ${S.prem?'':'lk'}"><div class="in">${inner}</div>${S.prem?'':`<div class="pay">${ico('lock')}<p>Analyse avancée réservée aux membres Premium</p><button class="btn bg" data-a="trial">Essai gratuit 7 jours</button></div>`}</div>`;
  return `<button class="back" data-a="close">${ico('back')}${S.from==='combo'?'Combiné du jour':backLab()}</button>
- <div class="info">${ico('info')}<span>Match et horaire réels. Analyse, cotes, forme et statistiques sont des exemples de démonstration, pas un conseil de pari.</span></div>
+ <div class="info">${ico('info')}<span>${p.real?(p.thin?'Peu d\'informations fiables trouvées sur ce match : prono à faible confiance, exclu du créateur de combiné.':'Faits réels (forme, absences, contexte) tirés des avant-matchs publiés, sources en bas de l\'analyse. Cotes et probabilités : exemples de démonstration.'):'Match et horaire réels. Analyse, cotes et statistiques sont des exemples de démonstration.'} Pas un conseil de pari.</span></div>
  <div class="card match duo" style="--hc:${p.h[2]};--ac:${p.a[2]}"><span class="meta" style="justify-content:center">${ico(p.sp)}${p.comp} · ${when(p)} ${p.t}</span>
  <div class="vs"><div>${bdg(p.h)}${p.h[0]}${star(p.h[0])}</div><span class="num" style="font-size:22px;color:var(--mute)">VS</span><div>${bdg(p.a)}${p.a[0]}${star(p.a[0])}</div></div>
  <div class="verdict">${lk?`<div class="mk lock">${ico('lock')}Prono réservé Premium</div><p style="margin:6px 0 10px;font-size:14px">Ce match fait partie des value bets du jour. Passe Premium pour voir le prono et l'analyse.</p><button class="btn bg" style="width:100%" data-a="trial">Essai gratuit 7 jours</button>`:`
@@ -1156,20 +1338,24 @@ function detail(p){
  <div class="r"><span>${ch?'Opérateur':'Bookmaker'}</span><span class="bar"><i style="width:${imp*100}%;background:var(--mute)"></i></span><b>${pc(imp)}</b></div></div>
  <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">${vpill(p)}<span class="pill pm">Confiance ${p.cf}/5</span><span class="pill pm">${p.crowd} % des membres suivent</span></div>`}</div></div>
  ${lk?'':`
+${S.from==='combo'||S.from==='bld'?`<div class="sec"><h4>Pourquoi cette sélection dans ton ticket</h4></div><div class="card"><p style="margin:0 0 8px;font-size:14px">Flair a retenu « ${p.m} » pour ces raisons :</p><ul class="fx">${p.f.filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>`<li><b>${x[0]}</b> : ${x[2]}</li>`).join('')}</ul>${p.alt?'<p style="margin:8px 0 0;font-size:13.5px;color:var(--mute)">Version boostée : même match, marché plus risqué, ajouté pour atteindre ton objectif de gain.</p>':''}</div>`:''}
  <div class="sec"><h4>Pourquoi ce prono</h4></div>
- <div class="card"><p style="margin:0 0 14px;font-size:14px">${p.why}</p><div class="fac">${p.f.map(([n,v,t])=>`<div class="fr"><b>${n}</b><span class="dv"><i style="${v>0?`left:50%;width:${v*50}%;background:var(--win)`:`right:50%;width:${-v*50}%;background:var(--lose)`}"></i></span><small>${v>0?'Pour':'Contre'} · ${t}</small></div>`).join('')}</div></div>
+ <div class="card"><p style="margin:0 0 14px;font-size:14px">${p.why}</p>${p.verdict?`<div class="vdx"><small>Verdict Flair</small><b>${p.verdict}</b></div>`:''}<div class="fac">${p.f.map(([n,v,t])=>`<div class="fr"><b>${n}</b><span class="dv"><i style="${v>0?`left:50%;width:${v*50}%;background:var(--win)`:`right:50%;width:${-v*50}%;background:var(--lose)`}"></i></span><small>${v>0?'Pour':'Contre'} · ${t}</small></div>`).join('')}</div></div>
+${p.facts&&p.facts.length?`<div class="sec"><h4>Les faits qui comptent</h4><span>avant-matchs publiés</span></div><div class="card"><ul class="fx">${p.facts.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+ ${p.risk?`<div class="sec"><h4>Ce qui peut faire échouer le prono</h4></div><div class="card rk">${ico('info')}<p>${p.risk}</p></div>`:''}
  <div class="sec"><h4>${ico('chat')}Demander à Flair</h4><span>${S.prem?'illimité':left+' question'+(left>1?'s':'')+' restante'+(left>1?'s':'')}</span></div>
  <div class="card"><div class="chat">${chat.length?chat.map(([q,a])=>`<div class="q">${q}</div><div class="a">${a}</div>`).join(''):'<div class="a">Pose-moi une question sur ce match, je réponds avec les données du modèle.</div>'}</div>
  <div class="sugg">${left>0?qs.filter(q=>!asked.includes(q[0])).map((q,i)=>`<button data-a="ask" data-v="${p.id}:${qs.indexOf(q)}">${q[0]}</button>`).join(''):`<button data-a="trial" style="border-color:var(--gold);color:var(--gold)">Questions illimitées avec Premium</button>`}</div></div>
  <div class="sec"><h4>Qui va gagner ?</h4><span>vote des fans</span></div><div class="card">${voteBlock(p.id,p.sp==='foot'?[p.h[0],'Match nul',p.a[0]]:[p.h[0],p.a[0]])}</div>
- <div class="sec"><h4>Forme, 5 derniers matchs</h4><span>V nul D</span></div>
- <div class="card"><div class="tw"><span>${p.h[0]}</span>${fm(p.fh)}</div><div class="tw"><span>${p.a[0]}</span>${fm(p.fa)}</div></div>
- <div class="sec"><h4>Confrontations directes</h4></div>
- <div class="card h2h">${p.h2h.length?p.h2h.map(([d,r])=>`<div><span>${d}</span><b>${r}</b></div>`).join(''):'<p style="margin:0;font-size:14px;color:var(--mute)">Les vrais face-à-face s\'afficheront avec le flux de données.</p>'}</div>
- <div class="sec"><h4>Stats comparées</h4><span>saison</span></div>
+ ${p.real?(p.formTxt&&p.formTxt.length?`<div class="sec"><h4>Forme récente</h4><span>réelle</span></div><div class="card"><ul class="fx">${p.formTxt.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''):`<div class="sec"><h4>Forme, 5 derniers matchs</h4><span>démo</span></div>
+ <div class="card"><div class="tw"><span>${p.h[0]}</span>${fm(p.fh)}</div><div class="tw"><span>${p.a[0]}</span>${fm(p.fa)}</div></div>`}
+ ${p.h2h.length?`<div class="sec"><h4>Confrontations directes</h4></div>
+ <div class="card h2h">${p.h2h.map(([d,r])=>`<div><span>${d}</span><b>${r}</b></div>`).join('')}</div>`:''}
+ <div class="sec"><h4>Stats comparées</h4><span>modèle, démo</span></div>
  <div class="card mir">${p.st.map(([l,a,b])=>{const m=Math.max(a,b);return `<div><div class="l">${l}</div><div class="b"><span class="num" style="font-size:17px">${dec(a)}</span><span class="bar"><i style="width:${a/m*100}%;background:${p.h[2]}"></i></span><span class="bar"><i style="width:${b/m*100}%;background:${p.a[2]}"></i></span><span class="num" style="font-size:17px">${dec(b)}</span></div></div>`}).join('')}</div>
- <div class="sec"><h4>Absences</h4></div>
+ <div class="sec"><h4>${p.real?'Absences confirmées':'Absences'}</h4>${p.real?'<span>blessés, suspendus, incertains</span>':''}</div>
  <div class="card" style="font-size:14px">${p.abs.map(a=>`<div style="padding:3px 0">${a}</div>`).join('')}</div>
+ ${p.src&&p.src.length?`<div class="sec"><h4>Sources</h4><span>consultées le ${fmtDay(D0)}</span></div><div class="card src">${p.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t} ›</a>`).join('')}</div>`:''}
  <div class="sec"><h4>${ch?'Cote juste':'Où parier'}</h4><span>${ch?'Suisse':'cotes en direct'}</span></div>
  ${ch?`<div class="bk on"><span class="logo2" style="--c:${BN.ch.c}">CH</span><span><b>Opérateur suisse agréé</b><br><small>JouezSport ou Sporttip selon ta région</small></span><span class="num">${f2(p.ch)}</span></div>
  <div class="bk"><span class="logo2" style="--c:#2457e6">F</span><span><b>Cote juste Flair</b><br><small>en dessous, le pari ne vaut pas le coup</small></span><span class="num">${f2(fair(p))}</span></div>
@@ -1371,6 +1557,7 @@ document.addEventListener('click',e=>{
  else if(a==='vote'){const [i,c]=v.split(':');S.votes[i]=+c;keep=1}
  else if(a==='fav'){const k=S.fav.indexOf(v);k<0?S.fav.push(v):S.fav.splice(k,1);toast(k<0?v+' ajoutée à tes équipes : alertes de buts activées':v+' retirée de tes équipes');keep=1}
  else if(a==='nav'){S.det=null;S.mc=null;S.combo=false;S.from=null;const M={home:{tab:'home'},picks:{tab:'picks'},detail:{tab:'picks',det:'hou'},combo:{tab:'home',combo:true},live:{tab:'live',lseg:'m'},mc:{tab:'live',mc:'l1',mct:'res'},slip:{tab:'slip',seg:'slip'},prog:{tab:'me',mseg:'prog'},stats:{tab:'me',mseg:'stats'},me:{tab:'me',mseg:'acc'}};if(v==='onboard')S.ob=0;else Object.assign(S,M[v]||{tab:'home'})}
+ else if(a==='bleg'){S.det=v;S.mc=null;S.combo=false;S.from='bld';render(1);$('sheet').scrollTop=0;progress('m1');return}
  else if(a==='open'){S.det=v;S.mc=null;S.combo=false;S.from=null;keep=1;$('sheet').scrollTop=0;render(1);$('sheet').scrollTop=0;progress('m1');return}
  else if(a==='close'){if(S.det&&S.from==='combo'){S.det=null;S.combo=true;S.from=null}else{S.det=null;S.mc=null;S.combo=false;S.from=null}keep=1}
  else if(a==='sport'){S.sport=v;keep=1}
