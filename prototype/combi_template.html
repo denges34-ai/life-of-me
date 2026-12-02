@@ -129,7 +129,21 @@ MAT.forEach(m=>{m.k=new Date(m.ko);[m.h,m.a].forEach(t=>{if(!/^#[0-9a-f]{6}$/i.t
  const real=m.odds&&m.odds.prov;
  m.cf=Math.min(5,Math.max(1,Math.round((real?2:0)+(m.last5&&m.last5.h&&m.last5.h.length?1:0)+(m.st?1:0)+((m.h2h||[]).length?.5:0)+(m.inj&&Object.keys(m.inj).length?.5:0))));
  m.opts=codesFor(m).map(([c,t])=>{const pf=prob(m.sp,m.fl,c),pm=prob(m.sp,m.mk||m.fl,c),ro=realOdds(m,c);
-  const od=ro||Math.max(1.01,Math.round(100/(pm*1.08))/100);return {m,c,t,p:pf,pm,od,real:!!ro,lab:label(m,c)}}).filter(o=>o.p>.03&&o.p<.995&&o.od>=1.02)});
+  const od=ro||Math.max(1.01,Math.round(100/(pm*1.08))/100);return {m,c,t,p:pf,pm,od,real:!!ro,lab:label(m,c)}}).filter(o=>o.p>.03&&o.p<.995&&o.od>=1.02);
+ /* one opinion per match: every bet Flair proposes (ticket or advice) must agree with it */
+ const pH=prob(m.sp,m.fl,'H'),pA=prob(m.sp,m.fl,'A'),pD=m.sp==='foot'?prob(m.sp,m.fl,'D'):0,o=m.odds||{};
+ m.fav=pH>=pA?'H':'A';m.pFav=Math.max(pH,pA);m.drawish=pD>=Math.max(pH,pA);
+ m.TT=m.sp==='nba'?m.fl[1]:m.fl[0]+m.fl[1];m.line=o.tot!=null?+o.tot:m.sp==='nba'?Math.round((m.mk||m.fl)[1])+.5:m.sp==='nhl'?5.5:2.5;m.tend=m.TT>=m.line?'O':'U';
+ m.pBT=m.sp==='foot'?prob(m.sp,m.fl,'BTTS'):null;
+ const coh=c=>c.split('&').every(tk=>{const k=tk.replace(/[\d.]+$/,''),p=prob(m.sp,m.fl,tk);
+  if(['H','HD','HM','HP'].includes(k))return m.fav==='H'&&!(k==='H'&&m.drawish);
+  if(['A','DA','AM','AP'].includes(k))return m.fav==='A'&&!(k==='A'&&m.drawish);
+  if(k==='D')return m.drawish;if(k==='HA')return !m.drawish;
+  if(k==='O')return m.tend==='O'||p>=.6;if(k==='U')return m.tend==='U'||p>=.6;
+  if(k==='BTTS')return p>=.5;if(k==='NBTTS')return p>=.5;return true});
+ m.opts=m.opts.filter(x=>coh(x.c));
+ const FN=m.fav==='H'?m.h.n:m.a.n,u=m.sp==='nba'?'points':'buts';
+ m.verdict=`${FN} ${m.pFav>=.6?'favori':m.pFav>=.45?'léger favori':'à peine favori'}${m.drawish?', nul très possible':''} · plutôt ${m.tend==='O'?'plus':'moins'} de ${nf(m.line)} ${u}${m.pBT!=null?` · les deux équipes marquent : plutôt ${m.pBT>=.5?'oui':'non'}`:''}`});
 /* ---------- optimizer: best ticket for a target odds ---------- */
 function compose(cfg){
  const now=Date.now(),T=cfg.target,lockIds=new Set(cfg.locks.map(l=>l.m.id));
@@ -372,9 +386,9 @@ function ticketView(){const r=S.res;if(r.err)return `<div class="card"><div clas
  ${r.legs.length>=6&&ev<-.15?`<div class="alert">ℹ️<span>Avec ${r.legs.length} sélections, les marges des bookmakers s'additionnent : en moyenne, ce ticket rend ${Math.round((1+ev)*100)} % de la mise. Moins de sélections à cote plus haute, c'est plus de chances pour le même gain.</span></div>`:''}
  ${r.od<T*.97?`<div class="alert">ℹ️<span>Cote un peu sous l'objectif (${f2(T)}) avec les sélections gardées.</span></div>`:''}
  ${r.legs.map(o=>`<div class="leg"><span><b>${esc(o.lab)}</b><br><span class="m">${SPI[o.m.sp]} ${esc(o.m.h.n)} – ${esc(o.m.a.n)} · ${hhmm(o.m.k)} · ${esc(o.m.comp)}</span></span><span class="od num">${f2(o.od)}<br><small style="font-size:11px;font-weight:600;color:var(--mute)">${o.real?'DraftKings':'estimée'}</small></span>
-  <span class="why">${esc(legWhy(o))}</span>
+  <span class="why">${esc(legWhy(o))}</span><span style="font-size:12.5px;color:var(--mute);grid-column:1/-1">Avis de Flair sur ce match : ${esc(o.m.verdict)}</span>
   <span style="grid-column:1/-1"><span class="pb"><i style="width:${o.p*100}%;background:${o.p>=.8?'var(--win)':o.p>=.6?'var(--b)':'var(--gold)'}"></i></span><small style="font-size:12px;color:var(--mute)">Chance selon Flair : ${pc(o.p)} · cote juste ${f2(1/o.p)}</small></span>
-  <span class="acts"><button class="mini" data-a="open" data-v="${o.m.id}">Analyse</button><button class="mini ${S.locks.includes(o)?'on':''}" data-a="lock" data-v="${o.m.id}|${o.c}">${S.locks.includes(o)?'🔒 Gardée':'Garder'}</button><button class="mini" data-a="excl" data-v="${o.m.id}">Remplacer</button></span></div>`).join('')}
+  <span class="acts"><button class="mini" data-a="open" data-v="${o.m.id}" data-c="${o.c}">Analyse</button><button class="mini ${S.locks.includes(o)?'on':''}" data-a="lock" data-v="${o.m.id}|${o.c}">${S.locks.includes(o)?'🔒 Gardée':'Garder'}</button><button class="mini" data-a="excl" data-v="${o.m.id}">Remplacer</button></span></div>`).join('')}
  <div class="row" style="margin-top:12px"><button class="btn bs" style="flex:1" data-a="copy">Copier le ticket</button><button class="btn bs" style="flex:1" data-a="reset">Tout recalculer</button></div>
  ${S.excl.length?`<p class="hint">${S.excl.length} match${S.excl.length>1?'s':''} écarté${S.excl.length>1?'s':''}. « Tout recalculer » les remet.</p>`:''}</div>
  ${alts?`<div class="card"><h3>Autres tickets possibles</h3>${alts}</div>`:''}
@@ -394,9 +408,11 @@ function analysis(m){const H=m.h.n,A=m.a.n,o=m.odds||{},fl=m.fl,mk=m.mk||fl,F=fa
  return `<button class="back" data-a="close">‹ Retour</button>
  <p class="sub" style="margin:4px 0 0">${SPI[m.sp]} ${esc(m.comp)}${m.note?' · '+esc(m.note):''} · ${new Intl.DateTimeFormat('fr-CH',{weekday:'long',day:'numeric',month:'long'}).format(m.k)} ${hhmm(m.k)}${m.venue?' · '+esc(m.venue):''}</p>
  <div class="vs"><div><span class="bdg" style="--c:${m.h.c}">${esc(m.h.ab)}</span><br><b>${esc(H)}</b><br><small style="color:var(--mute)">${esc(m.h.rec||'')}</small></div><span class="num" style="color:var(--mute)">VS</span><div><span class="bdg" style="--c:${m.a.c}">${esc(m.a.ab)}</span><br><b>${esc(A)}</b><br><small style="color:var(--mute)">${esc(m.a.rec||'')}</small></div></div>
+ <div class="card" style="background:var(--bs);border-color:var(--b)"><small style="color:var(--mute)">L'avis de Flair sur ce match</small><p style="margin:2px 0 0;font-weight:700;font-size:15.5px">${esc(m.verdict)}</p><p class="hint" style="margin-top:4px">Tous les paris proposés par Flair sur ce match, dans les tickets comme ci-dessous, vont dans ce sens.</p></div>
  ${(()=>{const rec=m.opts.filter(x=>x.p>=.55&&x.od>=1.15).sort((a,b)=>(Math.log(b.p)+.6*Math.log(b.p*b.od))-(Math.log(a.p)+.6*Math.log(a.p*a.od)))[0];if(!rec)return '';const e=rec.p*rec.od-1;
   return `<div class="card" style="border:2px solid var(--b)"><small style="color:var(--mute)">Le pari conseillé par Flair sur ce match</small><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b style="font-size:18px">${esc(rec.lab)}</b><span class="num" style="font-size:24px">${f2(rec.od)}</span></div>
   <p style="margin:6px 0 0;font-size:14px">Chance selon Flair <b>${pc(rec.p)}</b> · cote juste ${f2(1/rec.p)} · ${e>0?`<span class="pill pw">value +${Math.round(e*100)} %</span>`:`<span class="pill pm">sans value</span>`} · ${rec.real?'cote DraftKings':'cote estimée'}</p>
+  ${S.openLeg&&S.openLeg.c!==rec.c?`<div class="alert" style="margin:8px 0">🎫<span>Dans ton ticket : <b>${esc(S.openLeg.lab)}</b> (${f2(S.openLeg.od)}, chance ${pc(S.openLeg.p)}). Compatible avec l'avis de Flair ci-dessus, ${S.openLeg.od>rec.od?'mais plus risqué et mieux payé que le pari conseillé : il sert à atteindre ta cote':'et plus sûr que le pari conseillé'}.</span></div>`:''}
   <ul class="fx" style="margin-top:8px">${evidence(m,rec.c).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="hint">Fiabilité des données : ${'★'.repeat(m.cf)}${'☆'.repeat(5-m.cf)}</p></div>`})()}
  <div class="card"><h3>Synthèse</h3><p style="margin:0;font-size:14.5px">${esc(synth(m))}</p></div>
  ${(()=>{const L=duelLines(m);return L.length?`<div class="card"><h3>Le duel : ${esc(m.h.n)} contre ${esc(m.a.n)}</h3><ul class="fx">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''})()}
@@ -467,7 +483,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='alt'){const r=S.alts[+v];S.alts[+v]=S.res;S.res=r}
  else if(a==='copy'){const r=S.res;const txt=r.legs.map(o=>`${o.m.h.n} – ${o.m.a.n} (${hhmm(o.m.k)}) : ${o.lab} @ ${f2(o.od)}`).join('\n')+`\nCote totale ${f2(r.od)} · mise ${chf(S.stake)} · gain ${chf(S.stake*r.od)}`;
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Ticket copié'),()=>toast('Copie impossible sur cet appareil'));return}
- else if(a==='open'){const m=MAT.find(x=>x.id===v);$('sheetIn').innerHTML=analysis(m);$('sheet').classList.add('open');$('sheet').scrollTop=0;return}
+ else if(a==='open'){const m=MAT.find(x=>x.id===v);S.openLeg=b.dataset.c?m.opts.find(x=>x.c===b.dataset.c):null;$('sheetIn').innerHTML=analysis(m);$('sheet').classList.add('open');$('sheet').scrollTop=0;return}
  else if(a==='close'){$('sheet').classList.remove('open');return}
  else if(a==='theme'){S.theme=(S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark'?'light':'dark';document.documentElement.dataset.theme=S.theme;store.set('cfg',Object.assign(store.get('cfg',{}),{theme:S.theme}))}
  else return;
