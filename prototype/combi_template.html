@@ -210,11 +210,17 @@ function met(m,side){const l=((m.last5||{})[side]||[]).filter(x=>x.gf!=null),n=l
  return {n,pts:((m.last5||{})[side]||[]).reduce((s,x)=>s+(x.r==='V'?3:x.r==='N'?1:0),0),w:((m.last5||{})[side]||[]).filter(x=>x.r==='V').length,
   gf:n?l.reduce((s,x)=>s+x.gf,0)/n:null,ga:n?l.reduce((s,x)=>s+x.ga,0)/n:null,ov:l.filter(x=>x.gf+x.ga>L).length,
   btts:l.filter(x=>x.gf>0&&x.ga>0).length,cs:l.filter(x=>x.ga===0).length,fts:l.filter(x=>x.gf===0).length,days,
-  tb,sgf:tb&&tb.gp?tb.gf/tb.gp:null,sga:tb&&tb.gp?tb.ga/tb.gp:null}}
+  tb,sgf:tb?(tb.gfpg??(tb.gp?tb.gf/tb.gp:null)):null,sga:tb?(tb.gapg??(tb.gp?tb.ga/tb.gp:null)):null}}
 const wp=r=>{if(!r)return null;const p=r.split('-').map(Number);if(p.some(isNaN))return null;const g=p.reduce((a,b)=>a+b,0);return g?p[0]/g:null};
 function signals(m){const H=m.h.n,A=m.a.n,a=met(m,'h'),b=met(m,'a'),S=[],o=m.odds||{};
  const add=(side,txt,w)=>S.push({side,txt,w});
- if(a.n&&b.n&&Math.abs(a.pts-b.pts)>=5)add(a.pts>b.pts?'h':'a',`Meilleure forme : ${a.pts>b.pts?H:A} a pris ${Math.max(a.pts,b.pts)} points sur 15, contre ${Math.min(a.pts,b.pts)}`,Math.abs(a.pts-b.pts)/15);
+ const fa=adjForm(m,'h'),fb=adjForm(m,'a'),thr=m.sp==='nba'?4:.4;
+ if(fa&&fb&&Math.abs(fa.adj-fb.adj)>=thr*1.5)add(fa.adj>fb.adj?'h':'a',`Forme corrigée de la force des adversaires : ${H} ${sgn(fa.adj,m.sp==='nba'?1:2)} ${UNIT(m)}s par match par rapport à l'attendu, ${A} ${sgn(fb.adj,m.sp==='nba'?1:2)}`,Math.min(1,Math.abs(fa.adj-fb.adj)/(thr*4)));
+ [['h',fa,H],['a',fb,A]].forEach(([s,f,n])=>{if(!f||!f.avgRank)return;const w=((m.last5||{})[s]||[]).filter(g=>g.r==='V').length,N=((m.tbl||{})[s]||{}).n||20;
+  if(w>=3&&f.avgRank>N*.6)add(s==='h'?'a':'h',`${n} a gagné ${w} de ses 5 derniers matchs, mais contre des équipes du bas du classement (rang moyen ${Math.round(f.avgRank)}) : sa forme est à relativiser`,.35);
+  if(w<=1&&f.avgRank<N*.35)add(s,`${n} n'a gagné que ${w} de ses 5 derniers matchs, mais contre des équipes du haut du classement (rang moyen ${Math.round(f.avgRank)}) : sa forme est moins mauvaise qu'elle n'en a l'air`,.3)});
+ {const th=(m.tbl||{}).h,ta=(m.tbl||{}).a;if(th&&ta&&th.r!=null&&ta.r!=null){const e=th.r-ta.r+{foot:.3,nhl:.15,nba:2.5}[m.sp];if(Math.abs(e)>=(m.sp==='nba'?5:.5))add(e>0?'h':'a',`Écart de niveau sur la saison : ${e>0?H:A} vaut ${nf(Math.abs(e).toFixed(m.sp==='nba'?1:2))} ${UNIT(m)}s de plus par match, avantage du terrain compris`,Math.min(1,Math.abs(e)/(m.sp==='nba'?12:1.5)))}}
+ if(false&&a.n&&b.n&&Math.abs(a.pts-b.pts)>=5)add(a.pts>b.pts?'h':'a',`Meilleure forme : ${a.pts>b.pts?H:A} a pris ${Math.max(a.pts,b.pts)} points sur 15, contre ${Math.min(a.pts,b.pts)}`,Math.abs(a.pts-b.pts)/15);
  if(a.tb&&b.tb&&a.tb.lg===b.tb.lg&&Math.abs(+a.tb.rank-+b.tb.rank)>=6)add(+a.tb.rank<+b.tb.rank?'h':'a',`Écart au classement : ${H} ${a.tb.rank}e, ${A} ${b.tb.rank}e de ${a.tb.lg}`,.5);
  if(a.tb&&b.tb&&a.tb.lg!==b.tb.lg)add(null,`Équipes de divisions différentes : ${H} (${a.tb.lg}) contre ${A} (${b.tb.lg})`,0);
  if(a.sgf!=null&&b.sgf!=null){const dh=a.sgf-a.sga,da=b.sgf-b.sga;if(Math.abs(dh-da)>=.8)add(dh>da?'h':'a',`Différence de buts par match cette saison : ${H} ${dh>=0?'+':''}${nf(dh.toFixed(1))}, ${A} ${da>=0?'+':''}${nf(da.toFixed(1))}`,.4)}
@@ -224,7 +230,7 @@ function signals(m){const H=m.h.n,A=m.a.n,a=met(m,'h'),b=met(m,'a'),S=[],o=m.odd
  outLead('h').forEach(i=>add('a',`${H} sans ${i.n}, un de ses meilleurs joueurs`,.6));outLead('a').forEach(i=>add('h',`${A} sans ${i.n}, un de ses meilleurs joueurs`,.6));
  const g=m.goalies||{};if(g.hs&&g.as&&g.hs.sv&&g.as.sv){const d=parseFloat(g.hs.sv)-parseFloat(g.as.sv);if(Math.abs(d)>=.015)add(d>0?'h':'a',`Gardien : ${d>0?g.h:g.a} arrête ${nf((Math.max(+g.hs.sv,+g.as.sv)*100).toFixed(1))} % des tirs, ${d>0?g.a:g.h} ${nf((Math.min(+g.hs.sv,+g.as.sv)*100).toFixed(1))} %`,.4)}
  if(o.mlH0!=null&&o.mlH!=null){const d=dec(o.mlH)-dec(o.mlH0);if(Math.abs(d)>=.08)add(d<0?'h':'a',`Mouvement de cote : ${H} passe de ${f2(dec(o.mlH0))} à ${f2(dec(o.mlH))}, l'argent va sur ${d<0?H:A}`,.3)}
- const hh=m.h2h||[];if(hh.length>=3){const wH=hh.filter(x=>(x.h===m.h.full?+x.sh>+x.sa:+x.sa>+x.sh)).length,wA=hh.filter(x=>(x.h===m.a.full?+x.sh>+x.sa:+x.sa>+x.sh)).length;
+ const hh=m.h2h||[],hs0=h2hStats(m);if(hs0&&hs0.n>=3){const wH=hs0.wH,wA=hs0.wA;
   if(Math.abs(wH-wA)>=2)add(wH>wA?'h':'a',`Face-à-face : ${wH>wA?H:A} a gagné ${Math.max(wH,wA)} des ${hh.length} derniers duels`,.3)}
  if(m.espn){const mk=prob(m.sp,m.mk||m.fl,'H')*100;if(Math.abs(m.espn.h-mk)>=8)add(m.espn.h>mk?'h':'a',`Le modèle d'ESPN donne ${nf(m.espn.h.toFixed(0))} % à ${H}, le marché ${nf(mk.toFixed(0))} %`,.3)}
  return S.sort((x,y)=>y.w-x.w)}
@@ -240,20 +246,50 @@ function evidence(m,c){const H=m.h.n,A=m.a.n,a=met(m,'h'),b=met(m,'a'),k=c.split
   if(b.n)E.push(`${A} : les deux équipes ont marqué dans ${b.btts} de ses ${b.n} derniers matchs, ${b.cs} sans encaisser, ${b.fts} sans marquer`);
   if(hh.length)E.push(`Face-à-face : les deux équipes ont marqué ${hh.filter(x=>+x.sh>0&&+x.sa>0).length} fois sur ${hh.length}`);
   E.push(`Buts attendus : ${H} ${nf(m.fl[0].toFixed(2))}, ${A} ${nf(m.fl[1].toFixed(2))}`)}
+ else if(k==='HA'){const dr=s=>((m.last5||{})[s]||[]).filter(x=>x.r==='N').length,hs=h2hStats(m);
+  E.push(`Matchs nuls récents : ${H} ${dr('h')} sur 5, ${A} ${dr('a')} sur 5`);if(hs)E.push(`Face-à-face : ${hs.d} nul${hs.d>1?'s':''} sur les ${hs.n} derniers`);
+  E.push(`Chance de nul selon le modèle : ${pc(prob(m.sp,m.fl,'D'))}, buts attendus ${nf((m.fl[0]+m.fl[1]).toFixed(1))}`)}
  else{const side=/^(H|HD|HM|HP)$/.test(k)?'h':'a',T=side==='h'?H:A,x=side==='h'?a:b,y=side==='h'?b:a,O=side==='h'?A:H;
   if(x.n)E.push(`${T} : ${x.w} victoire${x.w>1?'s':''} sur ${x.n}, ${nf(x.gf.toFixed(1))} ${u} marqués et ${nf(x.ga.toFixed(1))} encaissés par match récemment`);
   if(y.n)E.push(`${O} : ${y.w} victoire${y.w>1?'s':''} sur ${y.n}, ${nf(y.gf.toFixed(1))} marqués et ${nf(y.ga.toFixed(1))} encaissés`);
-  if(x.tb&&y.tb)E.push(`Classement : ${T} ${x.tb.rank}e de ${x.tb.lg} (${x.tb.pts} pts en ${x.tb.gp} matchs), ${O} ${y.tb.rank}e de ${y.tb.lg}`);
+  if(x.tb&&y.tb)E.push(`Classement : ${T} ${x.tb.rank}e de ${x.tb.lg} (${x.tb.pts!=null?x.tb.pts+' pts en '+x.tb.gp+' matchs':'bilan '+x.tb.rec}), ${O} ${y.tb.rank}e de ${y.tb.lg} (${y.tb.pts!=null?y.tb.pts+' pts':'bilan '+y.tb.rec})`);
   if(m.sp!=='foot'){const r1=side==='h'?(m.h.recs||{}).home:(m.a.recs||{}).road,r2=side==='h'?(m.a.recs||{}).road:(m.h.recs||{}).home;if(r1&&r2)E.push(`${T} ${side==='h'?'à domicile':'à l\'extérieur'} : ${r1} · ${O} ${side==='h'?'à l\'extérieur':'à domicile'} : ${r2}`)}
+  {const hs=h2hStats(m);if(hs&&hs.n>=2)E.push(`Face-à-face : ${T} ${side==='h'?hs.wH:hs.wA} victoire${(side==='h'?hs.wH:hs.wA)>1?'s':''}, ${O} ${side==='h'?hs.wA:hs.wH}${m.sp==='foot'?`, ${hs.d} nul${hs.d>1?'s':''}`:''} sur les ${hs.n} derniers`)}
   signals(m).filter(s=>s.side===side).slice(0,2).forEach(s=>E.push(s.txt));
   signals(m).filter(s=>s.side&&s.side!==side).slice(0,1).forEach(s=>E.push('À surveiller : '+s.txt.charAt(0).toLowerCase()+s.txt.slice(1)))}
  return E}
+/* ---------- matchup: both teams, opponent strength, head-to-head ---------- */
+const sgn=(x,d=1)=>(x>=0?'+':'−')+nf(Math.abs(x).toFixed(d));
+const UNIT=m=>m.sp==='nba'?'point':'but';
+function adjForm(m,side){const l=((m.last5||{})[side]||[]).filter(g=>g.diff!=null);if(!l.length)return null;
+ const ranks=((m.last5||{})[side]||[]).filter(g=>g.orank).map(g=>+g.orank);
+ return {n:l.length,adj:l.reduce((s,g)=>s+g.diff,0)/l.length,ranks,avgRank:ranks.length?ranks.reduce((a,b)=>a+b,0)/ranks.length:null,
+  best:l.slice().sort((a,b)=>b.diff-a.diff)[0],worst:l.slice().sort((a,b)=>a.diff-b.diff)[0]}}
+function h2hStats(m){const g=(m.h2h||[]).filter(x=>x.sh!=null&&x.sa!=null&&!isNaN(+x.sh));if(!g.length)return null;
+ const hid=m.h.id,isH=x=>x.hid?x.hid===hid:x.h===m.h.full;let wH=0,wA=0,d=0,gH=0,gA=0,ov=0,bt=0,venue=[];
+ const L=m.sp==='foot'?2.5:lineOf(m);
+ g.forEach(x=>{const sH=isH(x)?+x.sh:+x.sa,sA=isH(x)?+x.sa:+x.sh;gH+=sH;gA+=sA;if(sH>sA)wH++;else if(sA>sH)wA++;else d++;if(sH+sA>L)ov++;if(sH>0&&sA>0)bt++;if(isH(x))venue.push([sH,sA])});
+ const vw=venue.filter(v=>v[0]>v[1]).length,vl=venue.filter(v=>v[0]<v[1]).length;
+ return {n:g.length,wH,wA,d,gH:gH/g.length,gA:gA/g.length,ov,bt,L,venue:venue.length,vw,vl,vd:venue.length-vw-vl,last:g[0]}}
+function duelLines(m){const H=m.h.n,A=m.a.n,th=(m.tbl||{}).h,ta=(m.tbl||{}).a,u=m.sp==='nba'?'points':'buts',avgH=(m.lgavg||{}).h||(m.lgavg||{}).a,avgA=(m.lgavg||{}).a||avgH,L=[];
+ if(th&&ta&&th.r!=null&&ta.r!=null){const ha={foot:.3,nhl:.15,nba:2.5}[m.sp],e=th.r-ta.r+ha;
+  L.push(`Niveau sur la saison : ${H} ${sgn(th.r,m.sp==='nba'?1:2)} ${u} de différence par match${th.lg!==ta.lg?` (${th.lg})`:''}, ${A} ${sgn(ta.r,m.sp==='nba'?1:2)}${th.lg!==ta.lg?` (${ta.lg}, niveau de division pris en compte)`:''}. Avec l'avantage du terrain, ${e>=0?H:A} part avec ${nf(Math.abs(e).toFixed(m.sp==='nba'?1:2))} ${u} d'avance par match.`)}
+ if(th&&ta&&th.gfpg!=null&&ta.gapg!=null){const rel=(x,avg)=>avg?(x>avg*1.12?'au-dessus de la moyenne de son championnat':x<avg*.88?'en dessous de la moyenne de son championnat':'dans la moyenne de son championnat'):'',dl=(x,avg)=>avg?(x>avg*1.12?'une défense faible':x<avg*.88?'une défense solide':'une défense moyenne'):'';
+  L.push(`Attaque de ${H} (${nf(th.gfpg.toFixed(m.sp==='nba'?1:2))} ${u} marqués par match, ${rel(th.gfpg,avgH)}) contre la défense de ${A} (${nf(ta.gapg.toFixed(m.sp==='nba'?1:2))} encaissés, ${dl(ta.gapg,avgA)}).`);
+  L.push(`Attaque de ${A} (${nf(ta.gfpg.toFixed(m.sp==='nba'?1:2))} marqués, ${rel(ta.gfpg,avgA)}) contre la défense de ${H} (${nf(th.gapg.toFixed(m.sp==='nba'?1:2))} encaissés, ${dl(th.gapg,avgH)}).`)}
+ ['h','a'].forEach(s=>{const f=adjForm(m,s),T=s==='h'?H:A,w=((m.last5||{})[s]||[]).filter(g=>g.r==='V').length;if(!f)return;
+  const rk=f.avgRank?` contre des adversaires classés en moyenne ${Math.round(f.avgRank)}e`:'';
+  L.push(`${T} : ${w} victoire${w>1?'s':''} sur 5${rk}. Par rapport à ce qu'on attendait vu la force de ces adversaires, ${T} a fait ${sgn(f.adj,m.sp==='nba'?1:2)} ${u} par match : ${f.adj>=(m.sp==='nba'?4:.4)?'vraiment en forme':f.adj<=(m.sp==='nba'?-4:-.4)?'en dessous de son niveau':'conforme à son niveau'}.`)});
+ const hs=h2hStats(m);if(hs){L.push(`Face-à-face (${hs.n} derniers) : ${H} ${hs.wH} victoire${hs.wH>1?'s':''}, ${m.sp==='foot'?hs.d+' nul'+(hs.d>1?'s':'')+', ':''}${A} ${hs.wA}. Moyenne ${nf(hs.gH.toFixed(1))} – ${nf(hs.gA.toFixed(1))}${hs.venue?` ; chez ${H} : ${hs.vw} victoire${hs.vw>1?'s':''}, ${hs.vd?hs.vd+' nul'+(hs.vd>1?'s':'')+', ':''}${hs.vl} défaite${hs.vl>1?'s':''}`:''}.`)}
+ return L}
 function synth(m){const H=m.h.n,A=m.a.n,pH=prob(m.sp,m.mk||m.fl,'H'),pA=prob(m.sp,m.mk||m.fl,'A'),fav=pH>=pA?H:A,pf=Math.max(pH,pA),sg=signals(m);
  const pro=sg.filter(s=>s.side===(pH>=pA?'h':'a')).length,con=sg.filter(s=>s.side&&s.side!==(pH>=pA?'h':'a')).length;
  let t=`Favori du marché : ${fav}, avec ${pc(pf)} de chances de gagner${m.sp==='foot'?` (match nul ${pc(prob(m.sp,m.mk||m.fl,'D'))})`:''}. `;
  t+=pro&&!con?`Les données vont dans le même sens : ${sg.filter(s=>s.side===(pH>=pA?'h':'a')).slice(0,2).map(s=>s.txt.charAt(0).toLowerCase()+s.txt.slice(1)).join(' ; ')}. `:
    con&&!pro?`Mais plusieurs signaux vont contre lui : ${sg.filter(s=>s.side&&s.side!==(pH>=pA?'h':'a')).slice(0,2).map(s=>s.txt.charAt(0).toLowerCase()+s.txt.slice(1)).join(' ; ')}. Prudence sur la victoire sèche. `:
-   pro&&con?`Les signaux sont partagés (${pro} pour, ${con} contre) : un pari qui couvre plusieurs issues est plus sûr ici. `:'Peu de signaux nets au-delà des cotes. ';
+   pro&&con&&pro>=2*con?`La plupart des signaux vont dans son sens (${pro} pour, ${con} contre). `:pro&&con&&con>=2*pro?`La plupart des signaux vont contre lui (${pro} pour, ${con} contre) : prudence sur la victoire sèche. `:pro&&con?`Les signaux sont partagés (${pro} pour, ${con} contre) : un pari qui couvre plusieurs issues est plus sûr ici. `:'Peu de signaux nets au-delà des cotes. ';
+ const th=(m.tbl||{}).h,ta=(m.tbl||{}).a;if(th&&ta&&th.r!=null&&ta.r!=null){const e=th.r-ta.r+{foot:.3,nhl:.15,nba:2.5}[m.sp];t+=`Sur le niveau de la saison, ${e>=0?H:A} est ${Math.abs(e)>(m.sp==='nba'?6:.6)?'nettement':'légèrement'} au-dessus. `}
+ const hs=h2hStats(m);if(hs&&hs.n>=3){t+=hs.wH>hs.wA+1?`${H} domine les face-à-face (${hs.wH}-${hs.wA}). `:hs.wA>hs.wH+1?`${A} domine les face-à-face (${hs.wA}-${hs.wH}). `:`Face-à-face équilibrés. `}
  const T=m.sp==='nba'?m.fl[1]:m.fl[0]+m.fl[1];t+=m.sp==='nba'?`Total attendu : ${nf(T.toFixed(0))} points.`:`Buts attendus : ${nf(T.toFixed(1))}${m.sp==='foot'?`, score le plus probable ${topScores(m.fl)[0][0]}`:''}.`;
  return t}
 /* ---------- strategist: safest way to spend the stake to reach the goal ---------- */
@@ -363,12 +399,13 @@ function analysis(m){const H=m.h.n,A=m.a.n,o=m.odds||{},fl=m.fl,mk=m.mk||fl,F=fa
   <p style="margin:6px 0 0;font-size:14px">Chance selon Flair <b>${pc(rec.p)}</b> · cote juste ${f2(1/rec.p)} · ${e>0?`<span class="pill pw">value +${Math.round(e*100)} %</span>`:`<span class="pill pm">sans value</span>`} · ${rec.real?'cote DraftKings':'cote estimée'}</p>
   <ul class="fx" style="margin-top:8px">${evidence(m,rec.c).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="hint">Fiabilité des données : ${'★'.repeat(m.cf)}${'☆'.repeat(5-m.cf)}</p></div>`})()}
  <div class="card"><h3>Synthèse</h3><p style="margin:0;font-size:14.5px">${esc(synth(m))}</p></div>
+ ${(()=>{const L=duelLines(m);return L.length?`<div class="card"><h3>Le duel : ${esc(m.h.n)} contre ${esc(m.a.n)}</h3><ul class="fx">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''})()}
  ${(()=>{const a=met(m,'h'),b=met(m,'a'),u=m.sp==='nba'?'pts':'buts',L=lineOf(m),g=m.goalies||{};const R=[];
   const r=(l,x,y)=>R.push(`<tr><td>${l}</td><td class="n">${x??'–'}</td><td class="n">${y??'–'}</td></tr>`);
   if(a.tb||b.tb)r('Classement',a.tb?`${a.tb.rank}e ${esc(a.tb.lg)}`:null,b.tb?`${b.tb.rank}e ${esc(b.tb.lg)}`:null);
-  if(a.sgf!=null||b.sgf!=null)r(`${u} marqués / encaissés par match (saison)`,a.sgf!=null?`${nf(a.sgf.toFixed(1))} / ${nf(a.sga.toFixed(1))}`:null,b.sgf!=null?`${nf(b.sgf.toFixed(1))} / ${nf(b.sga.toFixed(1))}`:null);
+  if(a.sgf!=null||b.sgf!=null)r(`${u==='buts'?'Buts':'Points'} marqués / encaissés par match (saison)`,a.sgf!=null?`${nf(a.sgf.toFixed(1))} / ${nf(a.sga.toFixed(1))}`:null,b.sgf!=null?`${nf(b.sgf.toFixed(1))} / ${nf(b.sga.toFixed(1))}`:null);
   r('Points pris sur les 5 derniers',a.n?a.pts+' / 15':null,b.n?b.pts+' / 15':null);
-  r(`${u} marqués / encaissés (5 derniers)`,a.n?`${nf(a.gf.toFixed(1))} / ${nf(a.ga.toFixed(1))}`:null,b.n?`${nf(b.gf.toFixed(1))} / ${nf(b.ga.toFixed(1))}`:null);
+  r(`${u==='buts'?'Buts':'Points'} marqués / encaissés (5 derniers)`,a.n?`${nf(a.gf.toFixed(1))} / ${nf(a.ga.toFixed(1))}`:null,b.n?`${nf(b.gf.toFixed(1))} / ${nf(b.ga.toFixed(1))}`:null);
   r(`Matchs à plus de ${nf(L)} ${u} (5 derniers)`,a.n?a.ov+' / '+a.n:null,b.n?b.ov+' / '+b.n:null);
   if(m.sp==='foot'){r('Les deux équipes ont marqué',a.n?a.btts+' / '+a.n:null,b.n?b.btts+' / '+b.n:null);r('Sans encaisser',a.n?a.cs+' / '+a.n:null,b.n?b.cs+' / '+b.n:null);r('Sans marquer',a.n?a.fts+' / '+a.n:null,b.n?b.fts+' / '+b.n:null)}
   else{r('À domicile / à l\'extérieur',(m.h.recs||{}).home,(m.a.recs||{}).road)}
@@ -387,8 +424,16 @@ function analysis(m){const H=m.h.n,A=m.a.n,o=m.odds||{},fl=m.fl,mk=m.mk||fl,F=fa
   <p class="hint">Flair part des cotes du marché et les ajuste un peu (au plus 15 %) avec les stats de la saison. Hier, s'éloigner davantage du marché a coûté plusieurs pronos.</p>
   <table style="margin-top:8px"><tr><th>Paris les plus sûrs</th><th class="n">Chance</th><th class="n">Cote</th></tr>${best.map(x=>`<tr><td>${esc(x.lab)}</td><td class="n">${pc(x.p)}</td><td class="n">${f2(x.od)}${x.real?'':'*'}</td></tr>`).join('')}</table><p class="hint">* cote estimée par le modèle (marge de 8 %, comme un bookmaker).</p></div>
  ${F.length?`<div class="card"><h3>Les faits</h3><ul class="fx">${F.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
- <div class="card"><h3>Forme : 5 derniers matchs</h3><p class="hint" style="margin:-4px 0 6px">Du plus ancien au plus récent.</p>${['h','a'].map(s=>{const l=(m.last5||{})[s]||[];return `<div class="tw"><b>${esc(s==='h'?H:A)}</b>${fm(l)}</div>${l.length?`<table>${l.map(x=>`<tr><td style="width:24px"><span class="pill ${x.r==='V'?'pw':x.r==='D'?'pl':'pm'}">${x.r}</span></td><td>${x.at==='@'?'à ':'vs '}${esc(x.vs)}<br><small style="color:var(--mute)">${esc(x.comp)} · ${esc(x.d)}</small></td><td class="n">${esc(x.s)}</td></tr>`).join('')}</table>`:''}`}).join('')}</div>
- ${(m.h2h||[]).length?`<div class="card"><h3>Face-à-face</h3><table>${m.h2h.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.h)} – ${esc(x.a)}</td><td class="n">${esc(x.sh)}-${esc(x.sa)}</td></tr>`).join('')}</table></div>`:''}
+ <div class="card"><h3>Forme : 5 derniers matchs</h3><p class="hint" style="margin:-4px 0 6px">Du plus ancien au plus récent.</p>${['h','a'].map(s=>{const l=(m.last5||{})[s]||[];return `<div class="tw"><b>${esc(s==='h'?H:A)}</b>${fm(l)}</div>${l.length?`<table>${l.map(x=>`<tr><td style="width:24px"><span class="pill ${x.r==='V'?'pw':x.r==='D'?'pl':'pm'}">${x.r}</span></td><td>${x.at==='@'?'à ':'vs '}${esc(x.vs)}${x.orank?` <small style="color:var(--mute)">(${x.orank}e${x.olg&&x.olg!==((m.tbl||{})[s]||{}).lg?' '+esc(x.olg):''})</small>`:''}<br><small style="color:var(--mute)">${esc(x.comp)} · ${esc(x.d)}${x.diff!=null?` · attendu ${sgn(x.exp,m.sp==='nba'?0:1)}, réel ${sgn(x.gf-x.ga,0)}`:''}</small></td><td class="n">${x.gf!=null?`${x.gf}-${x.ga}`:esc(x.s)}${x.diff!=null?`<br><span class="pill ${x.diff>=(m.sp==='nba'?3:.3)?'pw':x.diff<=(m.sp==='nba'?-3:-.3)?'pl':'pm'}" style="font-size:11px">${sgn(x.diff,m.sp==='nba'?0:1)}</span>`:''}</td></tr>`).join('')}</table>
+ ${(()=>{const f=adjForm(m,s);return f?`<p class="hint" style="margin:4px 0 12px">Corrigé de la force des adversaires : <b>${sgn(f.adj,m.sp==='nba'?1:2)} ${UNIT(m)}s par match</b> par rapport à l'attendu${f.avgRank?` · adversaires classés en moyenne ${Math.round(f.avgRank)}e`:''}.</p>`:''})()}`:''}`}).join('')}
+ <p class="hint">Score affiché du point de vue de l'équipe. « Attendu » : l'écart de ${m.sp==='nba'?'points':'buts'} prévu vu le niveau des deux équipes et le terrain ; la pastille montre si l'équipe a fait mieux ou moins bien.</p></div>
+ ${(()=>{const hs=h2hStats(m);if(!hs)return `<div class="card"><h3>Face-à-face</h3><p class="hint" style="margin:0">Aucune rencontre récente trouvée entre ces deux équipes.</p></div>`;const u=m.sp==='nba'?'points':'buts';
+  return `<div class="card"><h3>Face-à-face : ${hs.n} dernières rencontres</h3>
+  <div class="tkh" style="grid-template-columns:repeat(${m.sp==='foot'?3:2},minmax(0,1fr))"><div><small>${esc(m.h.n)}</small><span class="num">${hs.wH}</span></div>${m.sp==='foot'?`<div><small>Nuls</small><span class="num">${hs.d}</span></div>`:''}<div><small>${esc(m.a.n)}</small><span class="num">${hs.wA}</span></div></div>
+  <ul class="fx"><li>Score moyen : ${esc(m.h.n)} ${nf(hs.gH.toFixed(1))} – ${nf(hs.gA.toFixed(1))} ${esc(m.a.n)}</li><li>Plus de ${nf(hs.L)} ${u} : ${hs.ov} fois sur ${hs.n}</li>${m.sp==='foot'?`<li>Les deux équipes ont marqué : ${hs.bt} fois sur ${hs.n}</li>`:''}
+  ${hs.venue?`<li>Chez ${esc(m.h.n)} : ${hs.vw} victoire${hs.vw>1?'s':''}${m.sp==='foot'?`, ${hs.vd} nul${hs.vd>1?'s':''}`:''}, ${hs.vl} défaite${hs.vl>1?'s':''} sur ${hs.venue}</li>`:''}</ul>
+  ${hs.last&&(Date.now()-new Date(hs.last.d))>2*365*864e5?'<p class="hint">Dernière rencontre il y a plus de deux ans : les effectifs ont changé, à prendre avec prudence.</p>':''}
+  <table style="margin-top:8px">${m.h2h.map(x=>`<tr><td>${esc(x.d)}<br><small style="color:var(--mute)">${esc(/vs\./.test(x.comp||'')?'':x.comp||'')}</small></td><td>${esc(x.h)} – ${esc(x.a)}</td><td class="n"><b>${esc(x.sh)}-${esc(x.sa)}</b></td></tr>`).join('')}</table></div>`})()}
  ${m.sp!=='foot'?`<div class="card"><h3>Absences</h3><b style="font-size:14px">${esc(H)}</b><ul class="fx" style="margin:4px 0 10px">${inj('h')}</ul><b style="font-size:14px">${esc(A)}</b><ul class="fx" style="margin-top:4px">${inj('a')}</ul></div>`:'<div class="card"><h3>Absences</h3><p class="hint" style="margin:0">La source de données ne publie pas les blessés pour le foot. Vérifie les compositions une heure avant le match.</p></div>'}
  ${m.preview?`<div class="card"><h3>Avant-match (AP, en anglais)</h3><p style="margin:0;font-size:14px"><b>${esc(m.preview.title)}</b><br>${esc(m.preview.desc)}</p></div>`:''}
  <p class="legal">Données ESPN et cotes ${esc(o.prov||'—')}, récupérées le ${dayName(DATA.date)}.</p>`}

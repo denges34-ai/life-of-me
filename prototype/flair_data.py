@@ -155,7 +155,7 @@ def parse_summary(sp, s, home_id, away_id):
             except (TypeError, ValueError):
                 gf = ga = None
             ev.append({'r': {'W': 'V', 'D': 'N', 'L': 'D', 'T': 'N'}.get(e.get('gameResult'), '?'), 's': e.get('score', ''), 'gf': gf, 'ga': ga,
-                       'vs': (e.get('opponent') or {}).get('displayName', ''), 'at': e.get('atVs', ''),
+                       'vs': (e.get('opponent') or {}).get('displayName', ''), 'oid': (e.get('opponent') or {}).get('id'), 'at': e.get('atVs', ''),
                        'd': (e.get('gameDate') or '')[:10], 'comp': e.get('competitionName') or ''})
         lf[side] = ev
     out['last5'] = lf
@@ -187,9 +187,9 @@ def parse_summary(sp, s, home_id, away_id):
                 continue
             hh = [c for c in cs if c.get('homeAway') == 'home'][0]
             aa = [c for c in cs if c.get('homeAway') == 'away'][0]
-            h2h.append({'d': (e.get('date') or '')[:10], 'h': hh['team'].get('displayName'), 'a': aa['team'].get('displayName'),
-                        'sh': hh.get('score'), 'sa': aa.get('score')})
-    out['h2h'] = h2h[:6]
+            h2h.append({'d': (e.get('date') or '')[:10], 'h': hh['team'].get('displayName'), 'a': aa['team'].get('displayName'), 'hid': hh['team'].get('id'),
+                        'sh': hh.get('score'), 'sa': aa.get('score'), 'comp': ser.get('title', '')})
+    out['h2h'] = h2h[:8]
     # injuries
     inj = {}
     for t in s.get('injuries') or []:
@@ -314,12 +314,51 @@ def fetch_day(date):
             for e in ents:
                 st = {x['name']: x.get('displayValue') for x in e.get('stats', [])}
                 try:
-                    tables[e['team']['id']] = {'lg': SOCCER[lg], 'rank': st.get('rank'), 'gp': int(st.get('gamesPlayed') or 0), 'gf': int(st.get('pointsFor') or 0),
-                                               'ga': int(st.get('pointsAgainst') or 0), 'pts': st.get('points'), 'rec': st.get('overall'), 'n': len(ents)}
+                    tables['foot:' + e['team']['id']] = {'lg': SOCCER[lg], 'code': lg, 'rank': st.get('rank'), 'gp': int(st.get('gamesPlayed') or 0), 'gf': int(st.get('pointsFor') or 0),
+                                               'ga': int(st.get('pointsAgainst') or 0), 'pts': st.get('points'), 'rec': st.get('overall'), 'n': len(ents), 'name': e['team'].get('displayName')}
                 except ValueError:
                     pass
     with cf.ThreadPoolExecutor(8) as ex:
         list(ex.map(tb, [lg for lg in SOCCER if not any(k in lg for k in ('pokal', 'copa', 'coppa', 'coupe', '.fa', 'league_cup', 'uefa'))]))
+    # NBA / NHL tables
+    for path, (sp, nm) in OTHER.items():
+        try:
+            d = get(f'https://site.api.espn.com/apis/v2/sports/{path}/standings')
+        except Exception:
+            continue
+        ents = [e for ch in d.get('children', []) for e in (ch.get('standings') or {}).get('entries', [])]
+        rows = []
+        for e in ents:
+            st = {x['name']: x.get('displayValue') for x in e.get('stats', [])}
+            try:
+                if sp == 'nba':
+                    gp = int(st['wins']) + int(st['losses']); r = float(st['differential']); key = float(st['winPercent'])
+                    gf, ga = float(st['avgPointsFor']), float(st['avgPointsAgainst'])
+                else:
+                    gp = int(st['gamesPlayed']); r = float(st['pointDifferential']) / max(1, gp); key = float(st['points']) / max(1, gp)
+                    gf, ga = float(st['pointsFor']) / max(1, gp), float(st['pointsAgainst']) / max(1, gp)
+                rows.append((key, e['team']['id'], {'lg': nm, 'code': sp, 'gp': gp, 'r': round(r, 2), 'gfpg': round(gf, 2), 'gapg': round(ga, 2), 'rec': st.get('overall'),
+                                                    'home': st.get('Home'), 'road': st.get('Road'), 'l10': st.get('Last Ten Games'), 'streak': st.get('streak'), 'name': e['team'].get('displayName')}))
+            except (KeyError, ValueError):
+                pass
+        rows.sort(key=lambda x: -x[0])
+        for i, (_, tid, row) in enumerate(rows):
+            row['rank'] = str(i + 1); row['n'] = len(rows); tables[sp + ':' + tid] = row
+    # ratings: goal (or point) difference per match, corrected for the division level
+    TIER = {'eng.1': 0, 'esp.1': 0, 'ger.1': 0, 'ita.1': 0, 'fra.1': 0, 'eng.2': 1, 'esp.2': 1, 'ger.2': 1, 'ita.2': 1, 'fra.2': 1, 'eng.3': 2, 'eng.4': 3,
+            'ned.1': .5, 'por.1': .5, 'bel.1': .7, 'tur.1': .7, 'sco.1': .9, 'aut.1': .9, 'sui.1': .9}
+    for tid, t in tables.items():
+        if t['code'] in ('nba', 'nhl'):
+            continue
+        t['r'] = round((t['gf'] - t['ga']) / t['gp'] - .55 * TIER.get(t['code'], 1), 2) if t['gp'] else None
+        t['gfpg'] = round(t['gf'] / t['gp'], 2) if t['gp'] else None
+        t['gapg'] = round(t['ga'] / t['gp'], 2) if t['gp'] else None
+    lgavg = {}
+    for t in tables.values():
+        if t.get('gfpg') is not None:
+            lgavg.setdefault(t['code'], []).append(t['gfpg'])
+    lgavg = {k: round(sum(v) / len(v), 2) for k, v in lgavg.items()}
+    HADV = {'foot': .3, 'nhl': .15, 'nba': 2.5}
     events = []
     with cf.ThreadPoolExecutor(8) as ex:
         for job, evs in ex.map(sb, jobs):
@@ -339,8 +378,42 @@ def fetch_day(date):
             m.update(parse_summary(sp, s, H['team']['id'], A['team']['id']))
         except Exception as ex:
             m['err'] = str(ex)[:80]
-        if sp == 'foot':
-            m['tbl'] = {k: tables[t['team']['id']] for k, t in (('h', H), ('a', A)) if t['team']['id'] in tables}
+        m['tbl'] = {k: tables[sp + ':' + t['team']['id']] for k, t in (('h', H), ('a', A)) if sp + ':' + t['team']['id'] in tables}
+        m['lgavg'] = {k: lgavg.get(v['code']) for k, v in m['tbl'].items()}
+        # opponent-adjusted form: expected margin from both ratings vs what happened
+        for side, T in (('h', H), ('a', A)):
+            me = tables.get(sp + ':' + T['team']['id'])
+            for g in (m.get('last5') or {}).get(side, []):
+                op = tables.get(sp + ':' + str(g.get('oid')))
+                if op:
+                    g['orank'], g['olg'], g['or'] = op.get('rank'), op.get('lg'), op.get('r')
+                if me and op and me.get('r') is not None and op.get('r') is not None and g.get('gf') is not None:
+                    g['exp'] = round(me['r'] - op['r'] + (HADV[sp] if g.get('at') != '@' else -HADV[sp]), 2)
+                    g['diff'] = round((g['gf'] - g['ga']) - g['exp'], 2)
+        # older meetings for NBA / NHL (two previous seasons)
+        if sp != 'foot':
+            yr = int(m['ko'][:4]) + (1 if int(m['ko'][5:7]) >= 8 else 0)
+            seen = {(x['d'], x.get('hid')) for x in m.get('h2h') or []}
+            for season in (yr - 1, yr - 2):
+                try:
+                    sc = get(f'{API}/{path}/teams/{H["team"]["id"]}/schedule?season={season}')
+                except Exception:
+                    continue
+                for ev in sc.get('events', []):
+                    cc = ev['competitions'][0]
+                    ids = {x['team']['id'] for x in cc['competitors']}
+                    if A['team']['id'] not in ids or (cc.get('status') or {}).get('type', {}).get('state', 'post') != 'post':
+                        continue
+                    hh = [x for x in cc['competitors'] if x['homeAway'] == 'home'][0]
+                    aa = [x for x in cc['competitors'] if x['homeAway'] == 'away'][0]
+                    sc_ = lambda x: (x.get('score') or {}).get('displayValue') if isinstance(x.get('score'), dict) else x.get('score')
+                    key = (ev['date'][:10], hh['team']['id'])
+                    if key in seen or sc_(hh) is None:
+                        continue
+                    seen.add(key)
+                    m.setdefault('h2h', []).append({'d': ev['date'][:10], 'h': hh['team'].get('displayName'), 'a': aa['team'].get('displayName'), 'hid': hh['team']['id'],
+                                                    'sh': sc_(hh), 'sa': sc_(aa), 'comp': f'Saison {season - 1}-{str(season)[2:]}'})
+            m['h2h'] = sorted(m.get('h2h') or [], key=lambda x: x['d'], reverse=True)[:10]
         m['mk'], m['st'], m['fl'] = models(sp, m)
         return m
     with cf.ThreadPoolExecutor(8) as ex:
