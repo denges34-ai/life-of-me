@@ -155,7 +155,7 @@ const tProb=legs=>legs.reduce((s,o)=>s*o.p,1);
 
 /* ---------- state ---------- */
 const COMPS=[...new Set(MAT.map(m=>m.comp))];
-const S=Object.assign({stake:10,mode:'gain',goal:100,todds:10,maxO:0,minO:1.01,maxLegs:20,style:'safe',sports:['foot','nba','nhl'],comps:[],types:['win','dc','tot','btts','hcp','combo'],notStarted:true,theme:null},store.get('cfg',{}),{excl:[],locks:[],res:null,alts:[],det:null});
+const S=Object.assign({stake:10,mode:'gain',goal:100,todds:10,maxO:0,minO:1.01,maxLegs:20,style:'safe',sports:['foot','nba','nhl'],comps:[],types:['win','dc','tot','btts','hcp','combo'],notStarted:true,theme:null},store.get('cfg',{}),{excl:[],locks:[],res:null,alts:[],det:null,strat:null});
 const target=()=>S.mode==='gain'?S.goal/S.stake:S.todds;
 const cfgOf=(extraExcl=[])=>({target:target(),maxO:S.maxO||99,minO:S.minO,maxLegs:S.maxLegs,style:S.style,sports:S.sports,comps:S.comps,types:S.types,notStarted:S.notStarted,excl:[...S.excl,...extraExcl],locks:S.locks});
 function run(){if(!(S.stake>0)||!(target()>1.01)){S.res={err:'Indique une mise et un objectif plus grand que la mise.'};return}
@@ -194,13 +194,108 @@ function factsOf(m){const H=m.h.n,A=m.a.n,F=[],o=m.odds||{};
  if((m.h2h||[]).length){const g=m.h2h;F.push(`Face-à-face : ${g.length} dernier${g.length>1?'s':''} match${g.length>1?'s':''}, ${g.map(x=>`${x.h} ${x.sh}-${x.sa} ${x.a}`).slice(0,3).join(' ; ')}`)}
  if(m.espn)F.push(`Le modèle d'ESPN donne ${nf(m.espn.h.toFixed(0))} % à ${H}`);
  return F}
-function legWhy(o){const m=o.m,H=m.h.n,A=m.a.n,k=o.c.split('&')[0].replace(/[\d.]+$/,''),l5h=(m.last5||{}).h||[],l5a=(m.last5||{}).a||[];
+function legWhy(o){const ev=evidence(o.m,o.c);if(ev.length)return ev[0];return legWhy0(o)}
+function legWhy0(o){const m=o.m,H=m.h.n,A=m.a.n,k=o.c.split('&')[0].replace(/[\d.]+$/,''),l5h=(m.last5||{}).h||[],l5a=(m.last5||{}).a||[];
  const fav=m.sp==='nba'?m.fl[0]>=0:m.fl[0]>=m.fl[1];const T=m.sp==='nba'?m.fl[1]:m.fl[0]+m.fl[1];
  if(k==='H'||k==='HD'||k==='HM'||k==='HP')return `${H} : forme ${formStr(l5h)||'?'}, cote marché ${o.real?'réelle':'estimée'} ${f2(o.od)}`;
  if(k==='A'||k==='DA'||k==='AM'||k==='AP')return `${A} : forme ${formStr(l5a)||'?'}, cote marché ${o.real?'réelle':'estimée'} ${f2(o.od)}`;
  if(k==='O'||k==='U')return `${m.sp==='nba'?'Total attendu':'Buts attendus'} : ${nf(T.toFixed(m.sp==='nba'?0:1))} selon le modèle`;
  if(k==='BTTS'||k==='NBTTS')return `Buts attendus : ${H} ${nf(m.fl[0].toFixed(1))}, ${A} ${nf(m.fl[1].toFixed(1))}`;
  return `Modèle : ${pc(o.p)}`}
+/* ---------- deeper analysis: per-team metrics, signals, evidence, summary ---------- */
+const lineOf=m=>m.sp==='foot'?2.5:m.sp==='nhl'?((m.odds||{}).tot||5.5):((m.odds||{}).tot||Math.round(m.fl[1])+.5);
+function met(m,side){const l=((m.last5||{})[side]||[]).filter(x=>x.gf!=null),n=l.length,L=lineOf(m);
+ const days=(()=>{const ds=((m.last5||{})[side]||[]).map(x=>x.d).filter(Boolean).sort();if(!ds.length)return null;return Math.round((new Date(m.ko.slice(0,10))-new Date(ds.at(-1)))/864e5)})();
+ const tb=(m.tbl||{})[side];
+ return {n,pts:((m.last5||{})[side]||[]).reduce((s,x)=>s+(x.r==='V'?3:x.r==='N'?1:0),0),w:((m.last5||{})[side]||[]).filter(x=>x.r==='V').length,
+  gf:n?l.reduce((s,x)=>s+x.gf,0)/n:null,ga:n?l.reduce((s,x)=>s+x.ga,0)/n:null,ov:l.filter(x=>x.gf+x.ga>L).length,
+  btts:l.filter(x=>x.gf>0&&x.ga>0).length,cs:l.filter(x=>x.ga===0).length,fts:l.filter(x=>x.gf===0).length,days,
+  tb,sgf:tb&&tb.gp?tb.gf/tb.gp:null,sga:tb&&tb.gp?tb.ga/tb.gp:null}}
+const wp=r=>{if(!r)return null;const p=r.split('-').map(Number);if(p.some(isNaN))return null;const g=p.reduce((a,b)=>a+b,0);return g?p[0]/g:null};
+function signals(m){const H=m.h.n,A=m.a.n,a=met(m,'h'),b=met(m,'a'),S=[],o=m.odds||{};
+ const add=(side,txt,w)=>S.push({side,txt,w});
+ if(a.n&&b.n&&Math.abs(a.pts-b.pts)>=5)add(a.pts>b.pts?'h':'a',`Meilleure forme : ${a.pts>b.pts?H:A} a pris ${Math.max(a.pts,b.pts)} points sur 15, contre ${Math.min(a.pts,b.pts)}`,Math.abs(a.pts-b.pts)/15);
+ if(a.tb&&b.tb&&a.tb.lg===b.tb.lg&&Math.abs(+a.tb.rank-+b.tb.rank)>=6)add(+a.tb.rank<+b.tb.rank?'h':'a',`Écart au classement : ${H} ${a.tb.rank}e, ${A} ${b.tb.rank}e de ${a.tb.lg}`,.5);
+ if(a.tb&&b.tb&&a.tb.lg!==b.tb.lg)add(null,`Équipes de divisions différentes : ${H} (${a.tb.lg}) contre ${A} (${b.tb.lg})`,0);
+ if(a.sgf!=null&&b.sgf!=null){const dh=a.sgf-a.sga,da=b.sgf-b.sga;if(Math.abs(dh-da)>=.8)add(dh>da?'h':'a',`Différence de buts par match cette saison : ${H} ${dh>=0?'+':''}${nf(dh.toFixed(1))}, ${A} ${da>=0?'+':''}${nf(da.toFixed(1))}`,.4)}
+ if(m.sp!=='foot'){[['h',a,H],['a',b,A]].forEach(([s,x,n])=>{if(x.days===1)add(s==='h'?'a':'h',`${n} a joué hier soir : deuxième match en deux jours, fatigue possible`,.4)});
+  const hr=wp(m.h.recs&&m.h.recs.home),ar=wp(m.a.recs&&m.a.recs.road);if(hr!=null&&ar!=null&&Math.abs(hr-ar)>=.2)add(hr>ar?'h':'a',`${H} gagne ${pc(hr)} de ses matchs à domicile, ${A} ${pc(ar)} à l'extérieur`,.4)}
+ const outLead=side=>((m.inj||{})[side]||[]).filter(i=>/Absent/.test(i.st)&&((m.lead||{})[side]||[]).some(l=>l.n===i.n));
+ outLead('h').forEach(i=>add('a',`${H} sans ${i.n}, un de ses meilleurs joueurs`,.6));outLead('a').forEach(i=>add('h',`${A} sans ${i.n}, un de ses meilleurs joueurs`,.6));
+ const g=m.goalies||{};if(g.hs&&g.as&&g.hs.sv&&g.as.sv){const d=parseFloat(g.hs.sv)-parseFloat(g.as.sv);if(Math.abs(d)>=.015)add(d>0?'h':'a',`Gardien : ${d>0?g.h:g.a} arrête ${nf((Math.max(+g.hs.sv,+g.as.sv)*100).toFixed(1))} % des tirs, ${d>0?g.a:g.h} ${nf((Math.min(+g.hs.sv,+g.as.sv)*100).toFixed(1))} %`,.4)}
+ if(o.mlH0!=null&&o.mlH!=null){const d=dec(o.mlH)-dec(o.mlH0);if(Math.abs(d)>=.08)add(d<0?'h':'a',`Mouvement de cote : ${H} passe de ${f2(dec(o.mlH0))} à ${f2(dec(o.mlH))}, l'argent va sur ${d<0?H:A}`,.3)}
+ const hh=m.h2h||[];if(hh.length>=3){const wH=hh.filter(x=>(x.h===m.h.full?+x.sh>+x.sa:+x.sa>+x.sh)).length,wA=hh.filter(x=>(x.h===m.a.full?+x.sh>+x.sa:+x.sa>+x.sh)).length;
+  if(Math.abs(wH-wA)>=2)add(wH>wA?'h':'a',`Face-à-face : ${wH>wA?H:A} a gagné ${Math.max(wH,wA)} des ${hh.length} derniers duels`,.3)}
+ if(m.espn){const mk=prob(m.sp,m.mk||m.fl,'H')*100;if(Math.abs(m.espn.h-mk)>=8)add(m.espn.h>mk?'h':'a',`Le modèle d'ESPN donne ${nf(m.espn.h.toFixed(0))} % à ${H}, le marché ${nf(mk.toFixed(0))} %`,.3)}
+ return S.sort((x,y)=>y.w-x.w)}
+function evidence(m,c){const H=m.h.n,A=m.a.n,a=met(m,'h'),b=met(m,'a'),k=c.split('&')[0].replace(/[\d.]+$/,''),n=parseFloat(c.split('&')[0].replace(/^[A-Z]+/,'')),E=[],hh=m.h2h||[];
+ const u=m.sp==='nba'?'points':'buts';
+ if(k==='O'||k==='U'){const ab=(x,L)=>x.n?((m.last5[x===a?'h':'a']||[]).filter(y=>y.gf!=null&&(k==='O'?y.gf+y.ga>L:y.gf+y.ga<L)).length):0;
+  if(a.n)E.push(`${H} : ${ab(a,n)} de ses ${a.n} derniers matchs avec ${k==='O'?'plus':'moins'} de ${nf(n)} ${u} (moyenne ${nf((a.gf+a.ga).toFixed(1))})`);
+  if(b.n)E.push(`${A} : ${ab(b,n)} de ses ${b.n} derniers matchs avec ${k==='O'?'plus':'moins'} de ${nf(n)} ${u} (moyenne ${nf((b.gf+b.ga).toFixed(1))})`);
+  if(hh.length){const c2=hh.filter(x=>k==='O'?+x.sh+ +x.sa>n:+x.sh+ +x.sa<n).length;E.push(`Face-à-face : ${c2} des ${hh.length} derniers avec ${k==='O'?'plus':'moins'} de ${nf(n)} ${u}`)}
+  if(a.sgf!=null&&b.sgf!=null)E.push(`Saison : ${H} ${nf((a.sgf+a.sga).toFixed(1))} ${u} par match (marqués + encaissés), ${A} ${nf((b.sgf+b.sga).toFixed(1))}`);
+  E.push(`Total attendu par Flair : ${nf((m.sp==='nba'?m.fl[1]:m.fl[0]+m.fl[1]).toFixed(m.sp==='nba'?0:1))} ${u}`)}
+ else if(k==='BTTS'||k==='NBTTS'){if(a.n)E.push(`${H} : les deux équipes ont marqué dans ${a.btts} de ses ${a.n} derniers matchs, ${a.cs} sans encaisser, ${a.fts} sans marquer`);
+  if(b.n)E.push(`${A} : les deux équipes ont marqué dans ${b.btts} de ses ${b.n} derniers matchs, ${b.cs} sans encaisser, ${b.fts} sans marquer`);
+  if(hh.length)E.push(`Face-à-face : les deux équipes ont marqué ${hh.filter(x=>+x.sh>0&&+x.sa>0).length} fois sur ${hh.length}`);
+  E.push(`Buts attendus : ${H} ${nf(m.fl[0].toFixed(2))}, ${A} ${nf(m.fl[1].toFixed(2))}`)}
+ else{const side=/^(H|HD|HM|HP)$/.test(k)?'h':'a',T=side==='h'?H:A,x=side==='h'?a:b,y=side==='h'?b:a,O=side==='h'?A:H;
+  if(x.n)E.push(`${T} : ${x.w} victoire${x.w>1?'s':''} sur ${x.n}, ${nf(x.gf.toFixed(1))} ${u} marqués et ${nf(x.ga.toFixed(1))} encaissés par match récemment`);
+  if(y.n)E.push(`${O} : ${y.w} victoire${y.w>1?'s':''} sur ${y.n}, ${nf(y.gf.toFixed(1))} marqués et ${nf(y.ga.toFixed(1))} encaissés`);
+  if(x.tb&&y.tb)E.push(`Classement : ${T} ${x.tb.rank}e de ${x.tb.lg} (${x.tb.pts} pts en ${x.tb.gp} matchs), ${O} ${y.tb.rank}e de ${y.tb.lg}`);
+  if(m.sp!=='foot'){const r1=side==='h'?(m.h.recs||{}).home:(m.a.recs||{}).road,r2=side==='h'?(m.a.recs||{}).road:(m.h.recs||{}).home;if(r1&&r2)E.push(`${T} ${side==='h'?'à domicile':'à l\'extérieur'} : ${r1} · ${O} ${side==='h'?'à l\'extérieur':'à domicile'} : ${r2}`)}
+  signals(m).filter(s=>s.side===side).slice(0,2).forEach(s=>E.push(s.txt));
+  signals(m).filter(s=>s.side&&s.side!==side).slice(0,1).forEach(s=>E.push('À surveiller : '+s.txt.charAt(0).toLowerCase()+s.txt.slice(1)))}
+ return E}
+function synth(m){const H=m.h.n,A=m.a.n,pH=prob(m.sp,m.mk||m.fl,'H'),pA=prob(m.sp,m.mk||m.fl,'A'),fav=pH>=pA?H:A,pf=Math.max(pH,pA),sg=signals(m);
+ const pro=sg.filter(s=>s.side===(pH>=pA?'h':'a')).length,con=sg.filter(s=>s.side&&s.side!==(pH>=pA?'h':'a')).length;
+ let t=`Favori du marché : ${fav}, avec ${pc(pf)} de chances de gagner${m.sp==='foot'?` (match nul ${pc(prob(m.sp,m.mk||m.fl,'D'))})`:''}. `;
+ t+=pro&&!con?`Les données vont dans le même sens : ${sg.filter(s=>s.side===(pH>=pA?'h':'a')).slice(0,2).map(s=>s.txt.charAt(0).toLowerCase()+s.txt.slice(1)).join(' ; ')}. `:
+   con&&!pro?`Mais plusieurs signaux vont contre lui : ${sg.filter(s=>s.side&&s.side!==(pH>=pA?'h':'a')).slice(0,2).map(s=>s.txt.charAt(0).toLowerCase()+s.txt.slice(1)).join(' ; ')}. Prudence sur la victoire sèche. `:
+   pro&&con?`Les signaux sont partagés (${pro} pour, ${con} contre) : un pari qui couvre plusieurs issues est plus sûr ici. `:'Peu de signaux nets au-delà des cotes. ';
+ const T=m.sp==='nba'?m.fl[1]:m.fl[0]+m.fl[1];t+=m.sp==='nba'?`Total attendu : ${nf(T.toFixed(0))} points.`:`Buts attendus : ${nf(T.toFixed(1))}${m.sp==='foot'?`, score le plus probable ${topScores(m.fl)[0][0]}`:''}.`;
+ return t}
+/* ---------- strategist: safest way to spend the stake to reach the goal ---------- */
+function stratCfg(target,excl){return {target,maxO:S.maxO||99,minO:S.minO,maxLegs:S.maxLegs,style:'safe',sports:S.sports,comps:S.comps,types:S.types,notStarted:S.notStarted,excl:[...excl],locks:[]}}
+function plan(name,desc,tickets,covers){
+ /* tickets: [{stake,legs,od,p}] independent unless covers (shared core, exclusive pivots) */
+ const G=S.mode==='gain'?S.goal:S.stake*S.todds,St=S.stake;let pGoal=0,pBack=0,pZero=0,ev=0;
+ if(covers){const pc_=covers.pCore;pGoal=pc_*covers.pPiv;pBack=pGoal;pZero=1-pGoal;ev=tickets.reduce((s,t)=>s+t.stake*t.od*t.p,0)}
+ else{const k=tickets.length;for(let mask=0;mask<(1<<k);mask++){let pr=1,pay=0;for(let i=0;i<k;i++){if(mask>>i&1){pr*=tickets[i].p;pay+=tickets[i].stake*tickets[i].od}else pr*=1-tickets[i].p}
+  if(pay>=G*.97)pGoal+=pr;if(pay>=St)pBack+=pr;if(pay===0)pZero+=pr}ev=tickets.reduce((s,t)=>s+t.stake*t.od*t.p,0)}
+ return {name,desc,tickets,pGoal,pBack,pZero,ev}}
+function strategist(done){
+ const G=S.mode==='gain'?S.goal:S.stake*S.todds,St=S.stake,T=G/St,steps=[],plans=[];
+ const tk=(stake,r)=>r&&({stake,legs:r.legs,od:r.od,p:tProb(r.legs)});
+ steps.push(()=>{const r=compose(stratCfg(T,[]));if(r)plans.push(plan('Un seul ticket','Toute la mise sur le ticket le plus probable.',[tk(St,r)]))});
+ steps.push(()=>{const r1=compose(stratCfg(2*T,[]));if(!r1)return;const r2=compose(stratCfg(2*T,r1.legs.map(o=>o.m.id)));if(r2)plans.push(plan('Deux tickets séparés','Mise coupée en deux. Chaque ticket rapporte l\'objectif à lui seul, sur des matchs différents.',[tk(St/2,r1),tk(St/2,r2)]))});
+ steps.push(()=>{const a=compose(stratCfg(3*T,[]));if(!a)return;const b=compose(stratCfg(3*T,a.legs.map(o=>o.m.id)));if(!b)return;const c=compose(stratCfg(3*T,[...a.legs,...b.legs].map(o=>o.m.id)));if(c)plans.push(plan('Trois tickets séparés','Mise coupée en trois, trois tickets indépendants.',[tk(St/3,a),tk(St/3,b),tk(St/3,c)]))});
+ steps.push(()=>{const big=compose(stratCfg(2*T,[]));if(!big)return;const safe=compose(stratCfg(2,big.legs.map(o=>o.m.id)));if(safe)plans.push(plan('Sécurité + objectif','La moitié sur un ticket à cote 2 qui rembourse la mise, l\'autre moitié sur un ticket qui vise l\'objectif.',[tk(St/2,big),tk(St/2,safe)]))});
+ steps.push(()=>{/* cover both outcomes of one match, shared core */
+  const now=Date.now(),piv=[];MAT.filter(m=>S.sports.includes(m.sp)&&(!S.comps.length||S.comps.includes(m.comp))&&(!S.notStarted||m.k.getTime()>now)).forEach(m=>{
+   const O=c=>m.opts.find(o=>o.c===c),o=m.odds||{},pairs=m.sp==='foot'?[['H','DA'],['A','HD']]:[['H','A']];if(o.tot!=null)pairs.push(['O'+o.tot,'U'+o.tot]);
+   pairs.forEach(([x,y])=>{const a=O(x),b=O(y);if(a&&b&&a.od<=(S.maxO||99)&&b.od<=(S.maxO||99))piv.push({m,a,b,over:1/a.od+1/b.od})})});
+  piv.sort((x,y)=>x.over-y.over);let best=null;
+  for(const v of piv.slice(0,5)){const need=G*(v.a.od+v.b.od)/(St*v.a.od*v.b.od);const core=compose(stratCfg(need,[v.m.id]));if(!core)continue;const pCore=tProb(core.legs),pPiv=Math.min(1,v.a.p+v.b.p);
+   if(!best||pCore*pPiv>best.pCore*best.pPiv)best={v,core,pCore,pPiv}}
+  if(best){const {v,core}=best,s1=St*v.b.od/(v.a.od+v.b.od),s2=St-s1;
+   plans.push(plan('Couverture',`Deux tickets avec les mêmes sélections, sauf ${v.m.h.n} – ${v.m.a.n} où chacun prend une issue différente. Un des deux est sûr de passer sur ce match.`,
+    [{stake:s1,legs:[...core.legs,v.a],od:core.od*v.a.od,p:best.pCore*v.a.p},{stake:s2,legs:[...core.legs,v.b],od:core.od*v.b.od,p:best.pCore*v.b.p}],{pCore:best.pCore,pPiv:best.pPiv}))}});
+ let i=0;const next=()=>{if(i<steps.length){try{steps[i]()}catch(e){}i++;$('stratProg')&&($('stratProg').textContent=`Calcul… ${i}/${steps.length}`);setTimeout(next,10)}else done(plans.sort((a,b)=>b.pGoal-a.pGoal||a.tickets.length-b.tickets.length))};
+ setTimeout(next,10)}
+function stratView(){const P=S.strat;if(P==='run')return `<div class="card"><h3>Stratège de mise</h3><p class="hint" id="stratProg">Calcul…</p></div>`;if(!P)return '';
+ if(!P.length)return `<div class="card"><h3>Stratège de mise</h3><p class="hint">Aucun plan possible avec ces réglages.</p></div>`;
+ const G=S.mode==='gain'?S.goal:S.stake*S.todds,b=P[0],single=P.find(p=>p.name==='Un seul ticket');
+ const why=b.name==='Un seul ticket'?`Découper la mise oblige chaque ticket à viser une cote plus haute, donc à ajouter des sélections : chaque sélection ajoute la marge du bookmaker, et la chance d'atteindre ${chf(G)} baisse.`:
+  `Ici, ${b.name.toLowerCase()} donne plus de chances d'atteindre ${chf(G)} que le ticket unique${single?` (${pc(b.pGoal)} contre ${pc(single.pGoal)})`:''}.`;
+ return `<div class="card" id="strat"><h3>Stratège de mise</h3><p style="margin:0 0 6px;font-size:14px">Pour transformer <b>${chf(S.stake)}</b> en <b>${chf(G)}</b>, le plus sûr est : <b>${b.name.toLowerCase()}</b> (${pc(b.pGoal)} de chances).</p><p class="hint" style="margin-bottom:8px">${why}</p>
+ <table><tr><th>Plan</th><th class="n">Objectif atteint</th><th class="n">Mise récupérée</th><th class="n">Tout perdu</th></tr>${P.map((p,i)=>`<tr><td>${i===0?'<b>':''}${esc(p.name)}${i===0?'</b> ✓':''}</td><td class="n">${pc(p.pGoal)}</td><td class="n">${pc(p.pBack)}</td><td class="n">${pc(p.pZero)}</td></tr>`).join('')}</table>
+ ${P.map((p,i)=>`<details style="margin-top:10px" ${i===0?'open':''}><summary>${esc(p.name)} · ${pc(p.pGoal)}</summary><p class="hint">${esc(p.desc)} Retour moyen attendu : ${chf(p.ev)} pour ${chf(S.stake)} misés.</p>
+  ${p.tickets.map((t,j)=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>Ticket ${j+1} · mise ${chf(t.stake)}</b><span class="num">${f2(t.od)}</span></div><small style="color:var(--mute)">Gain ${chf(t.stake*t.od)} · chance ${pc(t.p)}</small>
+   <ul class="fx" style="margin-top:6px">${t.legs.map(o=>`<li>${esc(o.lab)} <span class="num">${f2(o.od)}</span> <small style="color:var(--mute)">· ${esc(o.m.h.n)} – ${esc(o.m.a.n)} ${hhmm(o.m.k)}</small></li>`).join('')}</ul></div>`).join('')}
+  <button class="btn bs wide" style="margin-top:6px" data-a="scopy" data-v="${i}">Copier ce plan</button></details>`).join('')}</div>`}
+
 /* ---------- render ---------- */
 const chipRow=(arr,cur,act,fmt=x=>x)=>arr.map(v=>`<button class="chip ${(Array.isArray(cur)?cur.includes(v[0]??v):cur===(v[0]??v))?'on':''}" data-a="${act}" data-v="${esc(v[0]??v)}">${esc(fmt(v[1]??v))}</button>`).join('');
 function render(){
@@ -212,13 +307,15 @@ function render(){
   <label class="lab">Mon objectif</label><div class="seg"><button class="${S.mode==='gain'?'on':''}" data-a="mode" data-v="gain">Gain visé (CHF)</button><button class="${S.mode==='odds'?'on':''}" data-a="mode" data-v="odds">Cote visée</button></div>
   <input id="goal" type="number" min="1" step="${S.mode==='gain'?1:.1}" inputmode="decimal" style="margin-top:8px" value="${S.mode==='gain'?S.goal:S.todds}">
   <p class="hint">${S.mode==='gain'?`Cote nécessaire : <b>${f2(T)}</b>`:`Gain si le ticket passe : <b>${chf(S.stake*T)}</b>`}</p>
+  <label class="lab">Sport du combiné</label><div class="chips">${(()=>{const now=Date.now(),cnt=sp=>MAT.filter(m=>m.sp===sp&&(!S.notStarted||m.k.getTime()>now)).length,all=S.sports.length===3;
+   return `<button class="chip ${all?'on':''}" data-a="sp1" data-v="all">Tous les sports</button>`+['foot','nba','nhl'].map(sp=>`<button class="chip ${!all&&S.sports.includes(sp)?'on':''}" data-a="sp1" data-v="${sp}">${SPI[sp]} ${SPN[sp]} (${cnt(sp)})</button>`).join('')})()}</div>
+  <p class="hint">Touche un sport pour ne garder que lui, puis d'autres pour les ajouter.</p>
   <label class="lab">Cote maximum par sélection</label><div class="chips">${chipRow([[0,'Aucune'],[1.2,'1.20'],[1.3,'1.30'],[1.4,'1.40'],[1.5,'1.50'],[1.7,'1.70'],[2,'2.00'],[3,'3.00']],S.maxO,'maxO')}<input id="maxOc" type="number" step="0.05" min="1.05" inputmode="decimal" placeholder="Autre" style="width:92px;padding:6px 10px;font-size:14px" value="${[0,1.2,1.3,1.4,1.5,1.7,2,3].includes(S.maxO)?'':S.maxO}"></div>
   <label class="lab">Cote minimum par sélection</label><div class="chips">${chipRow([[1.01,'Aucune'],[1.1,'1.10'],[1.2,'1.20'],[1.3,'1.30'],[1.5,'1.50']],S.minO,'minO')}</div>
   <label class="lab">Nombre de sélections maximum : ${S.maxLegs}</label><input id="maxLegs" type="range" min="1" max="30" value="${S.maxLegs}" style="width:100%">
   <label class="lab">Style</label><div class="seg"><button class="${S.style==='safe'?'on':''}" data-a="style" data-v="safe">Le plus sûr</button><button class="${S.style==='eq'?'on':''}" data-a="style" data-v="eq">Équilibré</button><button class="${S.style==='val'?'on':''}" data-a="style" data-v="val">Value</button></div>
   <p class="hint">${{safe:'Maximise la chance que le ticket passe. Souvent avec peu de sélections : chaque sélection en plus ajoute la marge du bookmaker.',eq:'Chance élevée, en préférant les cotes un peu trop généreuses.',val:'Cherche surtout les cotes au-dessus de leur valeur juste. Plus risqué.'}[S.style]}</p>
-  <details style="margin-top:14px"><summary>Filtres (sports, compétitions, paris)</summary>
-   <label class="lab">Sports</label><div class="chips">${chipRow([['foot','⚽ Foot'],['nba','🏀 NBA'],['nhl','🏒 NHL']],S.sports,'sport')}</div>
+  <details style="margin-top:14px"><summary>Filtres (compétitions, types de paris)</summary>
    <label class="lab">Compétitions ${S.comps.length?'':'(toutes)'}</label><div class="chips">${chipRow(COMPS,S.comps,'comp')}</div>
    <label class="lab">Types de paris</label><div class="chips">${chipRow(TYPES,S.types,'type')}</div>
    <label class="lab" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ns" ${S.notStarted?'checked':''}> Seulement les matchs pas encore commencés</label>
@@ -244,7 +341,8 @@ function ticketView(){const r=S.res;if(r.err)return `<div class="card"><div clas
   <span class="acts"><button class="mini" data-a="open" data-v="${o.m.id}">Analyse</button><button class="mini ${S.locks.includes(o)?'on':''}" data-a="lock" data-v="${o.m.id}|${o.c}">${S.locks.includes(o)?'🔒 Gardée':'Garder'}</button><button class="mini" data-a="excl" data-v="${o.m.id}">Remplacer</button></span></div>`).join('')}
  <div class="row" style="margin-top:12px"><button class="btn bs" style="flex:1" data-a="copy">Copier le ticket</button><button class="btn bs" style="flex:1" data-a="reset">Tout recalculer</button></div>
  ${S.excl.length?`<p class="hint">${S.excl.length} match${S.excl.length>1?'s':''} écarté${S.excl.length>1?'s':''}. « Tout recalculer » les remet.</p>`:''}</div>
- ${alts?`<div class="card"><h3>Autres tickets possibles</h3>${alts}</div>`:''}`}
+ ${alts?`<div class="card"><h3>Autres tickets possibles</h3>${alts}</div>`:''}
+ ${S.strat?stratView():`<button class="btn bp wide" style="margin-bottom:12px" data-a="strat">🧠 Stratège : la façon la plus sûre de répartir ma mise</button>`}`}
 function review(){const R=DATA.review;if(!R)return '<div class="card"><p class="hint">Pas de bilan disponible.</p></div>';
  const ok=R.picks.filter(x=>x.ok).length;
  return `<div class="card"><p style="margin:0 0 8px"><b class="big num">${ok}/${R.picks.length}</b> pronos gagnants le ${dayName(R.date).replace(/^\w+ /,'')} (${pc(ok/R.picks.length)}).</p>
@@ -258,12 +356,27 @@ function analysis(m){const H=m.h.n,A=m.a.n,o=m.odds||{},fl=m.fl,mk=m.mk||fl,F=fa
  const fm=l=>`<span class="form">${(l||[]).map(x=>`<span class="f${x.r}" title="${esc(x.vs)} ${esc(x.s)}">${x.r}</span>`).join('')}</span>`;
  const inj=side=>{const l=((m.inj||{})[side]||[]);return l.length?l.map(i=>`<li><b>${esc(i.n)}</b>${i.pos?' ('+esc(i.pos)+')':''} : ${esc(i.st)}${i.why?' · '+esc(i.why):''}</li>`).join(''):'<li>Aucune absence signalée</li>'};
  return `<button class="back" data-a="close">‹ Retour</button>
- <p class="sub" style="margin:4px 0 0">${SPI[m.sp]} ${esc(m.comp)}${m.note?' · '+esc(m.note):''} · ${dayName(m.ko.slice(0,10))} ${hhmm(m.k)}${m.venue?' · '+esc(m.venue):''}</p>
+ <p class="sub" style="margin:4px 0 0">${SPI[m.sp]} ${esc(m.comp)}${m.note?' · '+esc(m.note):''} · ${new Intl.DateTimeFormat('fr-CH',{weekday:'long',day:'numeric',month:'long'}).format(m.k)} ${hhmm(m.k)}${m.venue?' · '+esc(m.venue):''}</p>
  <div class="vs"><div><span class="bdg" style="--c:${m.h.c}">${esc(m.h.ab)}</span><br><b>${esc(H)}</b><br><small style="color:var(--mute)">${esc(m.h.rec||'')}</small></div><span class="num" style="color:var(--mute)">VS</span><div><span class="bdg" style="--c:${m.a.c}">${esc(m.a.ab)}</span><br><b>${esc(A)}</b><br><small style="color:var(--mute)">${esc(m.a.rec||'')}</small></div></div>
  ${(()=>{const rec=m.opts.filter(x=>x.p>=.55&&x.od>=1.15).sort((a,b)=>(Math.log(b.p)+.6*Math.log(b.p*b.od))-(Math.log(a.p)+.6*Math.log(a.p*a.od)))[0];if(!rec)return '';const e=rec.p*rec.od-1;
   return `<div class="card" style="border:2px solid var(--b)"><small style="color:var(--mute)">Le pari conseillé par Flair sur ce match</small><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b style="font-size:18px">${esc(rec.lab)}</b><span class="num" style="font-size:24px">${f2(rec.od)}</span></div>
   <p style="margin:6px 0 0;font-size:14px">Chance selon Flair <b>${pc(rec.p)}</b> · cote juste ${f2(1/rec.p)} · ${e>0?`<span class="pill pw">value +${Math.round(e*100)} %</span>`:`<span class="pill pm">sans value</span>`} · ${rec.real?'cote DraftKings':'cote estimée'}</p>
-  <p class="hint">${esc(legWhy(rec))}. Fiabilité des données : ${'★'.repeat(m.cf)}${'☆'.repeat(5-m.cf)}</p></div>`})()}
+  <ul class="fx" style="margin-top:8px">${evidence(m,rec.c).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="hint">Fiabilité des données : ${'★'.repeat(m.cf)}${'☆'.repeat(5-m.cf)}</p></div>`})()}
+ <div class="card"><h3>Synthèse</h3><p style="margin:0;font-size:14.5px">${esc(synth(m))}</p></div>
+ ${(()=>{const a=met(m,'h'),b=met(m,'a'),u=m.sp==='nba'?'pts':'buts',L=lineOf(m),g=m.goalies||{};const R=[];
+  const r=(l,x,y)=>R.push(`<tr><td>${l}</td><td class="n">${x??'–'}</td><td class="n">${y??'–'}</td></tr>`);
+  if(a.tb||b.tb)r('Classement',a.tb?`${a.tb.rank}e ${esc(a.tb.lg)}`:null,b.tb?`${b.tb.rank}e ${esc(b.tb.lg)}`:null);
+  if(a.sgf!=null||b.sgf!=null)r(`${u} marqués / encaissés par match (saison)`,a.sgf!=null?`${nf(a.sgf.toFixed(1))} / ${nf(a.sga.toFixed(1))}`:null,b.sgf!=null?`${nf(b.sgf.toFixed(1))} / ${nf(b.sga.toFixed(1))}`:null);
+  r('Points pris sur les 5 derniers',a.n?a.pts+' / 15':null,b.n?b.pts+' / 15':null);
+  r(`${u} marqués / encaissés (5 derniers)`,a.n?`${nf(a.gf.toFixed(1))} / ${nf(a.ga.toFixed(1))}`:null,b.n?`${nf(b.gf.toFixed(1))} / ${nf(b.ga.toFixed(1))}`:null);
+  r(`Matchs à plus de ${nf(L)} ${u} (5 derniers)`,a.n?a.ov+' / '+a.n:null,b.n?b.ov+' / '+b.n:null);
+  if(m.sp==='foot'){r('Les deux équipes ont marqué',a.n?a.btts+' / '+a.n:null,b.n?b.btts+' / '+b.n:null);r('Sans encaisser',a.n?a.cs+' / '+a.n:null,b.n?b.cs+' / '+b.n:null);r('Sans marquer',a.n?a.fts+' / '+a.n:null,b.n?b.fts+' / '+b.n:null)}
+  else{r('À domicile / à l\'extérieur',(m.h.recs||{}).home,(m.a.recs||{}).road)}
+  r('Jours depuis le dernier match',a.days,b.days);
+  if(g.hs||g.as)r('Gardien (arrêts, buts encaissés par match)',g.hs?`${esc(g.h)} ${g.hs.sv} · ${g.hs.gaa}`:null,g.as?`${esc(g.a)} ${g.as.sv} · ${g.as.gaa}`:null);
+  if(m.sp!=='foot')r('Absents',((m.inj||{}).h||[]).filter(i=>/Absent/.test(i.st)).length,((m.inj||{}).a||[]).filter(i=>/Absent/.test(i.st)).length);
+  return `<div class="card"><h3>Comparatif</h3><table><tr><th></th><th class="n">${esc(m.h.n)}</th><th class="n">${esc(m.a.n)}</th></tr>${R.join('')}</table></div>`})()}
+ ${(()=>{const sg=signals(m);if(!sg.length)return '';return `<div class="card"><h3>Les signaux</h3><ul class="fx">${sg.map(s=>`<li>${s.side?`<span class="pill ${s.side==='h'?'pw':'pg'}">avantage ${esc(s.side==='h'?m.h.n:m.a.n)}</span> `:''}${esc(s.txt)}</li>`).join('')}</ul></div>`})()}
  <div class="card"><h3>Ce que disent les cotes</h3>${o.prov?`<table><tr><th>${esc(o.prov)}</th><th class="n">${esc(H)}</th>${o.mlD!=null?'<th class="n">Nul</th>':''}<th class="n">${esc(A)}</th></tr>
   <tr><td>Cote</td><td class="n">${o.mlH!=null?f2(dec(o.mlH)):'–'}</td>${o.mlD!=null?`<td class="n">${f2(dec(o.mlD))}</td>`:''}<td class="n">${o.mlA!=null?f2(dec(o.mlA)):'–'}</td></tr>
   <tr><td>Chance réelle (marge retirée)</td><td class="n">${pc(prob(m.sp,mk,'H'))}</td>${o.mlD!=null?`<td class="n">${pc(prob(m.sp,mk,'D'))}</td>`:''}<td class="n">${pc(prob(m.sp,mk,'A'))}</td></tr></table>
@@ -298,10 +411,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='sport'){S.sports=toggle(S.sports,v);if(!S.sports.length)S.sports=[v]}
  else if(a==='comp'){S.comps=toggle(S.comps,v)}
  else if(a==='type'){S.types=toggle(S.types,v);if(!S.types.length)S.types=[v]}
- else if(a==='go'){S.excl=[];S.locks=[];run();render();setTimeout(()=>{const t=document.querySelector('.tk')||document.querySelector('.alert');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},30);return}
- else if(a==='excl'){S.excl.push(v);run()}
+ else if(a==='sp1'){const all=S.sports.length===3;if(v==='all')S.sports=['foot','nba','nhl'];else if(all)S.sports=[v];else{S.sports=toggle(S.sports,v);if(!S.sports.length)S.sports=['foot','nba','nhl']}S.strat=null}
+ else if(a==='strat'){S.strat='run';render();strategist(p=>{S.strat=p;render();const e=$('strat');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})});return}
+ else if(a==='scopy'){const p=S.strat[+v];const txt=p.tickets.map((t,j)=>`Ticket ${j+1} (mise ${chf(t.stake)}, cote ${f2(t.od)}) :\n`+t.legs.map(o=>`- ${o.m.h.n} – ${o.m.a.n} : ${o.lab} @ ${f2(o.od)}`).join('\n')).join('\n\n');
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Plan copié'),()=>toast('Copie impossible sur cet appareil'));return}
+ else if(a==='go'){S.excl=[];S.locks=[];S.strat=null;run();render();setTimeout(()=>{const t=document.querySelector('.tk')||document.querySelector('.alert');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},30);return}
+ else if(a==='excl'){S.excl.push(v);run();S.strat=null}
  else if(a==='lock'){const [id,c]=v.split('|'),o=S.res.legs.find(x=>x.m.id===id&&x.c===c);if(S.locks.includes(o))S.locks=S.locks.filter(x=>x!==o);else S.locks.push(o);toast(S.locks.includes(o)?'Sélection gardée au prochain calcul':'Sélection libérée');render();return}
- else if(a==='reset'){S.excl=[];S.locks=[];run()}
+ else if(a==='reset'){S.excl=[];S.locks=[];run();S.strat=null}
  else if(a==='alt'){const r=S.alts[+v];S.alts[+v]=S.res;S.res=r}
  else if(a==='copy'){const r=S.res;const txt=r.legs.map(o=>`${o.m.h.n} – ${o.m.a.n} (${hhmm(o.m.k)}) : ${o.lab} @ ${f2(o.od)}`).join('\n')+`\nCote totale ${f2(r.od)} · mise ${chf(S.stake)} · gain ${chf(S.stake*r.od)}`;
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Ticket copié'),()=>toast('Copie impossible sur cet appareil'));return}

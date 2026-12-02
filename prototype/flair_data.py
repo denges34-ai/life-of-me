@@ -147,8 +147,14 @@ def parse_summary(sp, s, home_id, away_id):
     for t in s.get('lastFiveGames') or []:
         side = 'h' if t['team']['id'] == home_id else 'a'
         ev = []
+        tid = t['team']['id']
         for e in t.get('events', [])[:5]:
-            ev.append({'r': {'W': 'V', 'D': 'N', 'L': 'D', 'T': 'N'}.get(e.get('gameResult'), '?'), 's': e.get('score', ''),
+            try:
+                hs, as_ = int(e.get('homeTeamScore')), int(e.get('awayTeamScore'))
+                gf, ga = (hs, as_) if e.get('homeTeamId') == tid else (as_, hs)
+            except (TypeError, ValueError):
+                gf = ga = None
+            ev.append({'r': {'W': 'V', 'D': 'N', 'L': 'D', 'T': 'N'}.get(e.get('gameResult'), '?'), 's': e.get('score', ''), 'gf': gf, 'ga': ga,
                        'vs': (e.get('opponent') or {}).get('displayName', ''), 'at': e.get('atVs', ''),
                        'd': (e.get('gameDate') or '')[:10], 'comp': e.get('competitionName') or ''})
         lf[side] = ev
@@ -212,7 +218,10 @@ def parse_summary(sp, s, home_id, away_id):
     for side, key in (('h', 'homeTeam'), ('a', 'awayTeam')):
         g = (s.get('goalies') or {}).get(key) or {}
         if g.get('athletes'):
-            gl[side] = g['athletes'][0].get('displayName')
+            ath = g['athletes'][0]
+            gs = {x.get('abbreviation'): x.get('displayValue') for x in ath.get('statistics') or []}
+            gl[side] = ath.get('displayName')
+            gl[side + 's'] = {'gaa': gs.get('GAA'), 'sv': gs.get('SV%'), 'gp': gs.get('GP'), 'w': gs.get('WINS')}
     out['goalies'] = gl
     # preview, predictor
     art = s.get('article') or {}
@@ -256,6 +265,10 @@ def models(sp, m):
                 gp = (std.get(side) or {}).get('gp')
                 return float(s) / float(gp) if s and gp and float(gp) > 0 else None
             gfh, gah, gfa, gaa = pg('h', 'totalGoals'), pg('h', 'goalsConceded'), pg('a', 'totalGoals'), pg('a', 'goalsConceded')
+            tb = m.get('tbl') or {}
+            if tb.get('h') and tb.get('a') and tb['h']['gp'] and tb['a']['gp']:
+                gfh, gah = tb['h']['gf'] / tb['h']['gp'], tb['h']['ga'] / tb['h']['gp']
+                gfa, gaa = tb['a']['gf'] / tb['a']['gp'], tb['a']['ga'] / tb['a']['gp']
             if None not in (gfh, gah, gfa, gaa):
                 stm = [round(.5 * (gfh + gaa) * 1.1, 3), round(.5 * (gfa + gah) * .9, 3)]
         elif sp == 'nhl':
@@ -289,6 +302,24 @@ def fetch_day(date):
             return job, get(f'{API}/{path}/scoreboard?dates={d8}').get('events', [])
         except Exception:
             return job, []
+    # league tables (goals for / against) for every soccer league, to read cup teams too
+    tables = {}
+    def tb(lg):
+        try:
+            d = get(f'https://site.api.espn.com/apis/v2/sports/soccer/{lg}/standings')
+        except Exception:
+            return
+        for ch in d.get('children') or [d]:
+            ents = (ch.get('standings') or {}).get('entries', [])
+            for e in ents:
+                st = {x['name']: x.get('displayValue') for x in e.get('stats', [])}
+                try:
+                    tables[e['team']['id']] = {'lg': SOCCER[lg], 'rank': st.get('rank'), 'gp': int(st.get('gamesPlayed') or 0), 'gf': int(st.get('pointsFor') or 0),
+                                               'ga': int(st.get('pointsAgainst') or 0), 'pts': st.get('points'), 'rec': st.get('overall'), 'n': len(ents)}
+                except ValueError:
+                    pass
+    with cf.ThreadPoolExecutor(8) as ex:
+        list(ex.map(tb, [lg for lg in SOCCER if not any(k in lg for k in ('pokal', 'copa', 'coppa', 'coupe', '.fa', 'league_cup', 'uefa'))]))
     events = []
     with cf.ThreadPoolExecutor(8) as ex:
         for job, evs in ex.map(sb, jobs):
@@ -308,6 +339,8 @@ def fetch_day(date):
             m.update(parse_summary(sp, s, H['team']['id'], A['team']['id']))
         except Exception as ex:
             m['err'] = str(ex)[:80]
+        if sp == 'foot':
+            m['tbl'] = {k: tables[t['team']['id']] for k, t in (('h', H), ('a', A)) if t['team']['id'] in tables}
         m['mk'], m['st'], m['fl'] = models(sp, m)
         return m
     with cf.ThreadPoolExecutor(8) as ex:
