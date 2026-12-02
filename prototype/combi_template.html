@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flair Combiné</title>
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f6fb,#0a1020);--card:light-dark(#ffffff,#141c30);--ink:light-dark(#0e1730,#e8edf7);--mute:light-dark(#4b5570,#a9b4ca);
+ --line:light-dark(#e4e8f1,#232d45);--seg:light-dark(#e9edf5,#1a2337);--b:light-dark(#2457e6,#6b95ff);--bs:light-dark(#e6edff,#18264a);
+ --win:light-dark(#12804a,#34d17f);--ws:light-dark(#e3f5ec,#123323);--lose:light-dark(#c9372c,#ff7a70);--ls:light-dark(#fde9e7,#3a1a18);
+ --gold:light-dark(#8a6500,#f2c14e);--gds:light-dark(#fff3d1,#33290f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}h2{font-size:19px;margin:26px 0 10px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.lab{display:block;font-size:13.5px;font-weight:600;color:var(--mute);margin:14px 0 6px}.lab:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=number],input[type=text],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.inl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--b);border-color:var(--b);color:#fff}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--seg);border-radius:12px;padding:3px;gap:3px}
+.seg button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:var(--mute);border-radius:9px;padding:8px 6px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px 16px;cursor:pointer;font-size:16px}
+.bp{background:var(--b);color:#fff}.bs{background:var(--seg);color:var(--ink)}.wide{width:100%}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.num{font-variant-numeric:tabular-nums;font-weight:800}
+.tk{border:2px solid var(--b)}
+.tkh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tkh div{background:var(--seg);border-radius:12px;padding:8px 10px}.tkh small{display:block;font-size:12px;color:var(--mute)}.tkh .num{font-size:20px}
+.leg{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 0;border-top:1px solid var(--line)}
+.leg b{font-size:15px}.leg .m{font-size:13px;color:var(--mute)}.leg .why{font-size:13px;color:var(--win);grid-column:1/-1}
+.leg .od{font-size:19px;text-align:right}.leg .acts{grid-column:1/-1;display:flex;gap:6px;margin-top:4px}
+.mini{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+.mini.on{background:var(--gds);border-color:var(--gold)}
+.leg>span{display:block}.pb{display:block;height:6px;background:var(--seg);border-radius:99px;overflow:hidden;margin-top:6px}.pb i{display:block;height:100%;border-radius:99px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.pw{background:var(--ws);color:var(--win)}.pl{background:var(--ls);color:var(--lose)}.pm{background:var(--seg);color:var(--mute)}.pg{background:var(--gds);color:var(--gold)}
+.alert{display:flex;gap:10px;background:var(--gds);border-radius:14px;padding:12px;font-size:14px;margin:10px 0}
+.mrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left}
+.mrow small{color:var(--mute);font-size:12.5px;display:block}.mrow .r{text-align:right;flex:none;font-size:13px}
+details>summary{cursor:pointer;font-weight:700;list-style:none}details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:' ▾';color:var(--mute)}details[open]>summary::after{content:' ▴'}
+/* sheet */
+.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:20;display:none}.sheet.open{display:block}
+.back{font:inherit;font-weight:700;color:var(--b);background:none;border:0;padding:6px 0;cursor:pointer;font-size:16px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;margin:8px 0}
+.bdg{display:inline-flex;width:46px;height:46px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;background:var(--c)}
+.tw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
+.form{display:inline-flex;gap:3px}.form span{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+.fV{background:var(--win)}.fN{background:#8a94a8}.fD{background:var(--lose)}.f\?{background:#8a94a8}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:600;font-size:12.5px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+ul.fx{margin:0;padding-left:18px;font-size:14px;display:grid;gap:5px}
+.legal{font-size:12.5px;color:var(--mute);text-align:center;margin-top:24px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:30}.toast.show{opacity:1}
+.big{font-size:30px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="sheet" id="sheet"><div class="wrap" id="sheetIn"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+(()=>{
+const DATA=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=x=>x.toFixed(2);
+const nf=x=>String(x).replace('.',',');
+const chf=x=>'CHF '+(Math.round(x*100)/100).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\.00$/,'.–');
+const pc=x=>Math.round(x*100)+' %';
+const hhmm=d=>d.toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'});
+const dayName=s=>new Intl.DateTimeFormat('fr-CH',{weekday:'long',day:'numeric',month:'long'}).format(new Date(s+'T12:00:00'));
+const dec=am=>am>0?1+am/100:1+100/Math.abs(am);
+const SPN={foot:'Foot',nba:'NBA',nhl:'NHL'};
+const SPI={foot:'⚽',nba:'🏀',nhl:'🏒'};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2400)};
+const store={get(k,d){try{const v=localStorage.getItem('fc-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('fc-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- match model ---------- */
+const FACT=[1];for(let i=1;i<16;i++)FACT[i]=FACT[i-1]*i;
+const pmf=(l,k)=>Math.exp(-l)*l**k/FACT[k];
+const PHI=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),q=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-q:q};
+const tok=(t,h,a)=>{const n=parseFloat(t.replace(/^[A-Z]+/,''));
+ switch(t.replace(/[\d.]+$/,'')){case 'H':return h>a;case 'A':return a>h;case 'D':return h===a;case 'HD':return h>=a;case 'DA':return a>=h;case 'HA':return h!==a;
+ case 'BTTS':return h>0&&a>0;case 'NBTTS':return !(h>0&&a>0);case 'O':return h+a>n;case 'U':return h+a<n;
+ case 'HM':return h-a>n;case 'AM':return a-h>n;case 'HP':return a-h<n;case 'AP':return h-a<n}return false};
+const ok=(c,h,a)=>c.split('&').every(t=>tok(t,h,a));
+function prob(sp,par,c){const [x,y]=par;
+ if(sp==='nba'){const sm=12.5,st=17.5;return c.split('&').reduce((acc,t)=>{const n=parseFloat(t.replace(/^[A-Z]+/,'')),k=t.replace(/[\d.]+$/,'');
+  const P=k==='H'?1-PHI(-x/sm):k==='A'?PHI(-x/sm):k==='HM'?1-PHI((n-x)/sm):k==='AM'?PHI((-n-x)/sm):k==='HP'?1-PHI((-n-x)/sm):k==='AP'?PHI((n-x)/sm):k==='O'?1-PHI((n-y)/st):PHI((n-y)/st);return acc*P},1)}
+ let p=0;for(let i=0;i<12;i++)for(let j=0;j<12;j++){const w=pmf(x,i)*pmf(y,j);
+  if(sp==='nhl'&&i===j){const ph=x/(x+y);p+=w*(ph*ok(c,i+1,j)+(1-ph)*ok(c,i,j+1))}else p+=w*ok(c,i,j)}return p}
+function topScores(par){const s=[];for(let i=0;i<6;i++)for(let j=0;j<6;j++)s.push([i+'-'+j,pmf(par[0],i)*pmf(par[1],j)]);return s.sort((a,b)=>b[1]-a[1]).slice(0,5)}
+
+/* ---------- markets ---------- */
+const TYPES=[['win','Victoire'],['dc','Double chance'],['tot','Plus / moins'],['btts','Les deux marquent'],['hcp','Handicap'],['combo','Victoire + buts']];
+function label(m,c){const H=m.h.n,A=m.a.n,u=m.sp==='nba'?'points':'buts';
+ return c.split('&').map((t,i)=>{const n=parseFloat(t.replace(/^[A-Z]+/,'')),k=t.replace(/[\d.]+$/,'');
+  const s=k==='H'?`Victoire ${H}`:k==='A'?`Victoire ${A}`:k==='D'?'Match nul':k==='HD'?`${H} ou nul`:k==='DA'?`Nul ou ${A}`:k==='HA'?`${H} ou ${A} (pas de nul)`:
+   k==='BTTS'?'les deux équipes marquent':k==='NBTTS'?'au moins une équipe ne marque pas':k==='O'?`plus de ${nf(n)} ${u}`:k==='U'?`moins de ${nf(n)} ${u}`:
+   k==='HM'?(m.sp==='nba'?`${H} −${nf(n)} (handicap)`:`${H} gagne par ${Math.ceil(n)} buts ou plus`):k==='AM'?(m.sp==='nba'?`${A} −${nf(n)} (handicap)`:`${A} gagne par ${Math.ceil(n)} buts ou plus`):
+   k==='HP'?`${H} +${nf(n)} (handicap)`:`${A} +${nf(n)} (handicap)`;return i?s:s[0].toUpperCase()+s.slice(1)}).join(' et ')}
+function realOdds(m,c){const o=m.odds||{};if(!o.prov)return null;const sp=m.sp,spr=o.spr;
+ if(c==='H'&&o.mlH!=null)return dec(o.mlH);if(c==='A'&&o.mlA!=null)return dec(o.mlA);if(c==='D'&&o.mlD!=null)return dec(o.mlD);
+ if(o.tot!=null&&c==='O'+o.tot&&o.ov)return dec(o.ov);if(o.tot!=null&&c==='U'+o.tot&&o.un)return dec(o.un);
+ if(spr!=null&&sp!=='foot'&&o.sprH&&o.sprA){const L=Math.abs(spr);
+  if(spr<0){if(c==='HM'+L)return dec(o.sprH);if(c==='AP'+L)return dec(o.sprA)}else if(spr>0){if(c==='AM'+L)return dec(o.sprA);if(c==='HP'+L)return dec(o.sprH)}}
+ return null}
+function codesFor(m){const L=[],add=(c,t)=>L.push([c,t]);
+ if(m.sp==='foot'){['H','D','A'].forEach(c=>add(c,'win'));['HD','DA','HA'].forEach(c=>add(c,'dc'));[.5,1.5,2.5,3.5,4.5].forEach(n=>{add('O'+n,'tot');if(n>.5)add('U'+n,'tot')});
+  add('BTTS','btts');add('NBTTS','btts');add('H&O1.5','combo');add('A&O1.5','combo');add('H&BTTS','combo');add('A&BTTS','combo');add('HD&O1.5','combo');add('DA&O1.5','combo');add('HM1.5','hcp');add('AM1.5','hcp')}
+ else if(m.sp==='nhl'){add('H','win');add('A','win');[4.5,5.5,6.5,7.5].forEach(n=>{add('O'+n,'tot');add('U'+n,'tot')});add('HM1.5','hcp');add('AM1.5','hcp');add('HP1.5','hcp');add('AP1.5','hcp');add('HP2.5','hcp');add('AP2.5','hcp')}
+ else{add('H','win');add('A','win');const T=Math.round(m.mk?m.mk[1]:m.fl[1]);[-20,-15,-10,-5,0,5,10,15,20].forEach(d=>{add('O'+(T+d-.5),'tot');add('U'+(T+d+.5),'tot')});
+  const s=Math.round(Math.abs(m.mk?m.mk[0]:m.fl[0]));const fav=(m.mk?m.mk[0]:m.fl[0])>=0?'H':'A',dog=fav==='H'?'A':'H';
+  [s-6,s-3,s,s+3,s+6].filter(v=>v>=1).forEach(v=>add(fav+'M'+(v-.5),'hcp'));[s-6,s-3,s,s+3,s+6,s+10].filter(v=>v>=1).forEach(v=>add(dog+'P'+(v+.5),'hcp'))}
+ return L}
+const MAT=DATA.matches.filter(m=>m.fl);
+const lum=c=>{const n=parseInt(c.slice(1),16);if(isNaN(n))return 0;return (.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255};
+MAT.forEach(m=>{m.k=new Date(m.ko);[m.h,m.a].forEach(t=>{if(!/^#[0-9a-f]{6}$/i.test(t.c)||lum(t.c)>.8)t.c='#3a4a6b'});
+ const real=m.odds&&m.odds.prov;
+ m.cf=Math.min(5,Math.max(1,Math.round((real?2:0)+(m.last5&&m.last5.h&&m.last5.h.length?1:0)+(m.st?1:0)+((m.h2h||[]).length?.5:0)+(m.inj&&Object.keys(m.inj).length?.5:0))));
+ m.opts=codesFor(m).map(([c,t])=>{const pf=prob(m.sp,m.fl,c),pm=prob(m.sp,m.mk||m.fl,c),ro=realOdds(m,c);
+  const od=ro||Math.max(1.01,Math.round(100/(pm*1.08))/100);return {m,c,t,p:pf,pm,od,real:!!ro,lab:label(m,c)}}).filter(o=>o.p>.03&&o.p<.995&&o.od>=1.02)});
+/* ---------- optimizer: best ticket for a target odds ---------- */
+function compose(cfg){
+ const now=Date.now(),T=cfg.target,lockIds=new Set(cfg.locks.map(l=>l.m.id));
+ const pool=MAT.filter(m=>cfg.sports.includes(m.sp)&&(cfg.comps.length===0||cfg.comps.includes(m.comp))&&!cfg.excl.includes(m.id)&&!lockIds.has(m.id)&&(!cfg.notStarted||m.k.getTime()>now))
+  .map(m=>({m,o:m.opts.filter(o=>cfg.types.includes(o.t)&&o.od<=cfg.maxO+1e-9&&o.od>=cfg.minO-1e-9)})).filter(x=>x.o.length);
+ const w={safe:0,eq:.6,val:2}[cfg.style];
+ const sc=o=>Math.log(o.p)+w*Math.log(o.p*o.od)-(o.real?0:.02)-(o.m.cf<=2?.03:0);
+ const lockLog=cfg.locks.reduce((s,o)=>s+Math.log(o.od),0),t=Math.log(T)-lockLog,K=Math.max(0,cfg.maxLegs-cfg.locks.length);
+ if(t<=0.005)return {legs:[...cfg.locks],od:Math.exp(lockLog)};
+ const step=.01,tol=Math.log(1.08),B=Math.ceil((t+tol)/step)+1,W=B+1,N=(K+1)*W;
+ let dp=new Float64Array(N).fill(-Infinity);dp[0]=0;const ch=[];
+ for(const x of pool){const nd=dp.slice(),cc=new Int16Array(N),opts=x.o.map(o=>[Math.round(Math.log(o.od)/step),sc(o)]);
+  for(let k=0;k<K;k++)for(let b=0;b<W;b++){const v=dp[k*W+b];if(v===-Infinity)continue;
+   for(let i=0;i<opts.length;i++){const nb=Math.min(B,b+opts[i][0]),idx=(k+1)*W+nb,nv=v+opts[i][1];if(nv>nd[idx]){nd[idx]=nv;cc[idx]=i+1}}}
+  dp=nd;ch.push(cc)}
+ const lo=Math.max(0,Math.floor((t-.005)/step));let best=null;
+ for(let k=1;k<=K;k++)for(let b=lo;b<=B;b++){const v=dp[k*W+b];if(v>-Infinity&&(!best||v>best[0]))best=[v,k,b]}
+ if(!best)return null;
+ let [,k,b]=best;const legs=[];
+ for(let i=pool.length-1;i>=0&&k>0;i--){const c=ch[i][k*W+b];if(c){const o=pool[i].o[c-1];legs.push(o);k--;b=Math.max(0,b-Math.round(Math.log(o.od)/step))}}
+ const all=[...cfg.locks,...legs.reverse()];return {legs:all,od:all.reduce((s,o)=>s*o.od,1)}}
+const tProb=legs=>legs.reduce((s,o)=>s*o.p,1);
+
+/* ---------- state ---------- */
+const COMPS=[...new Set(MAT.map(m=>m.comp))];
+const S=Object.assign({stake:10,mode:'gain',goal:100,todds:10,maxO:0,minO:1.01,maxLegs:20,style:'safe',sports:['foot','nba','nhl'],comps:[],types:['win','dc','tot','btts','hcp','combo'],notStarted:true,theme:null},store.get('cfg',{}),{excl:[],locks:[],res:null,alts:[],det:null});
+const target=()=>S.mode==='gain'?S.goal/S.stake:S.todds;
+const cfgOf=(extraExcl=[])=>({target:target(),maxO:S.maxO||99,minO:S.minO,maxLegs:S.maxLegs,style:S.style,sports:S.sports,comps:S.comps,types:S.types,notStarted:S.notStarted,excl:[...S.excl,...extraExcl],locks:S.locks});
+function run(){if(!(S.stake>0)||!(target()>1.01)){S.res={err:'Indique une mise et un objectif plus grand que la mise.'};return}
+ const r=compose(cfgOf());if(!r){S.res={err:diagnose()};S.alts=[];return}
+ S.res=r;S.alts=[];const weak=r.legs.filter(o=>!S.locks.includes(o)).slice().sort((a,b)=>a.p-b.p);
+ const seen=new Set([key(r)]);for(const o of weak.slice(0,4)){if(S.alts.length>=2)break;const a=compose(cfgOf([o.m.id]));if(a&&!seen.has(key(a))){seen.add(key(a));S.alts.push(a)}}
+ store.set('cfg',{stake:S.stake,mode:S.mode,goal:S.goal,todds:S.todds,maxO:S.maxO,minO:S.minO,maxLegs:S.maxLegs,style:S.style,sports:S.sports,comps:S.comps,types:S.types,notStarted:S.notStarted,theme:S.theme})}
+const key=r=>r.legs.map(o=>o.m.id+o.c).sort().join('|');
+function diagnose(){const T=target(),mx=S.maxO||99,now=Date.now();
+ const avail=MAT.filter(m=>S.sports.includes(m.sp)&&(!S.comps.length||S.comps.includes(m.comp))&&(!S.notStarted||m.k.getTime()>now)&&m.opts.some(o=>S.types.includes(o.t)&&o.od<=mx&&o.od>=S.minO)).length;
+ const need=mx<99?Math.ceil(Math.log(T)/Math.log(mx)):1;
+ if(!avail)return 'Aucun match ne correspond à tes filtres (sports, compétitions, types de paris, cotes).';
+ if(need>Math.min(avail,S.maxLegs))return `Avec des cotes de ${f2(mx)} au maximum, il faut au moins ${need} sélections pour atteindre une cote de ${f2(T)}. Il n'y a que ${avail} matchs disponibles avec tes filtres${S.maxLegs<need?` et tu limites le ticket à ${S.maxLegs} sélections`:''}. Monte la cote max par sélection, ajoute des sports ou baisse l'objectif.`;
+ return `Impossible de tomber sur une cote de ${f2(T)} avec ces réglages. Essaie d'élargir les types de paris ou les compétitions.`}
+
+/* ---------- analysis text ---------- */
+const formStr=l=>(l||[]).map(x=>x.r).join('');
+const pts=l=>(l||[]).reduce((s,x)=>s+(x.r==='V'?3:x.r==='N'?1:0),0);
+function pg(m,side,key){const st=(m.stats||{})[side]||{},gp=+((m.std||{})[side]||{}).gp;const v=+st[key];return gp>0&&!isNaN(v)?v/gp:null}
+function factsOf(m){const H=m.h.n,A=m.a.n,F=[],o=m.odds||{};
+ const l5h=(m.last5||{}).h,l5a=(m.last5||{}).a;
+ if(l5h&&l5h.length){const w=l5h.filter(x=>x.r==='V').length;F.push(`${H} : ${w} victoire${w>1?'s':''} sur ses ${l5h.length} derniers matchs (${formStr(l5h)})`)}
+ if(l5a&&l5a.length){const w=l5a.filter(x=>x.r==='V').length;F.push(`${A} : ${w} victoire${w>1?'s':''} sur ses ${l5a.length} derniers matchs (${formStr(l5a)})`)}
+ const sh=(m.std||{}).h,sa=(m.std||{}).a;
+ if(sh&&sa&&m.sp==='foot')F.push(`Classement : ${H} ${sh.rank}e (${sh.pts} pts en ${sh.gp} matchs), ${A} ${sa.rank}e (${sa.pts} pts en ${sa.gp} matchs)`);
+ if(m.sp==='foot'){const a=pg(m,'h','totalGoals'),b=pg(m,'h','goalsConceded'),c=pg(m,'a','totalGoals'),d=pg(m,'a','goalsConceded');
+  if(a!=null&&c!=null)F.push(`Buts par match cette saison : ${H} ${nf(a.toFixed(1))} marqués / ${nf(b.toFixed(1))} encaissés, ${A} ${nf(c.toFixed(1))} / ${nf(d.toFixed(1))}`)}
+ if(m.sp==='nhl'){const s=m.stats||{};if(s.h&&s.a)F.push(`Buts par match : ${H} ${nf(s.h.avgGoals)} marqués / ${nf(s.h.avgGoalsAgainst)} encaissés, ${A} ${nf(s.a.avgGoals)} / ${nf(s.a.avgGoalsAgainst)}`);
+  if(m.goalies&&(m.goalies.h||m.goalies.a))F.push(`Gardiens annoncés : ${m.goalies.h||'?'} (${H}), ${m.goalies.a||'?'} (${A})`)}
+ if(m.sp==='nba'){const s=m.stats||{};if(s.h&&s.a)F.push(`Points par match : ${H} ${nf(s.h.avgPoints)} marqués / ${nf(s.h.avgPointsAgainst)} encaissés, ${A} ${nf(s.a.avgPoints)} / ${nf(s.a.avgPointsAgainst)}`);
+  if(m.h.recs&&m.h.recs.home&&m.a.recs&&m.a.recs.road)F.push(`${H} à domicile : ${m.h.recs.home} · ${A} à l'extérieur : ${m.a.recs.road}`)}
+ const outH=((m.inj||{}).h||[]).filter(i=>/Absent/.test(i.st)),outA=((m.inj||{}).a||[]).filter(i=>/Absent/.test(i.st));
+ const star=(side,lst)=>lst.filter(i=>((m.lead||{})[side]||[]).some(l=>l.n===i.n)).map(i=>i.n);
+ const sH=star('h',outH),sA=star('a',outA);if(sH.length)F.push(`${H} privé de ${sH.join(', ')}, un de ses meilleurs joueurs`);if(sA.length)F.push(`${A} privé de ${sA.join(', ')}, un de ses meilleurs joueurs`);
+ if(o.mlH0!=null&&o.mlH!=null&&Math.abs(dec(o.mlH0)-dec(o.mlH))>=.05)F.push(`La cote de ${H} est passée de ${f2(dec(o.mlH0))} à ${f2(dec(o.mlH))} depuis l'ouverture : ${dec(o.mlH)<dec(o.mlH0)?'l\'argent va sur '+H:'le marché croit moins en '+H}`);
+ if((m.h2h||[]).length){const g=m.h2h;F.push(`Face-à-face : ${g.length} dernier${g.length>1?'s':''} match${g.length>1?'s':''}, ${g.map(x=>`${x.h} ${x.sh}-${x.sa} ${x.a}`).slice(0,3).join(' ; ')}`)}
+ if(m.espn)F.push(`Le modèle d'ESPN donne ${nf(m.espn.h.toFixed(0))} % à ${H}`);
+ return F}
+function legWhy(o){const m=o.m,H=m.h.n,A=m.a.n,k=o.c.split('&')[0].replace(/[\d.]+$/,''),l5h=(m.last5||{}).h||[],l5a=(m.last5||{}).a||[];
+ const fav=m.sp==='nba'?m.fl[0]>=0:m.fl[0]>=m.fl[1];const T=m.sp==='nba'?m.fl[1]:m.fl[0]+m.fl[1];
+ if(k==='H'||k==='HD'||k==='HM'||k==='HP')return `${H} : forme ${formStr(l5h)||'?'}, cote marché ${o.real?'réelle':'estimée'} ${f2(o.od)}`;
+ if(k==='A'||k==='DA'||k==='AM'||k==='AP')return `${A} : forme ${formStr(l5a)||'?'}, cote marché ${o.real?'réelle':'estimée'} ${f2(o.od)}`;
+ if(k==='O'||k==='U')return `${m.sp==='nba'?'Total attendu':'Buts attendus'} : ${nf(T.toFixed(m.sp==='nba'?0:1))} selon le modèle`;
+ if(k==='BTTS'||k==='NBTTS')return `Buts attendus : ${H} ${nf(m.fl[0].toFixed(1))}, ${A} ${nf(m.fl[1].toFixed(1))}`;
+ return `Modèle : ${pc(o.p)}`}
+/* ---------- render ---------- */
+const chipRow=(arr,cur,act,fmt=x=>x)=>arr.map(v=>`<button class="chip ${(Array.isArray(cur)?cur.includes(v[0]??v):cur===(v[0]??v))?'on':''}" data-a="${act}" data-v="${esc(v[0]??v)}">${esc(fmt(v[1]??v))}</button>`).join('');
+function render(){
+ const T=target(),r=S.res;
+ $('app').innerHTML=`<div class="top"><h1>Flair Combiné</h1><button class="chip" data-a="theme">${S.theme==='dark'?'☀︎ Clair':'☾ Sombre'}</button></div>
+ <p class="sub">${dayName(DATA.date)} · ${MAT.length} matchs analysés avec les cotes réelles</p>
+ <div class="card">
+  <label class="lab" for="stake">Je mise (CHF)</label><input id="stake" type="number" min="1" step="1" inputmode="decimal" value="${S.stake}"><div class="chips" style="margin-top:8px">${chipRow([5,10,20,50,100],S.stake,'stake')}</div>
+  <label class="lab">Mon objectif</label><div class="seg"><button class="${S.mode==='gain'?'on':''}" data-a="mode" data-v="gain">Gain visé (CHF)</button><button class="${S.mode==='odds'?'on':''}" data-a="mode" data-v="odds">Cote visée</button></div>
+  <input id="goal" type="number" min="1" step="${S.mode==='gain'?1:.1}" inputmode="decimal" style="margin-top:8px" value="${S.mode==='gain'?S.goal:S.todds}">
+  <p class="hint">${S.mode==='gain'?`Cote nécessaire : <b>${f2(T)}</b>`:`Gain si le ticket passe : <b>${chf(S.stake*T)}</b>`}</p>
+  <label class="lab">Cote maximum par sélection</label><div class="chips">${chipRow([[0,'Aucune'],[1.2,'1.20'],[1.3,'1.30'],[1.4,'1.40'],[1.5,'1.50'],[1.7,'1.70'],[2,'2.00'],[3,'3.00']],S.maxO,'maxO')}<input id="maxOc" type="number" step="0.05" min="1.05" inputmode="decimal" placeholder="Autre" style="width:92px;padding:6px 10px;font-size:14px" value="${[0,1.2,1.3,1.4,1.5,1.7,2,3].includes(S.maxO)?'':S.maxO}"></div>
+  <label class="lab">Cote minimum par sélection</label><div class="chips">${chipRow([[1.01,'Aucune'],[1.1,'1.10'],[1.2,'1.20'],[1.3,'1.30'],[1.5,'1.50']],S.minO,'minO')}</div>
+  <label class="lab">Nombre de sélections maximum : ${S.maxLegs}</label><input id="maxLegs" type="range" min="1" max="30" value="${S.maxLegs}" style="width:100%">
+  <label class="lab">Style</label><div class="seg"><button class="${S.style==='safe'?'on':''}" data-a="style" data-v="safe">Le plus sûr</button><button class="${S.style==='eq'?'on':''}" data-a="style" data-v="eq">Équilibré</button><button class="${S.style==='val'?'on':''}" data-a="style" data-v="val">Value</button></div>
+  <p class="hint">${{safe:'Maximise la chance que le ticket passe. Souvent avec peu de sélections : chaque sélection en plus ajoute la marge du bookmaker.',eq:'Chance élevée, en préférant les cotes un peu trop généreuses.',val:'Cherche surtout les cotes au-dessus de leur valeur juste. Plus risqué.'}[S.style]}</p>
+  <details style="margin-top:14px"><summary>Filtres (sports, compétitions, paris)</summary>
+   <label class="lab">Sports</label><div class="chips">${chipRow([['foot','⚽ Foot'],['nba','🏀 NBA'],['nhl','🏒 NHL']],S.sports,'sport')}</div>
+   <label class="lab">Compétitions ${S.comps.length?'':'(toutes)'}</label><div class="chips">${chipRow(COMPS,S.comps,'comp')}</div>
+   <label class="lab">Types de paris</label><div class="chips">${chipRow(TYPES,S.types,'type')}</div>
+   <label class="lab" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ns" ${S.notStarted?'checked':''}> Seulement les matchs pas encore commencés</label>
+  </details>
+  <button class="btn bp wide" style="margin-top:16px" data-a="go">Composer mon ticket</button>
+ </div>
+ ${r?ticketView():''}
+ <h2>Bilan d'hier</h2>${review()}
+ <h2>Les matchs du jour</h2>${matchList()}
+ <p class="legal">Cotes DraftKings via ESPN (marché américain) : la cote de ton opérateur suisse peut être différente, vérifie-la avant de jouer. Probabilités calculées par le modèle de Flair, pas des garanties. Réservé aux 18 ans et plus. SOS Jeu : 0800 040 080.</p>`;
+ bindInputs()}
+function ticketView(){const r=S.res;if(r.err)return `<div class="card"><div class="alert">⚠️<span>${r.err}</span></div></div>`;
+ const T=target(),p=tProb(r.legs),pay=S.stake*r.od,ev=p*r.od-1,risk=p>=.5?['pw','Risque faible']:p>=.25?['pg','Risque moyen']:p>=.08?['pl','Risque élevé']:['pl','Très risqué'];
+ const alts=S.alts.map((a,i)=>`<button class="mrow" data-a="alt" data-v="${i}"><span><b>Variante ${i+1}</b><small>${a.legs.length} sélections · ${a.legs.map(o=>o.m.h.n+'–'+o.m.a.n).slice(0,3).join(', ')}${a.legs.length>3?'…':''}</small></span><span class="r"><span class="num" style="font-size:17px">${f2(a.od)}</span><br>${pc(tProb(a.legs))}</span></button>`).join('');
+ return `<h2>Ton ticket</h2><div class="card tk">
+ <div class="tkh"><div><small>Cote totale</small><span class="num">${f2(r.od)}</span></div><div><small>Gain si ça passe</small><span class="num">${chf(pay).replace('CHF ','')}</span></div><div><small>Chance (Flair)</small><span class="num">${pc(p)}</span></div></div>
+ <div class="row" style="justify-content:space-between"><span class="pill ${risk[0]}">${risk[1]}</span><span class="pill ${ev>0?'pw':'pm'}">${ev>0?'Value +'+Math.round(ev*100)+' %':'Rendement '+Math.round(ev*100)+' %'}</span><span class="pill pm">${r.legs.length} sélection${r.legs.length>1?'s':''}</span></div>
+ ${r.legs.length>=6&&ev<-.15?`<div class="alert">ℹ️<span>Avec ${r.legs.length} sélections, les marges des bookmakers s'additionnent : en moyenne, ce ticket rend ${Math.round((1+ev)*100)} % de la mise. Moins de sélections à cote plus haute, c'est plus de chances pour le même gain.</span></div>`:''}
+ ${r.od<T*.97?`<div class="alert">ℹ️<span>Cote un peu sous l'objectif (${f2(T)}) avec les sélections gardées.</span></div>`:''}
+ ${r.legs.map(o=>`<div class="leg"><span><b>${esc(o.lab)}</b><br><span class="m">${SPI[o.m.sp]} ${esc(o.m.h.n)} – ${esc(o.m.a.n)} · ${hhmm(o.m.k)} · ${esc(o.m.comp)}</span></span><span class="od num">${f2(o.od)}<br><small style="font-size:11px;font-weight:600;color:var(--mute)">${o.real?'DraftKings':'estimée'}</small></span>
+  <span class="why">${esc(legWhy(o))}</span>
+  <span style="grid-column:1/-1"><span class="pb"><i style="width:${o.p*100}%;background:${o.p>=.8?'var(--win)':o.p>=.6?'var(--b)':'var(--gold)'}"></i></span><small style="font-size:12px;color:var(--mute)">Chance selon Flair : ${pc(o.p)} · cote juste ${f2(1/o.p)}</small></span>
+  <span class="acts"><button class="mini" data-a="open" data-v="${o.m.id}">Analyse</button><button class="mini ${S.locks.includes(o)?'on':''}" data-a="lock" data-v="${o.m.id}|${o.c}">${S.locks.includes(o)?'🔒 Gardée':'Garder'}</button><button class="mini" data-a="excl" data-v="${o.m.id}">Remplacer</button></span></div>`).join('')}
+ <div class="row" style="margin-top:12px"><button class="btn bs" style="flex:1" data-a="copy">Copier le ticket</button><button class="btn bs" style="flex:1" data-a="reset">Tout recalculer</button></div>
+ ${S.excl.length?`<p class="hint">${S.excl.length} match${S.excl.length>1?'s':''} écarté${S.excl.length>1?'s':''}. « Tout recalculer » les remet.</p>`:''}</div>
+ ${alts?`<div class="card"><h3>Autres tickets possibles</h3>${alts}</div>`:''}`}
+function review(){const R=DATA.review;if(!R)return '<div class="card"><p class="hint">Pas de bilan disponible.</p></div>';
+ const ok=R.picks.filter(x=>x.ok).length;
+ return `<div class="card"><p style="margin:0 0 8px"><b class="big num">${ok}/${R.picks.length}</b> pronos gagnants le ${dayName(R.date).replace(/^\w+ /,'')} (${pc(ok/R.picks.length)}).</p>
+ <p class="hint" style="margin-bottom:10px">${esc(R.lesson)}</p>
+ ${R.calib?`<p style="margin:12px 0 4px;font-size:14px"><b>Test du modèle sur les ${R.calib.matches} matchs d'hier</b> (${R.calib.n} paris possibles) : la chance annoncée correspond à ce qui s'est passé.</p><table><tr><th>Chance annoncée</th><th class="n">Paris</th><th class="n">Annoncé</th><th class="n">Réel</th></tr>${R.calib.rows.map(x=>`<tr><td>${x[0]}</td><td class="n">${x[1]}</td><td class="n">${x[2]} %</td><td class="n"><b>${x[3]} %</b></td></tr>`).join('')}</table>`:''}
+ <details style="margin-top:10px"><summary>Voir les pronos d'hier</summary><table><tr><th>Match</th><th>Prono</th><th class="n">Score</th><th></th></tr>${R.picks.map(x=>`<tr><td>${esc(x.match)}</td><td>${esc(x.pick)}</td><td class="n">${esc(x.score)}</td><td>${x.ok?'<span class="pill pw">✓</span>':'<span class="pill pl">✗</span>'}</td></tr>`).join('')}</table></details></div>`}
+function matchList(){const by={};MAT.forEach(m=>{(by[m.comp]=by[m.comp]||[]).push(m)});
+ return Object.entries(by).map(([c,ms])=>`<details class="card"><summary>${SPI[ms[0].sp]} ${esc(c)} <span class="pill pm">${ms.length}</span></summary>${ms.map(m=>{const o=m.odds||{};return `<button class="mrow" data-a="open" data-v="${m.id}"><span><b>${esc(m.h.n)} – ${esc(m.a.n)}</b><small>${hhmm(m.k)} · ${'★'.repeat(m.cf)}${'☆'.repeat(5-m.cf)}</small></span><span class="r">${o.mlH!=null?`${f2(dec(o.mlH))}${o.mlD!=null?' · '+f2(dec(o.mlD)):''} · ${f2(dec(o.mlA))}`:'—'}</span></button>`}).join('')}</details>`).join('')}
+function analysis(m){const H=m.h.n,A=m.a.n,o=m.odds||{},fl=m.fl,mk=m.mk||fl,F=factsOf(m);
+ const best=m.opts.filter(x=>x.p>=.5).sort((a,b)=>(b.p*b.od)-(a.p*a.od)).slice(0,8);
+ const fm=l=>`<span class="form">${(l||[]).map(x=>`<span class="f${x.r}" title="${esc(x.vs)} ${esc(x.s)}">${x.r}</span>`).join('')}</span>`;
+ const inj=side=>{const l=((m.inj||{})[side]||[]);return l.length?l.map(i=>`<li><b>${esc(i.n)}</b>${i.pos?' ('+esc(i.pos)+')':''} : ${esc(i.st)}${i.why?' · '+esc(i.why):''}</li>`).join(''):'<li>Aucune absence signalée</li>'};
+ return `<button class="back" data-a="close">‹ Retour</button>
+ <p class="sub" style="margin:4px 0 0">${SPI[m.sp]} ${esc(m.comp)}${m.note?' · '+esc(m.note):''} · ${dayName(m.ko.slice(0,10))} ${hhmm(m.k)}${m.venue?' · '+esc(m.venue):''}</p>
+ <div class="vs"><div><span class="bdg" style="--c:${m.h.c}">${esc(m.h.ab)}</span><br><b>${esc(H)}</b><br><small style="color:var(--mute)">${esc(m.h.rec||'')}</small></div><span class="num" style="color:var(--mute)">VS</span><div><span class="bdg" style="--c:${m.a.c}">${esc(m.a.ab)}</span><br><b>${esc(A)}</b><br><small style="color:var(--mute)">${esc(m.a.rec||'')}</small></div></div>
+ ${(()=>{const rec=m.opts.filter(x=>x.p>=.55&&x.od>=1.15).sort((a,b)=>(Math.log(b.p)+.6*Math.log(b.p*b.od))-(Math.log(a.p)+.6*Math.log(a.p*a.od)))[0];if(!rec)return '';const e=rec.p*rec.od-1;
+  return `<div class="card" style="border:2px solid var(--b)"><small style="color:var(--mute)">Le pari conseillé par Flair sur ce match</small><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b style="font-size:18px">${esc(rec.lab)}</b><span class="num" style="font-size:24px">${f2(rec.od)}</span></div>
+  <p style="margin:6px 0 0;font-size:14px">Chance selon Flair <b>${pc(rec.p)}</b> · cote juste ${f2(1/rec.p)} · ${e>0?`<span class="pill pw">value +${Math.round(e*100)} %</span>`:`<span class="pill pm">sans value</span>`} · ${rec.real?'cote DraftKings':'cote estimée'}</p>
+  <p class="hint">${esc(legWhy(rec))}. Fiabilité des données : ${'★'.repeat(m.cf)}${'☆'.repeat(5-m.cf)}</p></div>`})()}
+ <div class="card"><h3>Ce que disent les cotes</h3>${o.prov?`<table><tr><th>${esc(o.prov)}</th><th class="n">${esc(H)}</th>${o.mlD!=null?'<th class="n">Nul</th>':''}<th class="n">${esc(A)}</th></tr>
+  <tr><td>Cote</td><td class="n">${o.mlH!=null?f2(dec(o.mlH)):'–'}</td>${o.mlD!=null?`<td class="n">${f2(dec(o.mlD))}</td>`:''}<td class="n">${o.mlA!=null?f2(dec(o.mlA)):'–'}</td></tr>
+  <tr><td>Chance réelle (marge retirée)</td><td class="n">${pc(prob(m.sp,mk,'H'))}</td>${o.mlD!=null?`<td class="n">${pc(prob(m.sp,mk,'D'))}</td>`:''}<td class="n">${pc(prob(m.sp,mk,'A'))}</td></tr></table>
+  <p class="hint">${o.tot!=null?`Ligne de total : ${nf(o.tot)} ${m.sp==='nba'?'points':'buts'}${o.ov?` (plus ${f2(dec(o.ov))}, moins ${f2(dec(o.un))})`:''}.`:''}${o.spr!=null&&m.sp!=='foot'?` Handicap : ${esc(H)} ${o.spr>0?'+':''}${nf(o.spr)}.`:''}</p>`:'<p class="hint">Pas de cote publiée : modèle basé sur les stats des équipes.</p>'}</div>
+ <div class="card"><h3>Le modèle de Flair</h3>${m.sp==='nba'?`<p style="margin:0;font-size:14px">Écart attendu : <b>${esc(fl[0]>=0?H:A)} de ${nf(Math.abs(fl[0]).toFixed(1))} points</b> · total attendu <b>${nf(fl[1].toFixed(0))} points</b>${m.st?` <span class="hint">(marché ${nf(mk[0].toFixed(1))} / ${nf(mk[1])}, stats des équipes ${nf(m.st[0].toFixed(1))} / ${nf(m.st[1].toFixed(0))})</span>`:''}</p>`
+  :`<p style="margin:0;font-size:14px">Buts attendus : <b>${esc(H)} ${nf(fl[0].toFixed(2))}</b> · <b>${esc(A)} ${nf(fl[1].toFixed(2))}</b>${m.st?` <span class="hint">(cotes : ${nf(mk[0].toFixed(2))} – ${nf(mk[1].toFixed(2))} · stats saison : ${nf(m.st[0].toFixed(2))} – ${nf(m.st[1].toFixed(2))})</span>`:''}</p>
+  ${m.sp==='foot'?`<p class="hint">Scores les plus probables : ${topScores(fl).map(([s,v])=>`<b>${s}</b> (${pc(v)})`).join(', ')}</p>`:''}`}
+  <p class="hint">Flair part des cotes du marché et les ajuste un peu (au plus 15 %) avec les stats de la saison. Hier, s'éloigner davantage du marché a coûté plusieurs pronos.</p>
+  <table style="margin-top:8px"><tr><th>Paris les plus sûrs</th><th class="n">Chance</th><th class="n">Cote</th></tr>${best.map(x=>`<tr><td>${esc(x.lab)}</td><td class="n">${pc(x.p)}</td><td class="n">${f2(x.od)}${x.real?'':'*'}</td></tr>`).join('')}</table><p class="hint">* cote estimée par le modèle (marge de 8 %, comme un bookmaker).</p></div>
+ ${F.length?`<div class="card"><h3>Les faits</h3><ul class="fx">${F.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+ <div class="card"><h3>Forme : 5 derniers matchs</h3><p class="hint" style="margin:-4px 0 6px">Du plus ancien au plus récent.</p>${['h','a'].map(s=>{const l=(m.last5||{})[s]||[];return `<div class="tw"><b>${esc(s==='h'?H:A)}</b>${fm(l)}</div>${l.length?`<table>${l.map(x=>`<tr><td style="width:24px"><span class="pill ${x.r==='V'?'pw':x.r==='D'?'pl':'pm'}">${x.r}</span></td><td>${x.at==='@'?'à ':'vs '}${esc(x.vs)}<br><small style="color:var(--mute)">${esc(x.comp)} · ${esc(x.d)}</small></td><td class="n">${esc(x.s)}</td></tr>`).join('')}</table>`:''}`}).join('')}</div>
+ ${(m.h2h||[]).length?`<div class="card"><h3>Face-à-face</h3><table>${m.h2h.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.h)} – ${esc(x.a)}</td><td class="n">${esc(x.sh)}-${esc(x.sa)}</td></tr>`).join('')}</table></div>`:''}
+ ${m.sp!=='foot'?`<div class="card"><h3>Absences</h3><b style="font-size:14px">${esc(H)}</b><ul class="fx" style="margin:4px 0 10px">${inj('h')}</ul><b style="font-size:14px">${esc(A)}</b><ul class="fx" style="margin-top:4px">${inj('a')}</ul></div>`:'<div class="card"><h3>Absences</h3><p class="hint" style="margin:0">La source de données ne publie pas les blessés pour le foot. Vérifie les compositions une heure avant le match.</p></div>'}
+ ${m.preview?`<div class="card"><h3>Avant-match (AP, en anglais)</h3><p style="margin:0;font-size:14px"><b>${esc(m.preview.title)}</b><br>${esc(m.preview.desc)}</p></div>`:''}
+ <p class="legal">Données ESPN et cotes ${esc(o.prov||'—')}, récupérées le ${dayName(DATA.date)}.</p>`}
+
+/* ---------- events ---------- */
+function bindInputs(){
+ const st=$('stake');if(st)st.oninput=()=>{S.stake=parseFloat(st.value)||0;softHint()};
+ const g=$('goal');if(g)g.oninput=()=>{const v=parseFloat(g.value)||0;if(S.mode==='gain')S.goal=v;else S.todds=v;softHint()};
+ const ml=$('maxLegs');if(ml)ml.oninput=()=>{S.maxLegs=+ml.value;ml.previousElementSibling.textContent='Nombre de sélections maximum : '+S.maxLegs};
+ const mc=$('maxOc');if(mc)mc.onchange=()=>{const v=parseFloat(String(mc.value).replace(',','.'));if(v>1){S.maxO=v;render()}};
+ const ns=$('ns');if(ns)ns.onchange=()=>{S.notStarted=ns.checked}}
+function softHint(){const h=$('goal')&&$('goal').nextElementSibling;if(h)h.innerHTML=S.mode==='gain'?`Cote nécessaire : <b>${target()>0&&isFinite(target())?f2(target()):'–'}</b>`:`Gain si le ticket passe : <b>${chf(S.stake*target())}</b>`}
+const toggle=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='stake'){S.stake=+v}
+ else if(a==='mode'){S.mode=v}
+ else if(a==='maxO'){S.maxO=+v}
+ else if(a==='minO'){S.minO=+v}
+ else if(a==='style'){S.style=v}
+ else if(a==='sport'){S.sports=toggle(S.sports,v);if(!S.sports.length)S.sports=[v]}
+ else if(a==='comp'){S.comps=toggle(S.comps,v)}
+ else if(a==='type'){S.types=toggle(S.types,v);if(!S.types.length)S.types=[v]}
+ else if(a==='go'){S.excl=[];S.locks=[];run();render();setTimeout(()=>{const t=document.querySelector('.tk')||document.querySelector('.alert');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},30);return}
+ else if(a==='excl'){S.excl.push(v);run()}
+ else if(a==='lock'){const [id,c]=v.split('|'),o=S.res.legs.find(x=>x.m.id===id&&x.c===c);if(S.locks.includes(o))S.locks=S.locks.filter(x=>x!==o);else S.locks.push(o);toast(S.locks.includes(o)?'Sélection gardée au prochain calcul':'Sélection libérée');render();return}
+ else if(a==='reset'){S.excl=[];S.locks=[];run()}
+ else if(a==='alt'){const r=S.alts[+v];S.alts[+v]=S.res;S.res=r}
+ else if(a==='copy'){const r=S.res;const txt=r.legs.map(o=>`${o.m.h.n} – ${o.m.a.n} (${hhmm(o.m.k)}) : ${o.lab} @ ${f2(o.od)}`).join('\n')+`\nCote totale ${f2(r.od)} · mise ${chf(S.stake)} · gain ${chf(S.stake*r.od)}`;
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Ticket copié'),()=>toast('Copie impossible sur cet appareil'));return}
+ else if(a==='open'){const m=MAT.find(x=>x.id===v);$('sheetIn').innerHTML=analysis(m);$('sheet').classList.add('open');$('sheet').scrollTop=0;return}
+ else if(a==='close'){$('sheet').classList.remove('open');return}
+ else if(a==='theme'){S.theme=(S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark'?'light':'dark';document.documentElement.dataset.theme=S.theme;store.set('cfg',Object.assign(store.get('cfg',{}),{theme:S.theme}))}
+ else return;
+ render()});
+if(S.theme)document.documentElement.dataset.theme=S.theme;
+render();
+})();
+</script>
+</body>
+</html>
