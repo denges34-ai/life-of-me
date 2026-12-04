@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panier PC – Config RTX 5080 / 9800X3D</title>
+<style>
+  body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:0 auto;padding:16px;background:#0f1115;color:#e8e8e8}
+  h1{font-size:1.4rem;margin:0 0 4px}
+  p.sub{color:#9aa3ad;margin:0 0 16px;font-size:.9rem}
+  .item{display:flex;align-items:center;gap:12px;background:#1a1d24;border-radius:10px;padding:12px;margin-bottom:8px}
+  .item input{width:22px;height:22px;flex:none}
+  .item a{color:#e8e8e8;text-decoration:none;flex:1}
+  .item a b{display:block}
+  .item a span{color:#9aa3ad;font-size:.85rem}
+  .price{font-weight:700;white-space:nowrap}
+  .qty{background:#2563eb;color:#fff;border-radius:6px;padding:2px 6px;font-size:.8rem;margin-left:4px}
+  .warn{background:#3a2a12;border-left:4px solid #f59e0b;padding:10px 12px;border-radius:8px;margin:16px 0;font-size:.9rem}
+  .done a{opacity:.45;text-decoration:line-through}
+  .total{display:flex;justify-content:space-between;font-size:1.1rem;font-weight:700;padding:12px;border-top:1px solid #333;margin-top:12px}
+  h2{font-size:1.05rem;margin:22px 0 8px}
+</style>
+</head>
+<body>
+<h1>🛒 Panier PC – config complète</h1>
+<p class="sub">Clique sur chaque article → « Ajouter au panier », puis coche la case. Les cases restent cochées sur cet appareil.</p>
+
+<h2>Digitec</h2>
+<div id="list"></div>
+
+<div class="total"><span>Sous-total Digitec (sans RAM)</span><span id="sub"></span></div>
+
+<h2>Ailleurs</h2>
+<div id="list2"></div>
+
+<div class="warn">
+⚠️ <b>RAM</b> : la version C30 était en rupture. Prends la version <b>AMD EXPO (CMP64GX5M2B6000Z30)</b> — même kit, mieux pour AMD. Si elle est aussi en rupture : voir le comparatif Toppreise.<br><br>
+⚠️ <b>Ventilateurs</b> : mets la quantité à <b>3</b> dans le panier.<br><br>
+✅ Windows : déjà possédé, pas dans le panier.
+</div>
+
+<div class="total"><span>TOTAL estimé</span><span>≈ 5 760 – 6 090 CHF</span></div>
+
+<script>
+const digitec = [
+  ["Boîtier","Lian Li O11 Vision Compact (noir)",109,1,"https://www.digitec.ch/en/s1/product/lian-li-o11-vision-compact-e-atx-atx-matx-mini-itx-pc-case-52257733"],
+  ["Carte graphique","ASUS ROG Astral RTX 5080 OC",2399,1,"https://www.digitec.ch/fr/s1/product/asus-rog-astral-geforce-rtx-5080-oc-edition-16-gb-gddr7-carte-graphique-53672056"],
+  ["Processeur","AMD Ryzen 7 9800X3D (Box)",395,1,"https://www.digitec.ch/en/s1/product/amd-ryzen-7-9800x3d-am5-470-ghz-8-core-processors-52410996"],
+  ["Carte mère","ASUS ROG Crosshair X870E Hero",487,1,"https://www.digitec.ch/en/s1/product/asus-rog-crosshair-x870e-hero-am5-amd-x870e-atx-motherboards-49774831"],
+  ["Éclairage RAM","Corsair Dominator Titanium Light Enhancement Kit (noir)",63.90,1,"https://www.digitec.ch/en/s1/product/corsair-dominator-titanium-light-enhancement-kit-2-up-config-functional-leds-black-heatsink-no-dram--49628081"],
+  ["Watercooling","NZXT Kraken Elite 360 V2 RGB",249,1,"https://www.digitec.ch/en/s1/product/nzxt-kraken-elite-v2-360-rgb-cpu-water-coolers-52229715"],
+  ["Cadre AM5","Thermal Grizzly AM5 Contact & Sealing Frame",18.90,1,"https://www.digitec.ch/en/s1/product/thermal-grizzly-am5-contact-sealing-frame-cpu-water-cooler-accessories-42083366"],
+  ["Pâte thermique","Thermal Grizzly Kryonaut Extreme 2 g",14.50,1,"https://www.digitec.ch/fr/s1/product/thermal-grizzly-pate-thermique-kryonaut-extreme-2-grammes-1420-wm-k-2-g-pate-thermique-14442316"],
+  ["Ventilateurs","Lian Li UNI FAN TL Wireless LCD – pack 3 + contrôleur",109,3,"https://www.digitec.ch/fr/s1/product/lian-li-uni-fan-tl-wireless-lcd-luefter-argb-pwm-3er-pack-inkl-controller-120-mm-schwarz-120-mm-3-x--53743369"],
+  ["Alimentation","ASUS ROG Thor 1200W Platinum III",328,1,"https://www.digitec.ch/en/s1/product/asus-rog-thor-1200p3-1200-w-power-supply-pc-54429328"],
+  ["Écran 8.8\"","Lian Li 8.8\" Universal Screen 1920×480",77.90,1,"https://www.digitec.ch/en/s1/product/lian-li-88-universal-screen-schwarz-fan-controllers-62271974"],
+  ["SSD","Samsung 990 Pro 2 To NVMe",400,1,"https://www.digitec.ch/en/s1/product/samsung-990-pro-2000-gb-m2-2280-ssd-22097721"],
+];
+const autres = [
+  ["RAM","Corsair Dominator Titanium 64 Go DDR5-6000 CL30 EXPO (Digitec)","~800–1 100",1,"https://www.digitec.ch/en/s1/product/corsair-dominator-titanium-2-x-32gb-001-mhz-ddr5-ram-dimm-ram-37993712"],
+  ["RAM (si rupture)","Comparatif Toppreise – CMP64GX5M2B6000Z30","",1,"https://toppreise.ch/price-comparison/Memory/CORSAIR-Dominator-Titanium-DDR5-6000-Kit-CMP64GX5M2B6000Z30-p740541"],
+  ["Câbles","CableMod RT-Series PRO ModMesh (ROG Thor) – CableMod EU","~100 €",1,"https://store.cablemod.com/product/cablemod-pro-modmesh-rt-series-cable-kit/"],
+];
+const fmt = n => typeof n==="number" ? n.toFixed(2).replace(".00",".–")+" CHF" : n;
+function render(arr, el, prefix){
+  const box=document.getElementById(el);
+  arr.forEach(([cat,name,price,qty,url],i)=>{
+    const key=prefix+i, d=document.createElement("div");
+    d.className="item"+(localStorage.getItem(key)?" done":"");
+    const total = typeof price==="number" ? price*qty : price;
+    d.innerHTML=`<input type="checkbox" ${localStorage.getItem(key)?"checked":""}>
+      <a href="${url}" target="_blank" rel="noopener"><b>${cat}${qty>1?`<span class="qty">×${qty}</span>`:""}</b><span>${name}</span></a>
+      <span class="price">${fmt(total)}</span>`;
+    d.querySelector("input").onchange=e=>{e.target.checked?localStorage.setItem(key,1):localStorage.removeItem(key);d.classList.toggle("done",e.target.checked)};
+    box.appendChild(d);
+  });
+}
+render(digitec,"list","d");
+render(autres,"list2","a");
+document.getElementById("sub").textContent = fmt(digitec.reduce((s,[, ,p,q])=>s+p*q,0));
+</script>
+</body>
+</html>
